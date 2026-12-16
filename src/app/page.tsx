@@ -1,11 +1,14 @@
 import { getFilteredProducts } from "@/modules/catalog/queries";
 import { HeroShowcase } from "@/components/landing/HeroShowcase";
-import { PinnedGarmentStage } from "@/components/landing/PinnedGarmentStage";
+import {
+  DisciplineShowcase,
+  FeaturedCampaignGrid,
+} from "@/components/landing/EditorialHighlights";
 import {
   HorizontalGallery,
   type GalleryProduct,
 } from "@/components/landing/HorizontalGallery";
-import { EditorialHighlights } from "@/components/landing/EditorialHighlights";
+import { PinnedGarmentStage } from "@/components/landing/PinnedGarmentStage";
 
 export const dynamic = "force-dynamic";
 
@@ -39,9 +42,10 @@ export default async function HomePage() {
   return (
     <>
       <HeroShowcase />
-      <PinnedGarmentStage />
+      <FeaturedCampaignGrid />
       <HorizontalGallery products={galleryProducts} />
-      <EditorialHighlights categoryCounts={categoryCounts} />
+      <PinnedGarmentStage />
+      <DisciplineShowcase categoryCounts={categoryCounts} />
     </>
   );
 }

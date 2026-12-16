@@ -35,7 +35,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="es"
       className={`dark ${inter.variable} ${barlowCondensed.variable}`}
     >
-      <body className="min-h-screen bg-[#07080B] font-sans text-white antialiased selection:bg-[#C6FF00] selection:text-[#07080B]">
+      <body className="min-h-screen bg-[#080808] font-sans text-white antialiased selection:bg-white selection:text-[#080808]">
         <Providers>
           <Navbar />
           <main className="min-h-[calc(100svh-4rem)]">{children}</main>

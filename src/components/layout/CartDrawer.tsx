@@ -2,15 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Minus,
-  Plus,
-  ShoppingBag,
-  Sparkles,
-  Trash2,
-  X,
-} from "lucide-react";
+import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatUSD } from "@/lib/format";
 
@@ -100,113 +92,101 @@ export function CartDrawer() {
       className="cart-dialog"
       {...({ closedby: "any" } as Record<string, string>)}
     >
-      <div className="flex h-full w-full flex-col border-l border-white/10 bg-[#0D0F15] text-white shadow-2xl">
+      <div className="flex h-full w-full flex-col border-l border-white/[0.08] bg-[#0D0D0D] text-white shadow-2xl">
         {/* Drawer header */}
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-          <div className="flex items-center gap-2.5">
-            <ShoppingBag
-              className="h-5 w-5 text-[#C6FF00]"
-              aria-hidden="true"
-            />
-            <h2
+        <div className="flex items-center justify-between border-b border-white/[0.08] px-6 py-5">
+          <div className="flex items-baseline gap-2.5">
+            <h1
               id="cart-drawer-title"
-              className="font-display text-2xl font-bold uppercase tracking-wide"
+              className="text-lg font-medium tracking-tight text-white"
             >
-              Tu Carrito
-            </h2>
-            <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs font-semibold text-white/80">
-              {itemCount}
+              Bolsa
+            </h1>
+            <span className="text-sm tabular-nums text-neutral-400">
+              ({itemCount})
             </span>
           </div>
 
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
-            aria-label="Cerrar carrito"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-white/75 transition-colors hover:border-white/25 hover:bg-white/10 hover:text-white"
+            aria-label="Cerrar bolsa"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-white/10 hover:text-white"
           >
             <X className="h-4.5 w-4.5" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Free shipping progress hint */}
-        <div className="border-b border-white/10 bg-[#101218] px-5 py-3">
-          <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 text-white/85">
-              <Sparkles
-                className="h-3.5 w-3.5 shrink-0 text-[#C6FF00]"
-                aria-hidden="true"
-              />
+        {/* Subtle free shipping progress bar */}
+        <div className="border-b border-white/[0.08] bg-[#111111] px-6 py-3.5">
+          <div className="flex items-center justify-between gap-2 text-xs text-neutral-300">
+            <span>
               {remainingForFreeShipping > 0 ? (
                 <>
-                  Te faltan{" "}
-                  <strong className="text-[#C6FF00]">
+                  Añade{" "}
+                  <strong className="font-semibold text-white">
                     {formatUSD(remainingForFreeShipping)}
                   </strong>{" "}
-                  para usar{" "}
-                  <code className="rounded bg-white/10 px-1 py-0.5 font-mono text-[11px] text-white">
+                  para activar{" "}
+                  <span className="font-mono text-[11px] font-medium text-white">
                     ENVIOGRATIS
-                  </code>
+                  </span>
                 </>
               ) : (
                 <>
-                  Pedido apto para cupón{" "}
-                  <code className="rounded bg-[#C6FF00]/15 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#C6FF00]">
+                  Envío gratis disponible con{" "}
+                  <span className="font-mono text-[11px] font-semibold text-white">
                     ENVIOGRATIS
-                  </code>
+                  </span>
                 </>
               )}
             </span>
-            <span className="shrink-0 font-mono text-[11px] text-white/50">
+            <span className="shrink-0 text-[11px] tabular-nums text-neutral-500">
               {freeShippingProgress}%
             </span>
           </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+          <div className="mt-2.5 h-[3px] w-full overflow-hidden rounded-full bg-white/10">
             <div
-              className="h-full rounded-full bg-[#C6FF00] transition-[width] duration-300"
+              className="h-full rounded-full bg-white transition-[width] duration-300"
               style={{ width: `${freeShippingProgress}%` }}
             />
           </div>
         </div>
 
-        {/* Cart items */}
-        <div className="flex-1 overflow-y-auto px-5 py-4">
+        {/* Bag items */}
+        <div className="flex-1 overflow-y-auto px-6">
           {items.length === 0 ? (
-            <div className="flex h-full flex-col items-center justify-center py-12 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-[#141720]">
+            <div className="flex h-full flex-col items-center justify-center py-14 text-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full border border-white/[0.08] bg-[#141414]">
                 <ShoppingBag
-                  className="h-7 w-7 text-white/40"
+                  className="h-6 w-6 text-neutral-400"
                   aria-hidden="true"
                 />
               </div>
-              <p className="mt-4 font-display text-2xl font-bold uppercase tracking-wide text-white">
-                Tu carrito está vacío
+              <p className="mt-5 text-base font-medium text-white">
+                Tu bolsa está vacía
               </p>
-              <p className="mt-1.5 max-w-xs text-sm text-white/60">
-                Explora nuestra colección técnica de alto rendimiento y añade tus prendas favoritas.
+              <p className="mt-1.5 max-w-xs text-sm text-neutral-400">
+                Explora la colección técnica y guarda las piezas diseñadas para tu ritmo.
               </p>
               <Link
                 href="/tienda"
                 onClick={closeCart}
-                className="btn-volt mt-6 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm uppercase tracking-wider"
+                className="btn-nike mt-7 inline-flex items-center justify-center px-7 py-3 text-sm"
               >
                 Explorar tienda
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
           ) : (
-            <ul className="space-y-3">
+            <ul className="divide-y divide-white/[0.08]">
               {items.map((item) => {
                 const atMaxStock = item.quantity >= item.maxStock;
                 return (
-                  <li
-                    key={item.variantId}
-                    className="flex gap-3.5 rounded-xl border border-white/10 bg-[#141720] p-3"
-                  >
+                  <li key={item.variantId} className="flex gap-4 py-5">
                     <Link
                       href={`/producto/${item.productSlug}`}
                       onClick={closeCart}
-                      className="relative h-24 w-20 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-[#0A0C12]"
+                      className="relative h-24 w-24 shrink-0 overflow-hidden bg-[#161616]"
                     >
                       <img
                         src={item.imageUrl}
@@ -221,31 +201,28 @@ export function CartDrawer() {
                           <Link
                             href={`/producto/${item.productSlug}`}
                             onClick={closeCart}
-                            className="block truncate text-sm font-semibold text-white transition-colors hover:text-[#C6FF00]"
+                            className="block truncate text-sm font-medium text-white underline-offset-4 hover:underline"
                           >
                             {item.productName}
                           </Link>
-                          <div className="mt-1 flex items-center gap-2 text-xs text-white/60">
-                            <span className="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-[11px] font-medium text-white/85">
-                              Talla {item.size}
-                            </span>
-                            <span>{formatUSD(item.priceCents)} c/u</span>
-                          </div>
+                          <p className="mt-1 text-xs text-neutral-400">
+                            Talla {item.size} · {formatUSD(item.priceCents)}
+                          </p>
                         </div>
 
                         <button
                           type="button"
                           onClick={() => removeItem(item.variantId)}
                           aria-label={`Eliminar ${item.productName} talla ${item.size}`}
-                          className="rounded-lg p-1.5 text-white/45 transition-colors hover:bg-rose-500/15 hover:text-rose-400"
+                          className="rounded-full p-1.5 text-neutral-500 transition-colors hover:bg-white/10 hover:text-white"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
 
-                      <div className="mt-3 flex items-center justify-between gap-2">
-                        <div className="flex flex-col gap-1">
-                          <div className="inline-flex items-center rounded-lg border border-white/12 bg-[#0D0F15]">
+                      <div className="mt-3.5 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          <div className="inline-flex items-center rounded-full border border-white/[0.12] bg-[#141414]">
                             <button
                               type="button"
                               onClick={() =>
@@ -256,11 +233,11 @@ export function CartDrawer() {
                               }
                               disabled={item.quantity <= 1}
                               aria-label={`Disminuir cantidad de ${item.productName}`}
-                              className="inline-flex h-7 w-7 items-center justify-center text-white/80 transition-colors hover:text-[#C6FF00] disabled:cursor-not-allowed disabled:opacity-35"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-neutral-300 transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
                             >
                               <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
-                            <span className="min-w-[2rem] text-center text-xs font-semibold tabular-nums text-white">
+                            <span className="min-w-[1.75rem] text-center text-xs font-medium tabular-nums text-white">
                               {item.quantity}
                             </span>
                             <button
@@ -273,23 +250,20 @@ export function CartDrawer() {
                               }
                               disabled={atMaxStock}
                               aria-label={`Aumentar cantidad de ${item.productName}`}
-                              className="inline-flex h-7 w-7 items-center justify-center text-white/80 transition-colors hover:text-[#C6FF00] disabled:cursor-not-allowed disabled:opacity-35"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-neutral-300 transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
                             >
                               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
                           </div>
-                          <span
-                            className={`text-[10px] ${
-                              atMaxStock ? "text-amber-300" : "text-white/45"
-                            }`}
-                          >
-                            {atMaxStock
-                              ? `Máx. disponible (${item.maxStock})`
-                              : `Stock: ${item.maxStock}`}
-                          </span>
+
+                          {atMaxStock ? (
+                            <span className="text-[11px] text-amber-400/90">
+                              Máx. {item.maxStock}
+                            </span>
+                          ) : null}
                         </div>
 
-                        <p className="text-sm font-bold tabular-nums text-white">
+                        <p className="text-sm font-medium tabular-nums text-white">
                           {formatUSD(item.priceCents * item.quantity)}
                         </p>
                       </div>
@@ -303,32 +277,31 @@ export function CartDrawer() {
 
         {/* Drawer footer */}
         {items.length > 0 ? (
-          <div className="border-t border-white/10 bg-[#101218] px-5 py-4">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-white/70">Subtotal estimado</span>
-              <span className="font-display text-2xl font-bold tabular-nums text-white">
+          <div className="border-t border-white/[0.08] bg-[#0D0D0D] px-6 py-5">
+            <div className="flex items-baseline justify-between">
+              <span className="text-sm text-neutral-400">Subtotal estimado</span>
+              <span className="text-lg font-medium tabular-nums text-white">
                 {formatUSD(subtotalCents)}
               </span>
             </div>
-            <p className="mt-1 text-xs text-white/50">
-              Envío y cupones de descuento se aplican en el checkout.
+            <p className="mt-1 text-xs text-neutral-500">
+              Envío y códigos promocionales se calculan al finalizar la compra.
             </p>
 
-            <div className="mt-4 flex flex-col gap-2.5">
+            <div className="mt-5 flex flex-col gap-2.5">
               <Link
                 href="/checkout"
                 onClick={closeCart}
-                className="btn-volt flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm uppercase tracking-wider"
+                className="btn-nike flex w-full items-center justify-center px-6 py-3.5 text-sm"
               >
                 Finalizar compra
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/carrito"
                 onClick={closeCart}
-                className="flex w-full items-center justify-center rounded-xl border border-white/15 bg-white/[0.03] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white/85 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white"
+                className="btn-nike-outline flex w-full items-center justify-center px-6 py-3 text-sm"
               >
-                Ver carrito completo
+                Ver bolsa completa
               </Link>
             </div>
           </div>
