@@ -221,24 +221,40 @@ export function Navbar({
 
   return (
     <>
-      {/* 1. Top Utility Bar (Nike Editorial Dark) */}
-      <div className="hidden h-9 items-center border-b border-white/[0.06] bg-[#111111] text-[12px] text-neutral-300 md:flex">
+      {/* 1. Top Utility Bar (Controlled by colorBarraSuperior / --tpd-topbar-*) */}
+      <div
+        className="hidden h-9 items-center border-b border-[var(--tpd-border)] text-[12px] md:flex"
+        style={{
+          backgroundColor: "var(--tpd-topbar-bg)",
+          color: "var(--tpd-topbar-fg)",
+        }}
+      >
         <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-6 lg:px-10">
-          <p className="font-medium tracking-[0.04em] text-neutral-400">
-            {config.storeName} · {config.tagline}
+          <p
+            className="flex items-center gap-2 font-medium tracking-[0.04em]"
+            style={{ color: "var(--tpd-topbar-muted)" }}
+          >
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 shrink-0 rounded-full"
+              style={{ backgroundColor: "var(--brand-secondary)" }}
+            />
+            <span>
+              {config.storeName} · {config.tagline}
+            </span>
           </p>
 
           <div className="flex items-center gap-3 font-medium">
             <Link
               href="/tienda"
-              className="transition-colors hover:text-white"
+              className="text-[var(--tpd-topbar-muted)] transition-colors hover:text-[var(--tpd-topbar-fg)]"
             >
               Tienda
             </Link>
 
             {isAdmin ? (
               <>
-                <span aria-hidden="true" className="text-white/20">
+                <span aria-hidden="true" className="opacity-25">
                   |
                 </span>
                 <Link
@@ -246,8 +262,10 @@ export function Navbar({
                   aria-current={
                     pathname.startsWith("/admin") ? "page" : undefined
                   }
-                  className={`transition-colors hover:text-white ${
-                    pathname.startsWith("/admin") ? "text-white" : ""
+                  className={`transition-colors hover:text-[var(--tpd-topbar-fg)] ${
+                    pathname.startsWith("/admin")
+                      ? "font-semibold text-[var(--tpd-topbar-fg)]"
+                      : "text-[var(--tpd-topbar-muted)]"
                   }`}
                 >
                   Panel Admin
@@ -255,18 +273,20 @@ export function Navbar({
               </>
             ) : null}
 
-            <span aria-hidden="true" className="text-white/20">
+            <span aria-hidden="true" className="opacity-25">
               |
             </span>
 
             {loading ? (
-              <span className="text-neutral-500">Cuenta</span>
+              <span style={{ color: "var(--tpd-topbar-muted)" }}>Cuenta</span>
             ) : user ? (
               <Link
                 href="/cuenta"
                 aria-current={pathname === "/cuenta" ? "page" : undefined}
-                className={`transition-colors hover:text-white ${
-                  pathname === "/cuenta" ? "text-white" : ""
+                className={`transition-colors hover:text-[var(--tpd-topbar-fg)] ${
+                  pathname === "/cuenta"
+                    ? "font-semibold text-[var(--tpd-topbar-fg)]"
+                    : "text-[var(--tpd-topbar-muted)]"
                 }`}
               >
                 {firstName ? `Mi cuenta (${firstName})` : "Mi cuenta"}
@@ -276,17 +296,17 @@ export function Navbar({
                 <Link
                   href="/registro"
                   aria-current={pathname === "/registro" ? "page" : undefined}
-                  className="transition-colors hover:text-white"
+                  className="text-[var(--tpd-topbar-muted)] transition-colors hover:text-[var(--tpd-topbar-fg)]"
                 >
                   Únete
                 </Link>
-                <span aria-hidden="true" className="text-white/20">
+                <span aria-hidden="true" className="opacity-25">
                   |
                 </span>
                 <Link
                   href="/login"
                   aria-current={pathname === "/login" ? "page" : undefined}
-                  className="transition-colors hover:text-white"
+                  className="text-[var(--tpd-topbar-muted)] transition-colors hover:text-[var(--tpd-topbar-fg)]"
                 >
                   Iniciar sesión
                 </Link>
@@ -297,14 +317,17 @@ export function Navbar({
       </div>
 
       {/* 2. Sticky Main Navigation Bar */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#080808]/95 backdrop-blur-md">
+      <header
+        className="sticky top-0 z-40 border-b border-[var(--tpd-border)] text-[var(--tpd-text)] backdrop-blur-md"
+        style={{ backgroundColor: "var(--tpd-header-bg)" }}
+      >
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
           {/* Left: Custom Logo or Geometric Athletic Emblem + Short Name */}
           <Link
             href="/"
             aria-label={`${config.storeName} - Inicio`}
             aria-current={pathname === "/" ? "page" : undefined}
-            className="group inline-flex shrink-0 items-center gap-2.5 text-white focus-visible:rounded-sm"
+            className="group inline-flex shrink-0 items-center gap-2.5 text-[var(--tpd-text)] focus-visible:rounded-sm"
           >
             {config.logoUrl ? (
               <img
@@ -313,9 +336,9 @@ export function Navbar({
                 className="h-7 w-auto max-w-[140px] object-contain"
               />
             ) : (
-              <BrandEmblem className="h-5 w-8 text-white transition-opacity duration-200 group-hover:opacity-75" />
+              <BrandEmblem className="h-5 w-8 text-[var(--tpd-text)] transition-opacity duration-200 group-hover:opacity-75" />
             )}
-            <span className="font-display text-xl font-extrabold uppercase tracking-[0.12em] text-white sm:text-[1.35rem]">
+            <span className="font-display text-xl font-extrabold uppercase tracking-[0.12em] text-[var(--tpd-text)] sm:text-[1.35rem]">
               {config.shortName}
             </span>
           </Link>
@@ -347,16 +370,16 @@ export function Navbar({
                       aria-expanded={isOpen}
                       aria-controls={panelId}
                       onClick={() => handleTriggerClick(category)}
-                      className={`relative inline-flex h-16 items-center gap-1.5 text-[14px] font-medium transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-white after:transition-transform after:duration-200 xl:text-[15px] ${
+                      className={`relative inline-flex h-16 items-center gap-1.5 text-[14px] font-medium transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[var(--brand-accent)] after:transition-transform after:duration-200 xl:text-[15px] ${
                         isOpen
-                          ? "text-white after:scale-x-100"
-                          : "text-neutral-200 hover:text-white after:scale-x-0 hover:after:scale-x-100"
+                          ? "text-[var(--tpd-text)] after:scale-x-100"
+                          : "text-[var(--tpd-text-muted)] hover:text-[var(--tpd-text)] after:scale-x-0 hover:after:scale-x-100"
                       }`}
                     >
                       <span>{category}</span>
                       <ChevronDown
-                        className={`h-3.5 w-3.5 text-neutral-400 transition-transform duration-200 ${
-                          isOpen ? "rotate-180 text-white" : ""
+                        className={`h-3.5 w-3.5 text-[var(--tpd-text-subtle)] transition-transform duration-200 ${
+                          isOpen ? "rotate-180 text-[var(--tpd-text)]" : ""
                         }`}
                         aria-hidden="true"
                       />
@@ -367,8 +390,8 @@ export function Navbar({
                         id={panelId}
                         className="absolute left-0 top-full z-50 min-w-[16rem] pt-1"
                       >
-                        <div className="rounded-2xl border border-white/[0.1] bg-[#111111]/98 p-3 shadow-2xl shadow-black/80 backdrop-blur-xl">
-                          <p className="px-3 pb-2 pt-1 text-[11px] font-medium uppercase tracking-[0.16em] text-neutral-500">
+                        <div className="rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-3 shadow-2xl backdrop-blur-xl">
+                          <p className="px-3 pb-2 pt-1 text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--tpd-text-subtle)]">
                             {category}
                           </p>
                           <ul className="space-y-0.5">
@@ -377,18 +400,18 @@ export function Navbar({
                                 <Link
                                   href={buildCategoryHref(category, sub)}
                                   onClick={closeAllMenus}
-                                  className="block rounded-xl px-3 py-2 text-sm text-neutral-200 transition-colors hover:bg-white/[0.08] hover:text-white"
+                                  className="block rounded-xl px-3 py-2 text-sm text-[var(--tpd-text-muted)] transition-colors hover:bg-[var(--tpd-tile)] hover:text-[var(--tpd-text)]"
                                 >
                                   {sub}
                                 </Link>
                               </li>
                             ))}
                           </ul>
-                          <div className="mt-2 border-t border-white/[0.08] pt-2">
+                          <div className="mt-2 border-t border-[var(--tpd-border)] pt-2">
                             <Link
                               href={buildCategoryHref(category)}
                               onClick={closeAllMenus}
-                              className="block rounded-xl px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-white/[0.08]"
+                              className="block rounded-xl px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--tpd-text)] transition-colors hover:bg-[var(--tpd-tile)]"
                             >
                               Ver todo en {category}
                             </Link>
@@ -412,16 +435,18 @@ export function Navbar({
                   aria-expanded={openDropdown === "Marcas"}
                   aria-controls="nav-panel-marcas"
                   onClick={() => handleTriggerClick("Marcas")}
-                  className={`relative inline-flex h-16 items-center gap-1.5 text-[14px] font-medium transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-white after:transition-transform after:duration-200 xl:text-[15px] ${
+                  className={`relative inline-flex h-16 items-center gap-1.5 text-[14px] font-medium transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[var(--brand-accent)] after:transition-transform after:duration-200 xl:text-[15px] ${
                     openDropdown === "Marcas"
-                      ? "text-white after:scale-x-100"
-                      : "text-neutral-200 hover:text-white after:scale-x-0 hover:after:scale-x-100"
+                      ? "text-[var(--tpd-text)] after:scale-x-100"
+                      : "text-[var(--tpd-text-muted)] hover:text-[var(--tpd-text)] after:scale-x-0 hover:after:scale-x-100"
                   }`}
                 >
                   <span>Marcas</span>
                   <ChevronDown
-                    className={`h-3.5 w-3.5 text-neutral-400 transition-transform duration-200 ${
-                      openDropdown === "Marcas" ? "rotate-180 text-white" : ""
+                    className={`h-3.5 w-3.5 text-[var(--tpd-text-subtle)] transition-transform duration-200 ${
+                      openDropdown === "Marcas"
+                        ? "rotate-180 text-[var(--tpd-text)]"
+                        : ""
                     }`}
                     aria-hidden="true"
                   />
@@ -432,8 +457,8 @@ export function Navbar({
                     id="nav-panel-marcas"
                     className="absolute right-0 top-full z-50 min-w-[18rem] pt-1"
                   >
-                    <div className="rounded-2xl border border-white/[0.1] bg-[#111111]/98 p-3 shadow-2xl shadow-black/80 backdrop-blur-xl">
-                      <p className="px-3 pb-2 pt-1 text-[11px] font-medium uppercase tracking-[0.16em] text-neutral-500">
+                    <div className="rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-3 shadow-2xl backdrop-blur-xl">
+                      <p className="px-3 pb-2 pt-1 text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--tpd-text-subtle)]">
                         Distribuidora oficial
                       </p>
                       <ul className="grid grid-cols-1 gap-0.5">
@@ -444,21 +469,21 @@ export function Navbar({
                                 brand.slug
                               )}`}
                               onClick={closeAllMenus}
-                              className="flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium text-neutral-200 transition-colors hover:bg-white/[0.08] hover:text-white"
+                              className="flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium text-[var(--tpd-text-muted)] transition-colors hover:bg-[var(--tpd-tile)] hover:text-[var(--tpd-text)]"
                             >
                               <span>{brand.name}</span>
-                              <span className="text-[11px] uppercase tracking-[0.12em] text-neutral-500">
+                              <span className="text-[11px] uppercase tracking-[0.12em] text-[var(--tpd-text-subtle)]">
                                 Ver
                               </span>
                             </Link>
                           </li>
                         ))}
                       </ul>
-                      <div className="mt-2 border-t border-white/[0.08] pt-2">
+                      <div className="mt-2 border-t border-[var(--tpd-border)] pt-2">
                         <Link
                           href="/tienda"
                           onClick={closeAllMenus}
-                          className="block rounded-xl px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-white/[0.08]"
+                          className="block rounded-xl px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--tpd-text)] transition-colors hover:bg-[var(--tpd-tile)]"
                         >
                           Ver todo el catálogo
                         </Link>
@@ -475,12 +500,12 @@ export function Navbar({
             <search className="hidden md:block">
               <form
                 onSubmit={handleSearchSubmit}
-                className="group flex h-10 w-48 items-center rounded-full bg-[#181818] pl-1.5 pr-3.5 transition-colors hover:bg-[#222222] focus-within:bg-[#222222] focus-within:ring-1 focus-within:ring-white/30 xl:w-56"
+                className="group flex h-10 w-48 items-center rounded-full border border-[var(--tpd-border)] bg-[var(--tpd-tile)] pl-1.5 pr-3.5 transition-colors hover:border-[var(--tpd-border-strong)] focus-within:border-[var(--tpd-border-strong)] xl:w-56"
               >
                 <button
                   type="submit"
                   aria-label="Buscar en tienda"
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-neutral-300 transition-colors hover:text-white"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--tpd-text-muted)] transition-colors hover:text-[var(--tpd-text)]"
                 >
                   <Search className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -494,7 +519,7 @@ export function Navbar({
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
                   placeholder="Buscar marca o prenda..."
-                  className="w-full bg-transparent text-sm text-white placeholder:text-neutral-400 focus:outline-none"
+                  className="w-full bg-transparent text-sm text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)] focus:outline-none"
                 />
               </form>
             </search>
@@ -506,7 +531,7 @@ export function Navbar({
                   ? `Mi cuenta (${user.name})`
                   : `Iniciar sesión en ${config.storeName}`
               }
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-neutral-200 transition-colors hover:bg-white/10 hover:text-white"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--tpd-text)] transition-colors hover:bg-[var(--tpd-tile)]"
             >
               <User className="h-[1.2rem] w-[1.2rem]" aria-hidden="true" />
             </Link>
@@ -517,7 +542,7 @@ export function Navbar({
               aria-label={`Abrir bolsa de compras (${itemCount} ${
                 itemCount === 1 ? "artículo" : "artículos"
               })`}
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-neutral-200 transition-colors hover:bg-white/10 hover:text-white"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--tpd-text)] transition-colors hover:bg-[var(--tpd-tile)]"
             >
               <ShoppingBag
                 className="h-[1.2rem] w-[1.2rem]"
@@ -544,7 +569,7 @@ export function Navbar({
               aria-label={
                 mobileOpen ? "Cerrar menú" : "Abrir menú de navegación"
               }
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-neutral-200 transition-colors hover:bg-white/10 hover:text-white lg:hidden"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--tpd-text)] transition-colors hover:bg-[var(--tpd-tile)] lg:hidden"
             >
               {mobileOpen ? (
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -559,17 +584,17 @@ export function Navbar({
         {mobileOpen ? (
           <div
             id="mobile-nav-drawer"
-            className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/[0.08] bg-[#080808] px-4 pb-8 pt-4 lg:hidden"
+            className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-[var(--tpd-border)] bg-[var(--tpd-surface)] px-4 pb-8 pt-4 text-[var(--tpd-text)] lg:hidden"
           >
             <search className="mb-5 md:hidden">
               <form
                 onSubmit={handleSearchSubmit}
-                className="flex h-11 items-center rounded-full bg-[#181818] pl-2 pr-4 focus-within:ring-1 focus-within:ring-white/30"
+                className="flex h-11 items-center rounded-full border border-[var(--tpd-border)] bg-[var(--tpd-tile)] pl-2 pr-4 focus-within:border-[var(--tpd-border-strong)]"
               >
                 <button
                   type="submit"
                   aria-label="Buscar en tienda"
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-neutral-300"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--tpd-text-muted)]"
                 >
                   <Search className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -583,7 +608,7 @@ export function Navbar({
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
                   placeholder="Buscar marca o prenda..."
-                  className="w-full bg-transparent text-sm text-white placeholder:text-neutral-400 focus:outline-none"
+                  className="w-full bg-transparent text-sm text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)] focus:outline-none"
                 />
               </form>
             </search>
@@ -591,10 +616,10 @@ export function Navbar({
             <nav aria-label="Navegación móvil" className="space-y-6">
               {/* Categories & Subcategories */}
               <div>
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500">
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--tpd-text-subtle)]">
                   Categorías
                 </p>
-                <ul className="divide-y divide-white/[0.06] border-y border-white/[0.06]">
+                <ul className="divide-y divide-[var(--tpd-border)] border-y border-[var(--tpd-border)]">
                   {CATEGORIES.map((category) => {
                     const isExpanded = mobileExpandedCategory === category;
                     const subListId = `mobile-sub-${category
@@ -611,12 +636,12 @@ export function Navbar({
                               prev === category ? null : category
                             )
                           }
-                          className="flex w-full items-center justify-between py-3.5 text-left text-base font-medium text-white"
+                          className="flex w-full items-center justify-between py-3.5 text-left text-base font-medium text-[var(--tpd-text)]"
                         >
                           <span>{category}</span>
                           <ChevronDown
-                            className={`h-4 w-4 text-neutral-400 transition-transform duration-200 ${
-                              isExpanded ? "rotate-180 text-white" : ""
+                            className={`h-4 w-4 text-[var(--tpd-text-subtle)] transition-transform duration-200 ${
+                              isExpanded ? "rotate-180 text-[var(--tpd-text)]" : ""
                             }`}
                             aria-hidden="true"
                           />
@@ -631,7 +656,7 @@ export function Navbar({
                                 <Link
                                   href={buildCategoryHref(category, sub)}
                                   onClick={closeAllMenus}
-                                  className="block rounded-lg px-2 py-2 text-sm text-neutral-300 transition-colors hover:bg-white/[0.06] hover:text-white"
+                                  className="block rounded-lg px-2 py-2 text-sm text-[var(--tpd-text-muted)] transition-colors hover:bg-[var(--tpd-tile)] hover:text-[var(--tpd-text)]"
                                 >
                                   {sub}
                                 </Link>
@@ -641,7 +666,7 @@ export function Navbar({
                               <Link
                                 href={buildCategoryHref(category)}
                                 onClick={closeAllMenus}
-                                className="block rounded-lg px-2 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-white/[0.06]"
+                                className="block rounded-lg px-2 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--tpd-text)] transition-colors hover:bg-[var(--tpd-tile)]"
                               >
                                 Ver todo en {category}
                               </Link>
@@ -656,7 +681,7 @@ export function Navbar({
 
               {/* Brands */}
               <div>
-                <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500">
+                <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--tpd-text-subtle)]">
                   Marcas
                 </p>
                 <div className="grid grid-cols-2 gap-2">
@@ -665,7 +690,7 @@ export function Navbar({
                       key={brand.slug}
                       href={`/tienda?brand=${encodeURIComponent(brand.slug)}`}
                       onClick={closeAllMenus}
-                      className="rounded-xl border border-white/[0.08] bg-[#141414] px-3.5 py-2.5 text-sm font-medium text-neutral-200 transition-colors hover:border-white/35 hover:text-white"
+                      className="rounded-xl border border-[var(--tpd-border)] bg-[var(--tpd-tile)] px-3.5 py-2.5 text-sm font-medium text-[var(--tpd-text)] transition-colors hover:border-[var(--brand-accent)]"
                     >
                       {brand.name}
                     </Link>
@@ -674,25 +699,25 @@ export function Navbar({
                 <Link
                   href="/tienda"
                   onClick={closeAllMenus}
-                  className="mt-3 block text-xs font-semibold uppercase tracking-[0.14em] text-neutral-300 underline underline-offset-4 hover:text-white"
+                  className="mt-3 block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--tpd-text-muted)] underline underline-offset-4 hover:text-[var(--tpd-text)]"
                 >
                   Ver todo el catálogo
                 </Link>
               </div>
 
               {isAdmin ? (
-                <div className="border-t border-white/[0.08] pt-4">
+                <div className="border-t border-[var(--tpd-border)] pt-4">
                   <Link
                     href="/admin"
                     onClick={closeAllMenus}
-                    className="block py-2 text-sm font-medium text-neutral-300 transition-colors hover:text-white"
+                    className="block py-2 text-sm font-medium text-[var(--tpd-text-muted)] transition-colors hover:text-[var(--tpd-text)]"
                   >
                     Panel Admin
                   </Link>
                 </div>
               ) : null}
 
-              <div className="flex flex-wrap items-center gap-3 border-t border-white/[0.08] pt-5">
+              <div className="flex flex-wrap items-center gap-3 border-t border-[var(--tpd-border)] pt-5">
                 {user ? (
                   <Link
                     href="/cuenta"
@@ -727,21 +752,40 @@ export function Navbar({
 
       {/* 3. Guest-Only Editorial Promo Strip (hidden once authenticated) */}
       {showGuestPromo ? (
-        <div className="border-b border-white/[0.06] bg-[#111111] px-4 py-2.5 text-center text-xs text-neutral-300">
+        <div
+          className="border-b border-[var(--tpd-border)] px-4 py-2.5 text-center text-xs"
+          style={{
+            backgroundColor: "var(--tpd-topbar-bg)",
+            color: "var(--tpd-topbar-muted)",
+          }}
+        >
           <span>
             Crea tu cuenta y activa{" "}
-            <strong className="font-semibold text-white">10 % OFF</strong> con{" "}
-            <strong className="font-mono font-semibold text-white">
+            <strong
+              className="font-semibold"
+              style={{ color: "var(--tpd-topbar-fg)" }}
+            >
+              10 % OFF
+            </strong>{" "}
+            con{" "}
+            <strong
+              className="font-mono font-semibold"
+              style={{ color: "var(--tpd-topbar-fg)" }}
+            >
               BIENVENIDA10
             </strong>{" "}
             · Envío gratis sobre $100 USD con{" "}
-            <strong className="font-mono font-semibold text-white">
+            <strong
+              className="font-mono font-semibold"
+              style={{ color: "var(--tpd-topbar-fg)" }}
+            >
               ENVIOGRATIS
             </strong>
           </span>{" "}
           <Link
             href="/registro"
-            className="ml-1.5 font-medium text-white underline underline-offset-4 transition-colors hover:text-neutral-300"
+            className="ml-1.5 font-medium underline underline-offset-4 transition-opacity hover:opacity-80"
+            style={{ color: "var(--tpd-topbar-fg)" }}
           >
             Crear cuenta
           </Link>

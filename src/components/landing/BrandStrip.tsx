@@ -48,17 +48,20 @@ export function BrandStrip({ brands }: BrandStripProps) {
       id="marcas"
       ref={sectionRef}
       aria-labelledby="brands-strip-heading"
-      className="border-b border-white/[0.08] bg-[#080808] py-14 sm:py-16"
+      className="border-b border-[var(--tpd-border)] bg-[var(--tpd-bg)] py-14 sm:py-16"
     >
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-neutral-500">
+            <p
+              className="text-[11px] font-semibold uppercase tracking-[0.2em]"
+              style={{ color: "var(--brand-secondary-text)" }}
+            >
               DISTRIBUIDORA MULTIMARCA
             </p>
             <h2
               id="brands-strip-heading"
-              className="mt-1.5 text-xl font-medium tracking-tight text-white sm:text-2xl"
+              className="mt-1.5 text-xl font-medium tracking-tight text-[var(--tpd-text)] sm:text-2xl"
             >
               Compra por marca
             </h2>
@@ -66,7 +69,7 @@ export function BrandStrip({ brands }: BrandStripProps) {
 
           <Link
             href="/tienda"
-            className="text-sm font-medium text-neutral-400 transition-colors hover:text-white"
+            className="text-sm font-medium text-[var(--tpd-text-muted)] transition-colors hover:text-[var(--tpd-text)]"
           >
             Ver todo el catálogo
           </Link>
@@ -79,25 +82,35 @@ export function BrandStrip({ brands }: BrandStripProps) {
               <Link
                 key={brand.id}
                 href={`/tienda?brand=${encodeURIComponent(brand.slug)}`}
-                className="brand-strip-tile group flex min-h-[144px] flex-col justify-between rounded-xl border border-white/[0.08] bg-[#111111] p-5 transition-colors duration-200 hover:border-white/35 hover:bg-[#161616]"
+                className="brand-strip-tile group flex min-h-[144px] flex-col justify-between rounded-xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-5 transition-colors duration-200 hover:border-[var(--brand-accent)] hover:bg-[var(--tpd-tile)]"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <span className="font-display text-2xl font-extrabold uppercase leading-[0.95] tracking-[0.04em] text-white sm:text-[1.6rem]">
+                    <span className="font-display text-2xl font-extrabold uppercase leading-[0.95] tracking-[0.04em] text-[var(--tpd-text)] sm:text-[1.6rem]">
                       {brand.name}
                     </span>
                     <ArrowUpRight
-                      className="h-4 w-4 shrink-0 text-neutral-500 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white"
+                      className="h-4 w-4 shrink-0 text-[var(--tpd-text-subtle)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--tpd-text)]"
                       aria-hidden="true"
                     />
                   </div>
-                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-neutral-400">
+                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[var(--tpd-text-muted)]">
                     {brand.tagline}
                   </p>
                 </div>
 
-                <p className="mt-4 pt-3 text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-500 transition-colors group-hover:text-neutral-300">
-                  {count} {count === 1 ? "producto" : "productos"}
+                <p
+                  className="mt-4 flex items-center gap-1.5 pt-3 text-[11px] font-semibold uppercase tracking-[0.14em]"
+                  style={{ color: "var(--brand-secondary-text)" }}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 w-1.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: "var(--brand-secondary)" }}
+                  />
+                  <span>
+                    {count} {count === 1 ? "producto" : "productos"}
+                  </span>
                 </p>
               </Link>
             );

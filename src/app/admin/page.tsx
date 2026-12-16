@@ -86,40 +86,40 @@ export default async function AdminOverviewPage() {
       {/* Monochrome KPI Grid */}
       <section aria-label="Indicadores clave">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-white/[0.08] bg-[#111111] p-6">
+          <div className="rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-6">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-medium uppercase tracking-[0.14em] text-neutral-400">
+              <p className="text-xs font-medium uppercase tracking-[0.14em] text-[var(--tpd-text-muted)]">
                 Productos activos
               </p>
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#181818] text-neutral-300">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--tpd-input)] text-[var(--tpd-text-muted)]">
                 <Package className="h-4 w-4" aria-hidden="true" />
               </span>
             </div>
-            <p className="mt-4 text-3xl font-semibold tabular-nums text-white">
+            <p className="mt-4 text-3xl font-semibold tabular-nums text-[var(--tpd-text)]">
               {activeProductsCount}
             </p>
-            <p className="mt-1 text-xs text-neutral-500">
+            <p className="mt-1 text-xs text-[var(--tpd-text-subtle)]">
               de {totalProductsCount} en catálogo total
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/[0.08] bg-[#111111] p-6">
+          <div className="rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-6">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-medium uppercase tracking-[0.14em] text-neutral-400">
+              <p className="text-xs font-medium uppercase tracking-[0.14em] text-[var(--tpd-text-muted)]">
                 Unidades en stock
               </p>
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#181818] text-neutral-300">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--tpd-input)] text-[var(--tpd-text-muted)]">
                 <Boxes className="h-4 w-4" aria-hidden="true" />
               </span>
             </div>
-            <p className="mt-4 text-3xl font-semibold tabular-nums text-white">
+            <p className="mt-4 text-3xl font-semibold tabular-nums text-[var(--tpd-text)]">
               {totalStockUnits}
             </p>
             <p
               className={`mt-1 text-xs ${
                 lowStockAlerts.length > 0
                   ? "text-amber-300"
-                  : "text-neutral-500"
+                  : "text-[var(--tpd-text-subtle)]"
               }`}
             >
               {lowStockAlerts.length === 0
@@ -132,19 +132,19 @@ export default async function AdminOverviewPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/[0.08] bg-[#111111] p-6">
+          <div className="rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-6">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-medium uppercase tracking-[0.14em] text-neutral-400">
+              <p className="text-xs font-medium uppercase tracking-[0.14em] text-[var(--tpd-text-muted)]">
                 Pedidos totales
               </p>
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#181818] text-neutral-300">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--tpd-input)] text-[var(--tpd-text-muted)]">
                 <ShoppingBag className="h-4 w-4" aria-hidden="true" />
               </span>
             </div>
-            <p className="mt-4 text-3xl font-semibold tabular-nums text-white">
+            <p className="mt-4 text-3xl font-semibold tabular-nums text-[var(--tpd-text)]">
               {totalOrdersCount}
             </p>
-            <p className="mt-1 text-xs text-neutral-400">
+            <p className="mt-1 text-xs text-[var(--tpd-text-muted)]">
               <span className="font-medium text-amber-300">
                 {pendingOrdersCount}
               </span>{" "}
@@ -154,19 +154,19 @@ export default async function AdminOverviewPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/[0.08] bg-[#111111] p-6">
+          <div className="rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-6">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-medium uppercase tracking-[0.14em] text-neutral-400">
+              <p className="text-xs font-medium uppercase tracking-[0.14em] text-[var(--tpd-text-muted)]">
                 Ingresos totales
               </p>
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#181818] text-emerald-400">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--tpd-input)] text-emerald-400">
                 <DollarSign className="h-4 w-4" aria-hidden="true" />
               </span>
             </div>
-            <p className="mt-4 text-3xl font-semibold tabular-nums text-white">
+            <p className="mt-4 text-3xl font-semibold tabular-nums text-[var(--tpd-text)]">
               {formatUSD(totalRevenueCents)}
             </p>
-            <p className="mt-1 text-xs text-neutral-500">
+            <p className="mt-1 text-xs text-[var(--tpd-text-subtle)]">
               Facturación acumulada en USD
             </p>
           </div>
@@ -175,17 +175,17 @@ export default async function AdminOverviewPage() {
 
       {/* White-Label Appearance Quick Card */}
       <section aria-label="Personalización de apariencia y marca">
-        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#111111] p-6 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-6 sm:flex-row sm:items-center">
           <div className="flex items-start gap-4">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/[0.1] bg-[#181818] text-white">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--tpd-border)] bg-[var(--tpd-input)] text-[var(--tpd-text)]">
               <Palette className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <h2 className="text-base font-medium text-white">
+                <h2 className="text-base font-medium text-[var(--tpd-text)]">
                   Apariencia y marca blanca
                 </h2>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-[#181818] px-2.5 py-0.5 text-xs font-medium text-neutral-200">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--tpd-border)] bg-[var(--tpd-input)] px-2.5 py-0.5 text-xs font-medium text-[var(--tpd-text)]">
                   {storeConfig.themeMode === "claro" ? (
                     <Sun className="h-3 w-3 text-amber-300" aria-hidden="true" />
                   ) : (
@@ -198,7 +198,7 @@ export default async function AdminOverviewPage() {
                   </span>
                 </span>
                 <span
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-[#181818] px-2.5 py-1 text-xs text-neutral-300"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--tpd-border)] bg-[var(--tpd-input)] px-2.5 py-1 text-xs text-[var(--tpd-text-muted)]"
                   aria-label="Paleta activa de 5 colores"
                 >
                   {[
@@ -215,7 +215,7 @@ export default async function AdminOverviewPage() {
                       key={swatch.label}
                       title={`${swatch.label}: ${swatch.hex}`}
                       aria-label={`${swatch.label}: ${swatch.hex}`}
-                      className="h-3 w-3 rounded-full border border-white/30"
+                      className="h-3 w-3 rounded-full border border-[var(--tpd-border-strong)]"
                       style={{
                         backgroundColor: swatch.hex,
                         forcedColorAdjust: "none",
@@ -227,9 +227,9 @@ export default async function AdminOverviewPage() {
                   </span>
                 </span>
               </div>
-              <p className="mt-1 text-sm text-neutral-400">
+              <p className="mt-1 text-sm text-[var(--tpd-text-muted)]">
                 Marca activa:{" "}
-                <strong className="font-medium text-white">
+                <strong className="font-medium text-[var(--tpd-text)]">
                   {storeConfig.storeName}
                 </strong>{" "}
                 ({storeConfig.shortName}) · Configura tema claro u oscuro,
@@ -254,9 +254,9 @@ export default async function AdminOverviewPage() {
         {/* Low-stock alerts */}
         <section
           aria-labelledby="low-stock-heading"
-          className="flex flex-col rounded-2xl border border-white/[0.08] bg-[#111111] p-6"
+          className="flex flex-col rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-6"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+          <div className="flex items-center justify-between gap-3 border-b border-[var(--tpd-border)] pb-4">
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-500/15 text-amber-300">
                 <AlertTriangle className="h-4 w-4" aria-hidden="true" />
@@ -264,11 +264,11 @@ export default async function AdminOverviewPage() {
               <div>
                 <h2
                   id="low-stock-heading"
-                  className="text-lg font-medium tracking-tight text-white"
+                  className="text-lg font-medium tracking-tight text-[var(--tpd-text)]"
                 >
                   Alertas de stock bajo
                 </h2>
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-[var(--tpd-text-subtle)]">
                   Tallas con 3 o menos unidades disponibles
                 </p>
               </div>
@@ -276,7 +276,7 @@ export default async function AdminOverviewPage() {
 
             <Link
               href="/admin/productos"
-              className="inline-flex items-center gap-1 text-xs font-medium text-neutral-300 transition-colors hover:text-white"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--tpd-text-muted)] transition-colors hover:text-[var(--tpd-text)]"
             >
               <span>Gestionar stock</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -285,22 +285,22 @@ export default async function AdminOverviewPage() {
 
           {lowStockAlerts.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center py-10 text-center">
-              <p className="text-sm font-medium text-neutral-200">
+              <p className="text-sm font-medium text-[var(--tpd-text)]">
                 Todo el inventario tiene niveles saludables.
               </p>
-              <p className="mt-1 text-xs text-neutral-500">
+              <p className="mt-1 text-xs text-[var(--tpd-text-subtle)]">
                 No existen tallas con 3 o menos unidades en este momento.
               </p>
             </div>
           ) : (
-            <ul className="divide-y divide-white/[0.08]">
+            <ul className="divide-y divide-[var(--tpd-border)]">
               {lowStockAlerts.slice(0, 8).map((item) => (
                 <li
                   key={item.variantId}
                   className="flex items-center justify-between gap-4 py-3.5"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-[#161616]">
+                    <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-[var(--tpd-input)]">
                       {item.imageUrl ? (
                         <img
                           src={item.imageUrl}
@@ -310,12 +310,12 @@ export default async function AdminOverviewPage() {
                       ) : null}
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-white">
+                      <p className="truncate text-sm font-medium text-[var(--tpd-text)]">
                         {item.productName}
                       </p>
-                      <p className="text-xs text-neutral-500">
+                      <p className="text-xs text-[var(--tpd-text-subtle)]">
                         Talla{" "}
-                        <span className="font-medium text-neutral-300">
+                        <span className="font-medium text-[var(--tpd-text-muted)]">
                           {item.size}
                         </span>{" "}
                         · {item.sku}
@@ -340,10 +340,10 @@ export default async function AdminOverviewPage() {
           )}
 
           {lowStockAlerts.length > 8 ? (
-            <div className="mt-4 border-t border-white/[0.08] pt-3 text-right">
+            <div className="mt-4 border-t border-[var(--tpd-border)] pt-3 text-right">
               <Link
                 href="/admin/productos"
-                className="text-xs font-medium text-white underline-offset-4 hover:underline"
+                className="text-xs font-medium text-[var(--tpd-text)] underline-offset-4 hover:underline"
               >
                 Ver las {lowStockAlerts.length} alertas en Productos →
               </Link>
@@ -354,21 +354,21 @@ export default async function AdminOverviewPage() {
         {/* Latest 5 orders */}
         <section
           aria-labelledby="latest-orders-heading"
-          className="flex flex-col rounded-2xl border border-white/[0.08] bg-[#111111] p-6"
+          className="flex flex-col rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-6"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+          <div className="flex items-center justify-between gap-3 border-b border-[var(--tpd-border)] pb-4">
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#181818] text-neutral-300">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--tpd-input)] text-[var(--tpd-text-muted)]">
                 <ShoppingBag className="h-4 w-4" aria-hidden="true" />
               </span>
               <div>
                 <h2
                   id="latest-orders-heading"
-                  className="text-lg font-medium tracking-tight text-white"
+                  className="text-lg font-medium tracking-tight text-[var(--tpd-text)]"
                 >
                   Últimos pedidos
                 </h2>
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-[var(--tpd-text-subtle)]">
                   Actividad reciente de compras en tienda
                 </p>
               </div>
@@ -376,7 +376,7 @@ export default async function AdminOverviewPage() {
 
             <Link
               href="/admin/pedidos"
-              className="inline-flex items-center gap-1 text-xs font-medium text-neutral-300 transition-colors hover:text-white"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--tpd-text-muted)] transition-colors hover:text-[var(--tpd-text)]"
             >
               <span>Ver todos</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -385,15 +385,15 @@ export default async function AdminOverviewPage() {
 
           {latestOrders.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center py-10 text-center">
-              <p className="text-sm font-medium text-neutral-200">
+              <p className="text-sm font-medium text-[var(--tpd-text)]">
                 Aún no se registran pedidos.
               </p>
-              <p className="mt-1 text-xs text-neutral-500">
+              <p className="mt-1 text-xs text-[var(--tpd-text-subtle)]">
                 Los pedidos confirmados aparecerán aquí en tiempo real.
               </p>
             </div>
           ) : (
-            <ul className="divide-y divide-white/[0.08]">
+            <ul className="divide-y divide-[var(--tpd-border)]">
               {latestOrders.map((order) => {
                 const statusMeta =
                   ORDER_STATUS_META[order.status] ??
@@ -410,7 +410,7 @@ export default async function AdminOverviewPage() {
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-sm font-semibold text-white">
+                        <span className="font-mono text-sm font-semibold text-[var(--tpd-text)]">
                           {order.orderNumber}
                         </span>
                         <span
@@ -419,7 +419,7 @@ export default async function AdminOverviewPage() {
                           {statusMeta.label}
                         </span>
                       </div>
-                      <p className="mt-1 truncate text-xs text-neutral-500">
+                      <p className="mt-1 truncate text-xs text-[var(--tpd-text-subtle)]">
                         {order.customerName} · {totalUnits}{" "}
                         {totalUnits === 1 ? "artículo" : "artículos"} ·{" "}
                         {formatOrderDate(order.createdAt)}
@@ -427,7 +427,7 @@ export default async function AdminOverviewPage() {
                     </div>
 
                     <div className="text-right">
-                      <p className="text-sm font-medium tabular-nums text-white">
+                      <p className="text-sm font-medium tabular-nums text-[var(--tpd-text)]">
                         {formatUSD(order.totalCents)}
                       </p>
                     </div>
@@ -437,7 +437,7 @@ export default async function AdminOverviewPage() {
             </ul>
           )}
 
-          <div className="mt-auto border-t border-white/[0.08] pt-4">
+          <div className="mt-auto border-t border-[var(--tpd-border)] pt-4">
             <Link
               href="/admin/pedidos"
               className="btn-nike-outline inline-flex min-h-[44px] w-full items-center justify-center gap-2 px-4 py-2 text-sm"

@@ -475,14 +475,14 @@ export function CheckoutClient() {
 
   if (!hydrated || redirectingToOrder) {
     return (
-      <div className="min-h-screen bg-[#080808]">
+      <div className="min-h-screen bg-[var(--tpd-bg)]">
         <div className="mx-auto max-w-[1280px] px-4 py-16 sm:px-6 lg:px-10">
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-white/[0.08] bg-[#111111] px-6 py-20 text-center">
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] px-6 py-20 text-center">
             <Loader2
-              className="h-7 w-7 animate-spin text-white"
+              className="h-7 w-7 animate-spin text-[var(--tpd-text)]"
               aria-hidden="true"
             />
-            <p className="mt-4 text-sm text-neutral-300">
+            <p className="mt-4 text-sm text-[var(--tpd-text-muted)]">
               {redirectingToOrder
                 ? "Confirmando tu pedido..."
                 : "Cargando checkout..."}
@@ -495,19 +495,19 @@ export function CheckoutClient() {
 
   if (items.length === 0) {
     return (
-      <div className="min-h-screen bg-[#080808]">
+      <div className="min-h-screen bg-[var(--tpd-bg)]">
         <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-10">
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-white/[0.08] bg-[#111111] px-6 py-20 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/[0.12] bg-[#181818]">
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] px-6 py-20 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[var(--tpd-border)] bg-[var(--tpd-tile)]">
               <ShoppingBag
-                className="h-7 w-7 text-neutral-400"
+                className="h-7 w-7 text-[var(--tpd-text-muted)]"
                 aria-hidden="true"
               />
             </div>
-            <h1 className="mt-5 text-3xl font-semibold tracking-tight text-white">
+            <h1 className="mt-5 text-3xl font-semibold tracking-tight text-[var(--tpd-text)]">
               Tu bolsa está vacía
             </h1>
-            <p className="mt-2 max-w-md text-sm text-neutral-400">
+            <p className="mt-2 max-w-md text-sm text-[var(--tpd-text-muted)]">
               Agrega productos técnicos desde nuestra tienda antes de finalizar
               tu compra.
             </p>
@@ -525,31 +525,34 @@ export function CheckoutClient() {
   }
 
   const inputBaseClass = (hasError: boolean) =>
-    `min-h-[48px] w-full rounded-xl border bg-[#181818] px-4 text-base text-white placeholder:text-neutral-500 transition-colors focus:outline-none ${
+    `min-h-[48px] w-full rounded-xl border bg-[var(--tpd-input)] px-4 text-base text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)] transition-colors focus:outline-none ${
       hasError
         ? "border-rose-500/70 focus:border-rose-400"
-        : "border-white/[0.12] focus:border-white"
+        : "border-[var(--tpd-border-strong)] focus:border-[var(--brand-accent)]"
     }`;
 
   return (
-    <div className="min-h-screen bg-[#080808]">
+    <div className="min-h-screen bg-[var(--tpd-bg)]">
       <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-10 lg:py-14">
         {/* Header */}
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-white/[0.08] pb-6">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--tpd-border)] pb-6">
           <div>
             <Link
               href="/carrito"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-400 transition-colors hover:text-white"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--tpd-text-muted)] transition-colors hover:text-[var(--tpd-text)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Volver a la bolsa
             </Link>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--tpd-text)] sm:text-4xl">
               Finalizar compra
             </h1>
           </div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#111111] px-4 py-2 text-xs text-neutral-300">
-            <Lock className="h-3.5 w-3.5 text-neutral-400" aria-hidden="true" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--tpd-border)] bg-[var(--tpd-surface)] px-4 py-2 text-xs text-[var(--tpd-text-muted)]">
+            <Lock
+              className="h-3.5 w-3.5 text-[var(--tpd-text-subtle)]"
+              aria-hidden="true"
+            />
             Reserva atómica de stock al confirmar
           </div>
         </div>
@@ -560,14 +563,14 @@ export function CheckoutClient() {
             ref={alertRef}
             tabIndex={-1}
             role="alert"
-            className="mb-8 flex items-start gap-3 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-100 focus:outline-none"
+            className="mb-8 flex items-start gap-3 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-200 focus:outline-none"
           >
             <AlertTriangle
               className="mt-0.5 h-5 w-5 shrink-0 text-rose-400"
               aria-hidden="true"
             />
             <div>
-              <p className="font-medium text-white">
+              <p className="font-semibold text-rose-300">
                 No pudimos completar tu pedido
               </p>
               <p className="mt-1 text-rose-200">{submitError}</p>
@@ -581,18 +584,18 @@ export function CheckoutClient() {
             id="checkout-form"
             noValidate
             onSubmit={handleSubmit}
-            className="space-y-8 rounded-2xl border border-white/[0.08] bg-[#111111] p-6 sm:p-8 lg:col-span-7"
+            className="space-y-8 rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-6 sm:p-8 lg:col-span-7"
           >
             {/* Contact fieldset */}
             <fieldset className="space-y-5">
-              <legend className="text-lg font-medium tracking-tight text-white">
+              <legend className="text-lg font-medium tracking-tight text-[var(--tpd-text)]">
                 1. Datos de contacto
               </legend>
 
               <div>
                 <label
                   htmlFor="checkout-customerName"
-                  className="mb-1.5 block text-sm font-medium text-neutral-300"
+                  className="mb-1.5 block text-sm font-medium text-[var(--tpd-text-muted)]"
                 >
                   Nombre completo <span aria-hidden="true">*</span>
                 </label>
@@ -636,7 +639,7 @@ export function CheckoutClient() {
                 <div>
                   <label
                     htmlFor="checkout-customerEmail"
-                    className="mb-1.5 block text-sm font-medium text-neutral-300"
+                    className="mb-1.5 block text-sm font-medium text-[var(--tpd-text-muted)]"
                   >
                     Correo electrónico <span aria-hidden="true">*</span>
                   </label>
@@ -682,7 +685,7 @@ export function CheckoutClient() {
                 <div>
                   <label
                     htmlFor="checkout-customerPhone"
-                    className="mb-1.5 block text-sm font-medium text-neutral-300"
+                    className="mb-1.5 block text-sm font-medium text-[var(--tpd-text-muted)]"
                   >
                     Teléfono de contacto <span aria-hidden="true">*</span>
                   </label>
@@ -726,15 +729,15 @@ export function CheckoutClient() {
             </fieldset>
 
             {/* Shipping address fieldset */}
-            <fieldset className="space-y-5 border-t border-white/[0.08] pt-7">
-              <legend className="text-lg font-medium tracking-tight text-white">
+            <fieldset className="space-y-5 border-t border-[var(--tpd-border)] pt-7">
+              <legend className="text-lg font-medium tracking-tight text-[var(--tpd-text)]">
                 2. Dirección de envío
               </legend>
 
               <div>
                 <label
                   htmlFor="checkout-shippingAddress"
-                  className="mb-1.5 block text-sm font-medium text-neutral-300"
+                  className="mb-1.5 block text-sm font-medium text-[var(--tpd-text-muted)]"
                 >
                   Dirección exacta <span aria-hidden="true">*</span>
                 </label>
@@ -780,7 +783,7 @@ export function CheckoutClient() {
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="checkout-shippingCity"
-                    className="mb-1.5 block text-sm font-medium text-neutral-300"
+                    className="mb-1.5 block text-sm font-medium text-[var(--tpd-text-muted)]"
                   >
                     Ciudad <span aria-hidden="true">*</span>
                   </label>
@@ -825,7 +828,7 @@ export function CheckoutClient() {
                 <div>
                   <label
                     htmlFor="checkout-shippingPostal"
-                    className="mb-1.5 block text-sm font-medium text-neutral-300"
+                    className="mb-1.5 block text-sm font-medium text-[var(--tpd-text-muted)]"
                   >
                     Código postal
                   </label>
@@ -870,7 +873,7 @@ export function CheckoutClient() {
               <div>
                 <label
                   htmlFor="checkout-shippingCountry"
-                  className="mb-1.5 block text-sm font-medium text-neutral-300"
+                  className="mb-1.5 block text-sm font-medium text-[var(--tpd-text-muted)]"
                 >
                   País <span aria-hidden="true">*</span>
                 </label>
@@ -915,7 +918,7 @@ export function CheckoutClient() {
               <div>
                 <label
                   htmlFor="checkout-notes"
-                  className="mb-1.5 block text-sm font-medium text-neutral-300"
+                  className="mb-1.5 block text-sm font-medium text-[var(--tpd-text-muted)]"
                 >
                   Instrucciones de entrega (opcional)
                 </label>
@@ -934,10 +937,10 @@ export function CheckoutClient() {
                     fieldErrors.notes ? "checkout-notes-error" : undefined
                   }
                   placeholder="Horario preferido, portería o indicaciones adicionales..."
-                  className={`min-h-[96px] w-full rounded-xl border bg-[#181818] px-4 py-3 text-base text-white placeholder:text-neutral-500 transition-colors focus:outline-none ${
+                  className={`min-h-[96px] w-full rounded-xl border bg-[var(--tpd-input)] px-4 py-3 text-base text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)] transition-colors focus:outline-none ${
                     fieldErrors.notes
                       ? "border-rose-500/70 focus:border-rose-400"
-                      : "border-white/[0.12] focus:border-white"
+                      : "border-[var(--tpd-border-strong)] focus:border-[var(--brand-accent)]"
                   }`}
                 />
                 {fieldErrors.notes ? (
@@ -953,7 +956,7 @@ export function CheckoutClient() {
             </fieldset>
 
             {/* Submit button inside form */}
-            <div className="border-t border-white/[0.08] pt-6">
+            <div className="border-t border-[var(--tpd-border)] pt-6">
               <button
                 type="submit"
                 disabled={submitting}
@@ -974,7 +977,7 @@ export function CheckoutClient() {
                   </>
                 )}
               </button>
-              <p className="mt-3 text-center text-xs text-neutral-500">
+              <p className="mt-3 text-center text-xs text-[var(--tpd-text-subtle)]">
                 Al confirmar, validaremos y descontaremos el stock en tiempo
                 real.
               </p>
@@ -982,14 +985,14 @@ export function CheckoutClient() {
           </form>
 
           {/* Right: Order summary + Coupon widget */}
-          <aside className="sticky top-24 space-y-6 rounded-2xl border border-white/[0.08] bg-[#111111] p-6 lg:col-span-5">
-            <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
-              <h2 className="text-xl font-medium tracking-tight text-white">
+          <aside className="sticky top-24 space-y-6 rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-6 lg:col-span-5">
+            <div className="flex items-center justify-between border-b border-[var(--tpd-border)] pb-4">
+              <h2 className="text-xl font-medium tracking-tight text-[var(--tpd-text)]">
                 Resumen ({itemCount})
               </h2>
               <Link
                 href="/carrito"
-                className="text-xs font-medium text-neutral-300 underline-offset-4 transition-colors hover:text-white hover:underline"
+                className="text-xs font-medium text-[var(--tpd-text-muted)] underline-offset-4 transition-colors hover:text-[var(--tpd-text)] hover:underline"
               >
                 Editar bolsa
               </Link>
@@ -1000,9 +1003,9 @@ export function CheckoutClient() {
               {items.map((item) => (
                 <li
                   key={item.variantId}
-                  className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-[#141414] p-3"
+                  className="flex items-center gap-3 rounded-xl border border-[var(--tpd-border)] bg-[var(--tpd-tile)] p-3"
                 >
-                  <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-[#181818]">
+                  <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-[#0F1115] ring-1 ring-[var(--tpd-border)]">
                     <img
                       src={item.imageUrl}
                       alt={item.productName}
@@ -1010,18 +1013,18 @@ export function CheckoutClient() {
                     />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-white">
+                    <p className="truncate text-sm font-medium text-[var(--tpd-text)]">
                       {item.productName}
                     </p>
-                    <p className="mt-0.5 text-xs text-neutral-400">
+                    <p className="mt-0.5 text-xs text-[var(--tpd-text-muted)]">
                       Talla{" "}
-                      <span className="font-mono text-neutral-200">
+                      <span className="font-mono font-semibold text-[var(--tpd-text)]">
                         {item.size}
                       </span>{" "}
                       · Cant. {item.quantity}
                     </p>
                   </div>
-                  <p className="shrink-0 text-sm font-medium tabular-nums text-white">
+                  <p className="shrink-0 text-sm font-medium tabular-nums text-[var(--tpd-text)]">
                     {formatUSD(item.priceCents * item.quantity)}
                   </p>
                 </li>
@@ -1029,10 +1032,10 @@ export function CheckoutClient() {
             </ul>
 
             {/* Coupon widget */}
-            <div className="border-t border-white/[0.08] pt-5">
+            <div className="border-t border-[var(--tpd-border)] pt-5">
               <label
                 htmlFor="checkout-coupon"
-                className="mb-2 flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-neutral-400"
+                className="mb-2 flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-[var(--tpd-text-muted)]"
               >
                 <Tag className="h-3.5 w-3.5" aria-hidden="true" />
                 Cupón de descuento
@@ -1041,7 +1044,7 @@ export function CheckoutClient() {
               {appliedCoupon ? (
                 <div
                   aria-live="polite"
-                  className="flex items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3"
                 >
                   <div className="min-w-0">
                     <p className="flex items-center gap-2 text-sm font-medium text-emerald-300">
@@ -1051,7 +1054,7 @@ export function CheckoutClient() {
                       />
                       <span className="font-mono">{appliedCoupon.code}</span>
                     </p>
-                    <p className="mt-0.5 text-xs text-neutral-300">
+                    <p className="mt-0.5 text-xs text-[var(--tpd-text-muted)]">
                       {appliedCoupon.description ||
                         (appliedCoupon.shippingCents === 0
                           ? "Envío gratis aplicado"
@@ -1062,7 +1065,7 @@ export function CheckoutClient() {
                     type="button"
                     onClick={handleRemoveCoupon}
                     aria-label={`Quitar cupón ${appliedCoupon.code}`}
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-neutral-300 transition-colors hover:border-rose-400/50 hover:bg-rose-500/15 hover:text-rose-200"
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] text-[var(--tpd-text-muted)] transition-colors hover:border-rose-400/50 hover:bg-rose-500/15 hover:text-rose-300"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -1094,10 +1097,10 @@ export function CheckoutClient() {
                         : "checkout-coupon-hint"
                     }
                     placeholder="BIENVENIDA10 o ENVIOGRATIS"
-                    className={`min-h-[48px] flex-1 rounded-xl border bg-[#181818] px-3.5 font-mono text-base uppercase text-white placeholder:font-sans placeholder:normal-case placeholder:text-neutral-500 transition-colors focus:outline-none ${
+                    className={`min-h-[48px] flex-1 rounded-xl border bg-[var(--tpd-input)] px-3.5 font-mono text-base uppercase text-[var(--tpd-text)] placeholder:font-sans placeholder:normal-case placeholder:text-[var(--tpd-text-subtle)] transition-colors focus:outline-none ${
                       couponError
                         ? "border-rose-500/70 focus:border-rose-400"
-                        : "border-white/[0.12] focus:border-white"
+                        : "border-[var(--tpd-border-strong)] focus:border-[var(--brand-accent)]"
                     }`}
                   />
                   <button
@@ -1131,14 +1134,20 @@ export function CheckoutClient() {
               ) : !appliedCoupon ? (
                 <p
                   id="checkout-coupon-hint"
-                  className="mt-2 text-xs text-neutral-500"
+                  className="mt-2 text-xs text-[var(--tpd-text-subtle)]"
                 >
                   Disponibles:{" "}
-                  <code className="font-mono text-neutral-300">
+                  <code
+                    className="font-mono font-semibold"
+                    style={{ color: "var(--brand-secondary-text)" }}
+                  >
                     BIENVENIDA10
                   </code>{" "}
                   (10% OFF) ·{" "}
-                  <code className="font-mono text-neutral-300">
+                  <code
+                    className="font-mono font-semibold"
+                    style={{ color: "var(--brand-secondary-text)" }}
+                  >
                     ENVIOGRATIS
                   </code>{" "}
                   (&gt; $100 USD).
@@ -1147,10 +1156,10 @@ export function CheckoutClient() {
             </div>
 
             {/* Totals breakdown */}
-            <dl className="space-y-3 border-t border-white/[0.08] pt-5 text-sm">
-              <div className="flex items-center justify-between text-neutral-400">
+            <dl className="space-y-3 border-t border-[var(--tpd-border)] pt-5 text-sm">
+              <div className="flex items-center justify-between text-[var(--tpd-text-muted)]">
                 <dt>Subtotal</dt>
-                <dd className="font-medium tabular-nums text-white">
+                <dd className="font-medium tabular-nums text-[var(--tpd-text)]">
                   {formatUSD(subtotalCents)}
                 </dd>
               </div>
@@ -1171,11 +1180,13 @@ export function CheckoutClient() {
                 </div>
               ) : null}
 
-              <div className="flex items-center justify-between text-neutral-400">
+              <div className="flex items-center justify-between text-[var(--tpd-text-muted)]">
                 <dt>Envío</dt>
                 <dd
                   className={`font-medium tabular-nums ${
-                    shippingCents === 0 ? "text-emerald-300" : "text-white"
+                    shippingCents === 0
+                      ? "text-emerald-300"
+                      : "text-[var(--tpd-text)]"
                   }`}
                 >
                   {shippingCents === 0 ? "Gratis" : formatUSD(shippingCents)}
@@ -1183,11 +1194,11 @@ export function CheckoutClient() {
               </div>
             </dl>
 
-            <div className="flex items-baseline justify-between border-t border-white/[0.08] pt-4">
-              <span className="text-sm font-medium text-neutral-300">
+            <div className="flex items-baseline justify-between border-t border-[var(--tpd-border)] pt-4">
+              <span className="text-sm font-medium text-[var(--tpd-text-muted)]">
                 Total a pagar
               </span>
-              <span className="text-2xl font-semibold tabular-nums text-white">
+              <span className="text-2xl font-semibold tabular-nums text-[var(--tpd-text)]">
                 {formatUSD(finalTotalCents)}
               </span>
             </div>

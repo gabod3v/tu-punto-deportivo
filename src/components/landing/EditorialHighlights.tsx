@@ -30,10 +30,9 @@ const FEATURED_TILES = [
         href: "/tienda?category=Partes+de+arriba&subcategory=Camisas+de+compresi%C3%B3n",
       },
     ],
-    surfaceClass: "bg-[#111111]",
+    surfaceClass: "bg-[#0F1115]",
     imgClass: "object-cover object-center",
-    overlayClass:
-      "bg-gradient-to-t from-[#080808]/95 via-[#080808]/45 to-[#080808]/15",
+    overlayClass: "bg-gradient-to-t from-black/88 via-black/42 to-black/10",
   },
   {
     eyebrow: "Categoría destacada",
@@ -57,10 +56,9 @@ const FEATURED_TILES = [
         href: "/tienda?category=Partes+de+abajo&subcategory=Licras",
       },
     ],
-    surfaceClass: "bg-[#111111]",
+    surfaceClass: "bg-[#0F1115]",
     imgClass: "object-cover object-center",
-    overlayClass:
-      "bg-gradient-to-t from-[#080808]/92 via-[#080808]/40 to-transparent",
+    overlayClass: "bg-gradient-to-t from-black/85 via-black/40 to-transparent",
   },
 ];
 
@@ -124,22 +122,22 @@ export function FeaturedCampaignGrid() {
     <section
       ref={sectionRef}
       aria-labelledby="featured-campaigns-heading"
-      className="bg-[#080808] pb-8 pt-12 sm:pt-16"
+      className="bg-[var(--tpd-bg)] pb-8 pt-12 sm:pt-16"
     >
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
         <h2
           id="featured-campaigns-heading"
-          className="mb-5 text-xl font-medium tracking-tight text-white sm:text-2xl"
+          className="mb-5 text-xl font-medium tracking-tight text-[var(--tpd-text)] sm:text-2xl"
         >
           Indumentaria esencial
         </h2>
       </div>
 
-      <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-3 px-4 sm:px-6 md:grid-cols-2 lg:px-10">
+      <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-4 px-4 sm:px-6 md:grid-cols-2 lg:px-10">
         {FEATURED_TILES.map((tile) => (
           <article
             key={tile.title}
-            className={`featured-tile card-nike group relative aspect-[4/5] overflow-hidden md:aspect-[4/3] ${tile.surfaceClass}`}
+            className={`featured-tile card-nike tpd-media-overlay group relative aspect-[4/5] overflow-hidden rounded-2xl ring-1 ring-[var(--tpd-border)] md:aspect-[4/3] ${tile.surfaceClass}`}
           >
             <img
               src={tile.image}
@@ -160,7 +158,7 @@ export function FeaturedCampaignGrid() {
             />
 
             <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-6 sm:p-8 lg:p-10">
-              <p className="text-xs font-medium uppercase tracking-[0.18em] text-neutral-300">
+              <p className="text-xs font-medium uppercase tracking-[0.18em] text-neutral-200">
                 {tile.eyebrow}
               </p>
               <h3 className="mt-2 font-display text-4xl font-extrabold uppercase leading-[0.9] tracking-[-0.02em] text-white sm:text-5xl">
@@ -175,7 +173,7 @@ export function FeaturedCampaignGrid() {
                   <Link
                     key={pill.label}
                     href={pill.href}
-                    className="rounded-full border border-white/25 bg-[#080808]/65 px-3 py-1 text-xs font-medium text-neutral-100 backdrop-blur-md transition-colors hover:border-white hover:bg-white hover:text-[#080808]"
+                    className="btn-media-outline px-3 py-1 text-xs"
                   >
                     {pill.label}
                   </Link>
@@ -239,20 +237,20 @@ export function DisciplineShowcase({
     <section
       ref={sectionRef}
       aria-labelledby="discipline-showcase-heading"
-      className="bg-[#080808] py-16 sm:py-20 lg:py-24"
+      className="bg-[var(--tpd-bg)] py-16 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
         {/* Header */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2
             id="discipline-showcase-heading"
-            className="text-xl font-medium tracking-tight text-white sm:text-2xl"
+            className="text-xl font-medium tracking-tight text-[var(--tpd-text)] sm:text-2xl"
           >
             Calzado y equipamiento
           </h2>
           <Link
             href="/tienda"
-            className="text-sm font-medium text-neutral-400 transition-colors hover:text-white"
+            className="text-sm font-medium text-[var(--tpd-text-muted)] transition-colors hover:text-[var(--tpd-text)]"
           >
             Explorar catálogo
           </Link>
@@ -266,7 +264,7 @@ export function DisciplineShowcase({
               <Link
                 key={item.title}
                 href={item.href}
-                className="discipline-reveal card-nike group relative block aspect-[4/5] overflow-hidden bg-[#141414]"
+                className="discipline-reveal card-nike tpd-media-overlay group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-[#0F1115] ring-1 ring-[var(--tpd-border)]"
               >
                 <img
                   src={item.image}
@@ -276,11 +274,11 @@ export function DisciplineShowcase({
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080808]/92 via-[#080808]/25 to-transparent"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent"
                 />
 
                 <div className="absolute inset-x-0 bottom-0 z-10 p-6 sm:p-7">
-                  <p className="text-xs text-neutral-300">
+                  <p className="text-xs text-neutral-200">
                     {typeof count === "number" && count > 0
                       ? `${count} ${count === 1 ? "pieza" : "piezas"} · ${item.subtitle}`
                       : item.subtitle}
@@ -301,17 +299,20 @@ export function DisciplineShowcase({
 
         {/* Guest-Only Welcome Benefits CTA Band (strictly hidden once authenticated) */}
         {showGuestBenefits ? (
-          <div className="mt-16 border-t border-white/[0.08] pt-14">
-            <div className="rounded-2xl border border-white/[0.08] bg-[#111111] p-6 sm:p-10">
+          <div className="mt-16 border-t border-[var(--tpd-border)] pt-14">
+            <div className="rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-6 text-[var(--tpd-text)] sm:p-10">
               <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
                 <div className="max-w-lg">
-                  <p className="text-xs font-medium uppercase tracking-[0.2em] text-neutral-400">
+                  <p
+                    className="text-xs font-semibold uppercase tracking-[0.2em]"
+                    style={{ color: "var(--brand-secondary-text)" }}
+                  >
                     Beneficios de bienvenida
                   </p>
-                  <h3 className="mt-2.5 font-display text-3xl font-extrabold uppercase leading-[0.92] tracking-[-0.02em] text-white sm:text-4xl">
+                  <h3 className="mt-2.5 font-display text-3xl font-extrabold uppercase leading-[0.92] tracking-[-0.02em] text-[var(--tpd-text)] sm:text-4xl">
                     ÚNETE Y ACTIVA TUS BENEFICIOS DE MIEMBRO.
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-neutral-400">
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--tpd-text-muted)]">
                     Crea tu cuenta gratuita para acceder a cupones activos desde
                     tu panel y llevar el seguimiento completo de cada pedido.
                   </p>
@@ -319,26 +320,32 @@ export function DisciplineShowcase({
 
                 <div className="flex flex-col gap-4 lg:w-[460px]">
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-xl border border-white/[0.08] bg-[#141414] p-4">
-                      <div className="flex items-center gap-2 text-neutral-300">
+                    <div className="rounded-xl border border-[var(--tpd-border)] bg-[var(--tpd-tile)] p-4">
+                      <div
+                        className="flex items-center gap-2"
+                        style={{ color: "var(--brand-secondary-text)" }}
+                      >
                         <Tag className="h-4 w-4" aria-hidden="true" />
-                        <span className="font-mono text-xs font-semibold tracking-[0.08em] text-white">
+                        <span className="font-mono text-xs font-semibold tracking-[0.08em]">
                           BIENVENIDA10
                         </span>
                       </div>
-                      <p className="mt-2 text-xs leading-relaxed text-neutral-400">
+                      <p className="mt-2 text-xs leading-relaxed text-[var(--tpd-text-muted)]">
                         10 % OFF directo en todo el catálogo multimarca.
                       </p>
                     </div>
 
-                    <div className="rounded-xl border border-white/[0.08] bg-[#141414] p-4">
-                      <div className="flex items-center gap-2 text-neutral-300">
+                    <div className="rounded-xl border border-[var(--tpd-border)] bg-[var(--tpd-tile)] p-4">
+                      <div
+                        className="flex items-center gap-2"
+                        style={{ color: "var(--brand-secondary-text)" }}
+                      >
                         <Truck className="h-4 w-4" aria-hidden="true" />
-                        <span className="font-mono text-xs font-semibold tracking-[0.08em] text-white">
+                        <span className="font-mono text-xs font-semibold tracking-[0.08em]">
                           ENVIOGRATIS
                         </span>
                       </div>
-                      <p className="mt-2 text-xs leading-relaxed text-neutral-400">
+                      <p className="mt-2 text-xs leading-relaxed text-[var(--tpd-text-muted)]">
                         Envío estándar sin costo sobre $100 USD.
                       </p>
                     </div>

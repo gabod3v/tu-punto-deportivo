@@ -72,7 +72,7 @@ export default async function TiendaPage({ searchParams }: TiendaPageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#080808]">
+    <div className="min-h-screen bg-[var(--tpd-bg)]">
       <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
         <CatalogClient
           initialProducts={products}

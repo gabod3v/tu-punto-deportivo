@@ -116,19 +116,25 @@ export function ProductDetailClient({
   };
 
   return (
-    <div className="min-h-screen bg-[#080808]">
+    <div className="min-h-screen bg-[var(--tpd-bg)]">
       <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
         {/* Minimal Breadcrumb */}
         <nav aria-label="Ruta de navegación" className="mb-8">
-          <ol className="flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+          <ol className="flex flex-wrap items-center gap-2 text-xs text-[var(--tpd-text-subtle)]">
             <li>
-              <Link href="/" className="transition-colors hover:text-white">
+              <Link
+                href="/"
+                className="transition-colors hover:text-[var(--tpd-text)]"
+              >
                 Inicio
               </Link>
             </li>
             <li aria-hidden="true">/</li>
             <li>
-              <Link href="/tienda" className="transition-colors hover:text-white">
+              <Link
+                href="/tienda"
+                className="transition-colors hover:text-[var(--tpd-text)]"
+              >
                 Tienda
               </Link>
             </li>
@@ -136,7 +142,7 @@ export function ProductDetailClient({
             <li>
               <Link
                 href={`/tienda?category=${encodeURIComponent(product.category)}`}
-                className="transition-colors hover:text-white"
+                className="transition-colors hover:text-[var(--tpd-text)]"
               >
                 {product.category}
               </Link>
@@ -147,21 +153,24 @@ export function ProductDetailClient({
                 href={`/tienda?category=${encodeURIComponent(
                   product.category
                 )}&subcategory=${encodeURIComponent(product.subcategory)}`}
-                className="transition-colors hover:text-white"
+                className="transition-colors hover:text-[var(--tpd-text)]"
               >
                 {product.subcategory}
               </Link>
             </li>
             <li aria-hidden="true">/</li>
-            <li aria-current="page" className="font-medium text-neutral-200">
+            <li
+              aria-current="page"
+              className="font-medium text-[var(--tpd-text)]"
+            >
               {product.name}
             </li>
           </ol>
         </nav>
 
-        {/* Nike.com Two-Column Product Layout */}
+        {/* Two-Column Product Layout */}
         <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
-          {/* Left: Vertical Thumbnail Rail (desktop) + Clean #141414 Studio Canvas */}
+          {/* Left: Vertical Thumbnail Rail (desktop) + Clean Studio Canvas */}
           <div className="flex flex-col-reverse gap-3.5 lg:col-span-7 lg:flex-row">
             {/* Thumbnail Rail */}
             {images.length > 1 ? (
@@ -182,10 +191,10 @@ export function ProductDetailClient({
                         setActiveImageIndex(idx);
                         setIsZoomed(false);
                       }}
-                      className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border bg-[#141414] transition-all lg:h-20 lg:w-20 ${
+                      className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-[#0F1115] transition-all lg:h-20 lg:w-20 ${
                         selected
-                          ? "border-white opacity-100"
-                          : "border-white/[0.08] opacity-55 hover:border-white/35 hover:opacity-100"
+                          ? "opacity-100 ring-2 ring-[var(--brand-accent)]"
+                          : "opacity-60 ring-1 ring-[var(--tpd-border)] hover:opacity-100 hover:ring-[var(--tpd-border-strong)]"
                       }`}
                     >
                       <img
@@ -200,7 +209,7 @@ export function ProductDetailClient({
             ) : null}
 
             {/* Studio Image Stage */}
-            <div className="group relative aspect-[4/5] flex-1 overflow-hidden rounded-xl bg-[#141414]">
+            <div className="tpd-media-overlay group relative aspect-[4/5] flex-1 overflow-hidden rounded-xl bg-[#0F1115] ring-1 ring-[var(--tpd-border)]">
               {activeImage ? (
                 <img
                   src={activeImage.url}
@@ -213,7 +222,7 @@ export function ProductDetailClient({
                   }`}
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-sm uppercase tracking-widest text-neutral-500">
+                <div className="flex h-full w-full items-center justify-center text-sm uppercase tracking-widest text-neutral-400">
                   Sin imagen disponible
                 </div>
               )}
@@ -229,20 +238,20 @@ export function ProductDetailClient({
                       ? "Alejar imagen del producto"
                       : "Acercar imagen del producto"
                   }
-                  className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#080808]/75 text-white backdrop-blur-md transition-colors hover:bg-white hover:text-[#080808]"
+                  className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white backdrop-blur-md transition-colors hover:bg-white hover:text-[#080808]"
                 >
                   <ZoomIn className="h-4 w-4" aria-hidden="true" />
                 </button>
               ) : null}
 
-              {/* Clean bottom-right gallery arrows (Nike style) */}
+              {/* Clean bottom-right gallery arrows */}
               {images.length > 1 ? (
                 <div className="absolute bottom-4 right-4 flex items-center gap-2">
                   <button
                     type="button"
                     onClick={handlePrevImage}
                     aria-label="Imagen anterior"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#080808]/80 text-white backdrop-blur-md transition-colors hover:bg-white hover:text-[#080808]"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/80 text-white backdrop-blur-md transition-colors hover:bg-white hover:text-[#080808]"
                   >
                     <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                   </button>
@@ -250,7 +259,7 @@ export function ProductDetailClient({
                     type="button"
                     onClick={handleNextImage}
                     aria-label="Imagen siguiente"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#080808]/80 text-white backdrop-blur-md transition-colors hover:bg-white hover:text-[#080808]"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/80 text-white backdrop-blur-md transition-colors hover:bg-white hover:text-[#080808]"
                   >
                     <ChevronRight className="h-5 w-5" aria-hidden="true" />
                   </button>
@@ -262,11 +271,12 @@ export function ProductDetailClient({
           {/* Right: Sticky Purchase Column */}
           <div className="space-y-6 lg:sticky lg:top-24 lg:col-span-5">
             {/* Editorial Title Block */}
-            <div className="space-y-2 border-b border-white/[0.08] pb-6">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-neutral-400">
+            <div className="space-y-2 border-b border-[var(--tpd-border)] pb-6">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--tpd-text-muted)]">
                 <Link
                   href={`/tienda?brand=${encodeURIComponent(product.brand.slug)}`}
-                  className="font-semibold uppercase tracking-[0.16em] text-white underline-offset-4 transition-colors hover:text-neutral-200 hover:underline"
+                  className="font-semibold uppercase tracking-[0.16em] underline-offset-4 transition-opacity hover:underline hover:opacity-80"
+                  style={{ color: "var(--brand-secondary-text)" }}
                 >
                   {product.brand.name}
                 </Link>
@@ -275,39 +285,45 @@ export function ProductDetailClient({
                 {product.featured ? (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="text-neutral-300">Destacado</span>
+                    <span className="font-semibold text-[var(--tpd-text)]">
+                      Destacado
+                    </span>
                   </>
                 ) : null}
               </div>
 
-              <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+              <h1 className="text-3xl font-semibold tracking-tight text-[var(--tpd-text)] sm:text-4xl">
                 {product.name}
               </h1>
 
               {product.subtitle ? (
-                <p className="text-base text-neutral-400">{product.subtitle}</p>
+                <p className="text-base text-[var(--tpd-text-muted)]">
+                  {product.subtitle}
+                </p>
               ) : null}
 
-              <p className="text-sm text-neutral-500">{product.colorway}</p>
+              <p className="text-sm text-[var(--tpd-text-subtle)]">
+                {product.colorway}
+              </p>
 
               <div className="flex items-baseline gap-3 pt-2">
-                <p className="text-2xl font-medium tabular-nums text-white">
+                <p className="text-2xl font-medium tabular-nums text-[var(--tpd-text)]">
                   {formatUSD(product.priceCents)}
                 </p>
-                <span className="text-xs text-neutral-500">
+                <span className="text-xs text-[var(--tpd-text-subtle)]">
                   USD · Impuestos incluidos
                 </span>
               </div>
             </div>
 
-            {/* Nike-style Crisp Size Selector Grid */}
+            {/* Crisp Size Selector Grid */}
             <fieldset className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <legend className="text-sm font-medium text-white">
+                <legend className="text-sm font-medium text-[var(--tpd-text)]">
                   Selecciona tu talla
                 </legend>
                 {selectedVariant ? (
-                  <span className="font-mono text-xs text-neutral-500">
+                  <span className="font-mono text-xs text-[var(--tpd-text-subtle)]">
                     SKU: {selectedVariant.sku}
                   </span>
                 ) : null}
@@ -328,22 +344,31 @@ export function ProductDetailClient({
                       onClick={() => handleSelectVariant(variant.id)}
                       className={`flex min-h-[54px] flex-col items-center justify-center rounded-lg border px-3 py-2 text-center transition-all ${
                         soldOut
-                          ? "cursor-not-allowed border-white/[0.06] bg-[#111111] text-neutral-600 line-through"
+                          ? "cursor-not-allowed border-[var(--tpd-border)] bg-[var(--tpd-surface)] text-[var(--tpd-text-subtle)] opacity-55 line-through"
                           : isSelected
-                            ? "border-white bg-white text-[#080808]"
-                            : "border-white/[0.12] bg-[#141414] text-white hover:border-white/55"
+                            ? ""
+                            : "border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] text-[var(--tpd-text)] hover:border-[var(--brand-accent)]"
                       }`}
+                      style={
+                        !soldOut && isSelected
+                          ? {
+                              backgroundColor: "var(--brand-accent)",
+                              color: "var(--brand-accent-fg)",
+                              borderColor: "var(--brand-accent)",
+                            }
+                          : undefined
+                      }
                     >
                       <span className="text-sm font-medium">{variant.size}</span>
                       <span
                         className={`mt-0.5 text-[11px] ${
                           soldOut
-                            ? "text-neutral-600 no-underline"
+                            ? "no-underline"
                             : isSelected
-                              ? "text-[#080808]/70"
+                              ? "opacity-80"
                               : lowStock
                                 ? "text-amber-400"
-                                : "text-neutral-500"
+                                : "text-[var(--tpd-text-subtle)]"
                         }`}
                       >
                         {soldOut ? "Agotado" : `${variant.stock} disp.`}
@@ -357,7 +382,7 @@ export function ProductDetailClient({
               {selectedVariant ? (
                 <div
                   aria-live="polite"
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-[#111111] px-4 py-3 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] px-4 py-3 text-sm"
                 >
                   <span className="inline-flex items-center gap-2 font-medium">
                     <Package
@@ -378,14 +403,14 @@ export function ProductDetailClient({
                         {selectedVariant.stock === 1 ? "unidad" : "unidades"}
                       </span>
                     ) : (
-                      <span className="text-neutral-200">
+                      <span className="text-[var(--tpd-text)]">
                         {selectedVariant.stock} disponibles en stock
                       </span>
                     )}
                   </span>
 
                   {inCartQty > 0 ? (
-                    <span className="text-xs text-neutral-400">
+                    <span className="text-xs text-[var(--tpd-text-muted)]">
                       En tu bolsa: {inCartQty}
                     </span>
                   ) : null}
@@ -393,13 +418,15 @@ export function ProductDetailClient({
               ) : null}
             </fieldset>
 
-            {/* Quantity & Full-width Pure White Pill CTA */}
+            {/* Quantity & Full-width Primary Accent Pill CTA */}
             <div className="space-y-3 pt-1">
               {selectedVariant && selectedVariant.stock > 0 ? (
                 remainingStock > 0 ? (
                   <>
-                    <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-[#111111] px-4 py-2">
-                      <span className="text-sm text-neutral-300">Cantidad</span>
+                    <div className="flex items-center justify-between rounded-xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] px-4 py-2">
+                      <span className="text-sm text-[var(--tpd-text-muted)]">
+                        Cantidad
+                      </span>
                       <div className="inline-flex items-center gap-1">
                         <button
                           type="button"
@@ -408,13 +435,13 @@ export function ProductDetailClient({
                           }
                           disabled={quantity <= 1}
                           aria-label="Disminuir cantidad"
-                          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-neutral-300 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--tpd-text-muted)] transition-colors hover:bg-[var(--tpd-tile)] hover:text-[var(--tpd-text)] disabled:cursor-not-allowed disabled:opacity-35"
                         >
                           <Minus className="h-4 w-4" aria-hidden="true" />
                         </button>
                         <span
                           aria-live="polite"
-                          className="min-w-[2.25rem] text-center text-base font-medium tabular-nums text-white"
+                          className="min-w-[2.25rem] text-center text-base font-medium tabular-nums text-[var(--tpd-text)]"
                         >
                           {quantity}
                         </span>
@@ -427,7 +454,7 @@ export function ProductDetailClient({
                           }
                           disabled={quantity >= remainingStock}
                           aria-label="Aumentar cantidad"
-                          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-neutral-300 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--tpd-text-muted)] transition-colors hover:bg-[var(--tpd-tile)] hover:text-[var(--tpd-text)] disabled:cursor-not-allowed disabled:opacity-35"
                         >
                           <Plus className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -447,7 +474,7 @@ export function ProductDetailClient({
                     </button>
                   </>
                 ) : (
-                  <div className="space-y-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4">
+                  <div className="space-y-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4">
                     <p className="text-sm text-amber-200">
                       Ya tienes el stock máximo disponible (
                       {selectedVariant.stock}{" "}
@@ -475,7 +502,7 @@ export function ProductDetailClient({
               )}
 
               {inCartQty > 0 && remainingStock > 0 ? (
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-[var(--tpd-text-subtle)]">
                   Puedes agregar hasta {remainingStock}{" "}
                   {remainingStock === 1
                     ? "unidad adicional"
@@ -486,25 +513,25 @@ export function ProductDetailClient({
             </div>
 
             {/* Editorial Description & Collapsible Details */}
-            <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+            <div className="divide-y divide-[var(--tpd-border)] border-y border-[var(--tpd-border)]">
               <div className="py-5">
-                <p className="text-sm leading-relaxed text-neutral-300">
+                <p className="text-sm leading-relaxed text-[var(--tpd-text-muted)]">
                   {product.description}
                 </p>
               </div>
 
               <details open className="group py-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-white">
+                <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-[var(--tpd-text)]">
                   <span>Envío y garantía de stock</span>
                   <ChevronDown
-                    className="h-4 w-4 text-neutral-400 transition-transform duration-200 group-open:rotate-180"
+                    className="h-4 w-4 text-[var(--tpd-text-muted)] transition-transform duration-200 group-open:rotate-180"
                     aria-hidden="true"
                   />
                 </summary>
-                <div className="mt-4 space-y-2.5 text-sm text-neutral-400">
+                <div className="mt-4 space-y-2.5 text-sm text-[var(--tpd-text-muted)]">
                   <p className="flex items-center gap-2.5">
                     <ShieldCheck
-                      className="h-4 w-4 shrink-0 text-neutral-300"
+                      className="h-4 w-4 shrink-0 text-[var(--tpd-text)]"
                       aria-hidden="true"
                     />
                     <span>
@@ -514,7 +541,7 @@ export function ProductDetailClient({
                   </p>
                   <p className="flex items-center gap-2.5">
                     <CheckCircle2
-                      className="h-4 w-4 shrink-0 text-neutral-300"
+                      className="h-4 w-4 shrink-0 text-[var(--tpd-text)]"
                       aria-hidden="true"
                     />
                     <span>Envío estándar $12.00 USD a domicilio.</span>
@@ -529,23 +556,23 @@ export function ProductDetailClient({
         {relatedProducts.length > 0 ? (
           <section
             aria-labelledby="related-products-heading"
-            className="mt-24 border-t border-white/[0.08] pt-12"
+            className="mt-24 border-t border-[var(--tpd-border)] pt-12"
           >
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-xs font-medium uppercase tracking-[0.16em] text-neutral-500">
+                <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--tpd-text-subtle)]">
                   Más en {product.category}
                 </p>
                 <h2
                   id="related-products-heading"
-                  className="mt-1 text-2xl font-medium tracking-tight text-white sm:text-3xl"
+                  className="mt-1 text-2xl font-medium tracking-tight text-[var(--tpd-text)] sm:text-3xl"
                 >
                   También te puede interesar
                 </h2>
               </div>
               <Link
                 href={`/tienda?category=${encodeURIComponent(product.category)}`}
-                className="text-sm font-medium text-neutral-300 transition-colors hover:text-white"
+                className="text-sm font-medium text-[var(--tpd-text-muted)] transition-colors hover:text-[var(--tpd-text)]"
               >
                 Ver toda la categoría →
               </Link>
