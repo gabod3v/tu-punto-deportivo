@@ -9,7 +9,7 @@ Tienda online de ropa deportiva de alto rendimiento con landing oscura animada c
 - **Frontend y API**: Next.js 15 (App Router) + React 19 + TypeScript
 - **Estilos**: Tailwind CSS v4 (diseño oscuro deportivo, tipografía `Barlow Condensed` + `Inter`)
 - **Animaciones**: GSAP + ScrollTrigger (`@gsap/react`), respetando `prefers-reduced-motion` vía `gsap.matchMedia()`
-- **Base de datos**: SQLite + Prisma 6 (`prisma/dev.db`, arranque e inicialización automáticos)
+- **Base de datos**: SQLite + Prisma 6 (`prisma/dev.db`, arranque e inicialización automáticos; modelos Prisma y tablas SQLite en español: `usuarios`, `productos`, `variantes_producto`, `imagenes_producto`, `cupones`, `pedidos`, `items_pedido`)
 - **Autenticación y validación**: JWT (`jose`) en cookies `HttpOnly`, contraseñas con `bcryptjs`, esquemas `zod`
 
 ---
@@ -34,6 +34,7 @@ Al ejecutar `npm run dev`, el script `predev` (`scripts/ensure-db.mjs`) crea `.e
 | `npm run start` | Inicia la compilación de producción en `localhost:3000` |
 | `npm run db:seed` | Vuelve a ejecutar la carga inicial idempotente |
 | `npm run db:reset` | Reinicia la base de datos SQLite y recarga todos los datos de ejemplo |
+| `npx prisma studio` | Abre el explorador visual de la base de datos (tablas y campos en español) |
 
 ---
 
