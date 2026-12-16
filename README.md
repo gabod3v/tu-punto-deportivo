@@ -9,7 +9,7 @@ Tienda online de ropa deportiva de alto rendimiento con landing oscura animada c
 - **Frontend y API**: Next.js 15 (App Router) + React 19 + TypeScript
 - **Estilos**: Tailwind CSS v4 (diseño oscuro deportivo, tipografía `Barlow Condensed` + `Inter`)
 - **Animaciones**: GSAP + ScrollTrigger (`@gsap/react`), respetando `prefers-reduced-motion` vía `gsap.matchMedia()`
-- **Base de datos**: SQLite + Prisma 6 (`prisma/dev.db`, arranque e inicialización automáticos; modelos Prisma y tablas SQLite en español: `usuarios`, `productos`, `variantes_producto`, `imagenes_producto`, `cupones`, `pedidos`, `items_pedido`)
+- **Base de datos**: SQLite + Prisma 6 (`prisma/dev.db`, arranque e inicialización automáticos; modelos Prisma y tablas SQLite en español: `usuarios`, `marcas`, `productos`, `variantes_producto`, `imagenes_producto`, `cupones`, `pedidos`, `items_pedido`, `configuracion_tienda`)
 - **Autenticación y validación**: JWT (`jose`) en cookies `HttpOnly`, contraseñas con `bcryptjs`, esquemas `zod`
 
 ---
@@ -34,6 +34,7 @@ Al ejecutar `npm run dev`, el script `predev` (`scripts/ensure-db.mjs`) crea `.e
 | `npm run start` | Inicia la compilación de producción en `localhost:3000` |
 | `npm run db:seed` | Vuelve a ejecutar la carga inicial idempotente |
 | `npm run db:reset` | Reinicia la base de datos SQLite y recarga todos los datos de ejemplo |
+| `npm run client:init` | Inicializa la tienda en limpio para un nuevo cliente white-label (marca, acento y admin propio) |
 | `npx prisma studio` | Abre el explorador visual de la base de datos (tablas y campos en español) |
 
 ---
@@ -81,6 +82,56 @@ Cualquier código inexistente o que no cumpla la condición muestra un mensaje d
 - **Resumen (`/admin`)**: métricas de catálogo, alertas de stock bajo, pedidos totales/pendientes e ingresos.
 - **Productos y Stock (`/admin/productos`)**: crear, editar y eliminar productos, y actualizar el stock por talla al instante.
 - **Pedidos (`/admin/pedidos`)**: consultar pedidos con detalle de ítems y cambiar el estado (`pendiente`, `enviado`, `entregado`).
+- **Apariencia y Marca (`/admin/apariencia`)**: personalización white-label en vivo con vista previa instantánea (nombre comercial, nombre corto, eslogan, logotipo propio o isotipo geométrico, color de acento con validación WCAG ≥ 4.5:1 sobre `#080808`, titulares/fotografía del Hero y enlaces de contacto).
+
+---
+
+## Modo White-Label: Configurar para un Nuevo Cliente
+
+Este repositorio está diseñado como **plantilla de e-commerce deportivo white-label**. La base oscura editorial (`#080808` / `#111111` / `#141414`), la tipografía, las grillas y la moneda en **USD** permanecen bloqueadas por arquitectura para garantizar que ningún cliente rompa el contraste ni la estética *Nike Editorial Oscuro*.
+
+### 1. Crear una instancia por cliente
+Usa el botón **"Use this template"** en GitHub o clona el repositorio para el nuevo cliente:
+
+```bash
+git clone https://github.com/gabod3v/tu-punto-deportivo.git tienda-nuevo-cliente
+cd tienda-nuevo-cliente
+npm install
+```
+
+### 2. Inicializar en limpio con `npm run client:init`
+Para entregar la tienda sin los 13 productos ni los 2 pedidos de demostración —conservando listas las 6 marcas deportivas base, los cupones iniciales y creando el administrador propio del cliente— ejecuta el asistente interactivo:
+
+```bash
+npm run client:init
+```
+
+También soporta ejecución no interactiva por flags para automatización o despliegues rápidos:
+
+```bash
+npm run client:init -- --yes \
+  --nombre="Zona Sport Pro" \
+  --corto="ZONA SPORT" \
+  --eslogan="Multimarca Oficial" \
+  --acento="#38BDF8" \
+  --admin-email="admin@zonasport.test" \
+  --admin-pass="zona12345"
+```
+
+El comando valida que el color de acento cumpla contraste **WCAG AA ≥ 4.5:1** contra `#080808`, limpia el catálogo demo, elimina las cuentas de prueba `@orbita.test` y deja la tienda lista para cargar inventario real en `/admin/productos`.
+
+### 3. Personalizar en vivo desde `/admin/apariencia`
+Con el servidor iniciado (`npm run dev`), ingresa con la cuenta de administrador y abre **`http://localhost:3000/admin/apariencia`** para:
+- Subir el logotipo del cliente (`PNG`, `JPG`, `WEBP` o `SVG` sanitizado hasta 2 MB) o alternar al isotipo geométrico original.
+- Elegir entre los 6 presets curados (*Blanco Editorial*, *Volt Atlético*, *Rojo Racing*, *Azul Eléctrico*, *Esmeralda Pro*, *Ámbar Oro*) o definir un hexadecimal propio validado en tiempo real, inyectado vía SSR como `--brand-accent`, `--brand-accent-fg` y `--brand-accent-hover`.
+- Editar la campaña principal (etiqueta, título, subtítulo y fotografía de portada) y los canales de contacto (WhatsApp, Instagram y correo de soporte).
+
+### 4. Volver al showroom de demostración en cualquier momento
+Si deseas restaurar el catálogo completo de demostración (**Tu Punto Deportivo** con 13 productos, stock por talla, 2 pedidos y cuentas demo):
+
+```bash
+npm run db:reset
+```
 
 ---
 
