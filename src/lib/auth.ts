@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 export const SESSION_COOKIE_NAME = "tpd_session";
 
@@ -77,24 +77,49 @@ export async function getSession(): Promise<SessionPayload | null> {
   return verifySessionToken(token);
 }
 
+async function shouldUseSecureCookie(): Promise<boolean> {
+  if (process.env.COOKIE_SECURE === "true") return true;
+  if (process.env.COOKIE_SECURE === "false") return false;
+  try {
+    const headerStore = await headers();
+    const forwardedProto = headerStore.get("x-forwarded-proto");
+    if (forwardedProto) {
+      return forwardedProto.split(",")[0]?.trim() === "https";
+    }
+    const origin = headerStore.get("origin");
+    if (origin) {
+      return origin.startsWith("https://");
+    }
+  } catch {
+    // Fallback outside request context
+  }
+  return false;
+}
+
 export async function setSessionCookie(payload: SessionPayload): Promise<void> {
   const token = await createSessionToken(payload);
-  const cookieStore = await cookies();
+  const [cookieStore, secure] = await Promise.all([
+    cookies(),
+    shouldUseSecureCookie(),
+  ]);
   cookieStore.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure,
     path: "/",
     maxAge: 60 * 60 * 24 * 7,
   });
 }
 
 export async function clearSessionCookie(): Promise<void> {
-  const cookieStore = await cookies();
+  const [cookieStore, secure] = await Promise.all([
+    cookies(),
+    shouldUseSecureCookie(),
+  ]);
   cookieStore.set(SESSION_COOKIE_NAME, "", {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure,
     path: "/",
     maxAge: 0,
   });

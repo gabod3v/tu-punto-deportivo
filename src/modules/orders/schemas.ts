@@ -6,7 +6,7 @@ export const checkoutItemSchema = z.object({
     .number()
     .int("La cantidad debe ser un número entero.")
     .min(1, "La cantidad mínima es 1.")
-    .max(50, "Cantidad máxima superada."),
+    .max(999, "Cantidad máxima superada."),
 });
 
 export const createOrderSchema = z.object({
