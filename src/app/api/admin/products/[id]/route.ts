@@ -57,6 +57,19 @@ export async function PATCH(
 
     const data = parsed.data;
 
+    if (data.brandId) {
+      const brandExists = await prisma.marca.findUnique({
+        where: { id: data.brandId },
+        select: { id: true },
+      });
+      if (!brandExists) {
+        return NextResponse.json(
+          { error: "La marca seleccionada no existe." },
+          { status: 400 }
+        );
+      }
+    }
+
     const updated = await prisma.$transaction(async (tx) => {
       await tx.producto.update({
         where: { id },
@@ -64,7 +77,9 @@ export async function PATCH(
           nombre: data.name ?? existing.nombre,
           subtitulo: data.subtitle ?? existing.subtitulo,
           descripcion: data.description ?? existing.descripcion,
+          marcaId: data.brandId ?? existing.marcaId,
           categoria: data.category ?? existing.categoria,
+          subcategoria: data.subcategory ?? existing.subcategoria,
           precioCentavos: data.priceCents ?? existing.precioCentavos,
           color: data.colorway ?? existing.color,
           colorAcento: data.accentHex ?? existing.colorAcento,
@@ -132,6 +147,7 @@ export async function PATCH(
       return tx.producto.findUnique({
         where: { id },
         include: {
+          marca: true,
           imagenes: { orderBy: { orden: "asc" } },
           variantes: { orderBy: { id: "asc" } },
         },

@@ -20,13 +20,29 @@ model Usuario {
   @@map("usuarios")
 }
 
+model Marca {
+  id        String     @id @default(cuid())
+  slug      String     @unique
+  nombre    String
+  lema      String     @default("")
+  destacada Boolean    @default(true)
+  orden     Int        @default(0)
+  productos Producto[]
+  creadoEn  DateTime   @default(now()) @map("creado_en")
+
+  @@map("marcas")
+}
+
 model Producto {
   id             String             @id @default(cuid())
   slug           String             @unique
   nombre         String
   subtitulo      String             @default("")
   descripcion    String
-  categoria      String             // Running | Training | Outdoor | Accesorios
+  marcaId        String             @map("marca_id")
+  marca          Marca              @relation(fields: [marcaId], references: [id], onDelete: Restrict)
+  categoria      String             // Partes de arriba | Partes de abajo | Calzado | Accesorios
+  subcategoria   String             @default("")
   precioCentavos Int                @map("precio_centavos")
   color          String
   colorAcento    String             @default("#C6FF00") @map("color_acento")

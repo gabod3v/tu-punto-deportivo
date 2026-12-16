@@ -5,7 +5,9 @@ export async function GET(request: NextRequest) {
   try {
     const sp = request.nextUrl.searchParams;
     const q = sp.get("q") ?? undefined;
+    const brand = sp.get("brand") ?? undefined;
     const category = sp.get("category") ?? undefined;
+    const subcategory = sp.get("subcategory") ?? undefined;
     const size = sp.get("size") ?? undefined;
     const minPriceRaw = sp.get("minPrice");
     const maxPriceRaw = sp.get("maxPrice");
@@ -23,7 +25,9 @@ export async function GET(request: NextRequest) {
 
     const products = await getFilteredProducts({
       q,
+      brand,
       category,
+      subcategory,
       size,
       minPrice,
       maxPrice,

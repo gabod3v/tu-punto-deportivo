@@ -12,7 +12,14 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { CATEGORIES, formatUSD, SIZES } from "@/lib/format";
+import {
+  CATEGORIES,
+  CATEGORY_TREE,
+  type CategoryName,
+  formatUSD,
+  SIZES,
+} from "@/lib/format";
+import type { MappedBrand } from "@/modules/db/mappers";
 
 export interface AdminProductVariant {
   id: string;
@@ -28,6 +35,13 @@ export interface AdminProductImage {
   sortOrder: number;
 }
 
+export interface AdminProductBrand {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+}
+
 export interface AdminProduct {
   id: string;
   slug: string;
@@ -35,6 +49,8 @@ export interface AdminProduct {
   subtitle: string;
   description: string;
   category: string;
+  subcategory: string;
+  brand: AdminProductBrand;
   priceCents: number;
   colorway: string;
   accentHex: string;
@@ -57,7 +73,9 @@ interface ProductFormState {
   name: string;
   subtitle: string;
   description: string;
-  category: (typeof CATEGORIES)[number];
+  brandId: string;
+  category: CategoryName;
+  subcategory: string;
   priceUsd: string;
   colorway: string;
   accentHex: string;
@@ -113,6 +131,10 @@ const STUDIO_IMAGE_PRESETS = [
     url: "/images/products/waterproof-gym-duffel.jpg",
     label: "Bolso Impermeable",
   },
+  {
+    url: "/images/products/pro-match-ball.svg",
+    label: "Balón Pro Match",
+  },
 ] as const;
 
 const ACCENT_PRESETS = ["#FFFFFF", "#38BDF8", "#F43F5E", "#F59E0B", "#A855F7"];
@@ -130,12 +152,15 @@ function buildStockDraftMap(
   return map;
 }
 
-function createEmptyFormState(): ProductFormState {
+function createEmptyFormState(brands: MappedBrand[]): ProductFormState {
+  const defaultCategory: CategoryName = "Partes de arriba";
   return {
     name: "",
     subtitle: "",
     description: "",
-    category: "Running",
+    brandId: brands[0]?.id ?? "",
+    category: defaultCategory,
+    subcategory: CATEGORY_TREE[defaultCategory][0],
     priceUsd: "89.00",
     colorway: "Negro Obsidiana / Blanco",
     accentHex: "#FFFFFF",
@@ -151,18 +176,30 @@ function createEmptyFormState(): ProductFormState {
   };
 }
 
-function formStateFromProduct(product: AdminProduct): ProductFormState {
-  const validCategory = (CATEGORIES as readonly string[]).includes(
+function formStateFromProduct(
+  product: AdminProduct,
+  brands: MappedBrand[]
+): ProductFormState {
+  const validCategory: CategoryName = (CATEGORIES as readonly string[]).includes(
     product.category
   )
-    ? (product.category as (typeof CATEGORIES)[number])
-    : "Running";
+    ? (product.category as CategoryName)
+    : "Partes de arriba";
+
+  const categorySubcategories = CATEGORY_TREE[
+    validCategory
+  ] as readonly string[];
+  const validSubcategory = categorySubcategories.includes(product.subcategory)
+    ? product.subcategory
+    : categorySubcategories[0];
 
   return {
     name: product.name,
     subtitle: product.subtitle,
     description: product.description,
+    brandId: product.brand?.id || brands[0]?.id || "",
     category: validCategory,
+    subcategory: validSubcategory,
     priceUsd: (product.priceCents / 100).toFixed(2),
     colorway: product.colorway,
     accentHex: product.accentHex || "#FFFFFF",
@@ -184,11 +221,14 @@ function formStateFromProduct(product: AdminProduct): ProductFormState {
 
 export function ProductManager({
   initialProducts,
+  initialBrands,
 }: {
   initialProducts: AdminProduct[];
+  initialBrands: MappedBrand[];
 }) {
   const [products, setProducts] = useState<AdminProduct[]>(initialProducts);
   const [searchQuery, setSearchQuery] = useState("");
+  const [brandFilter, setBrandFilter] = useState<string>("Todas");
   const [categoryFilter, setCategoryFilter] = useState<string>("Todas");
   const [stockDrafts, setStockDrafts] = useState<
     Record<string, Record<string, string>>
@@ -208,7 +248,7 @@ export function ProductManager({
   );
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
   const [formState, setFormState] = useState<ProductFormState>(() =>
-    createEmptyFormState()
+    createEmptyFormState(initialBrands)
   );
   const [formError, setFormError] = useState<string | null>(null);
   const [submittingForm, setSubmittingForm] = useState(false);
@@ -247,33 +287,48 @@ export function ProductManager({
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return products.filter((product) => {
+      const matchesBrand =
+        brandFilter === "Todas" || product.brand.slug === brandFilter;
+      if (!matchesBrand) return false;
+
       const matchesCategory =
         categoryFilter === "Todas" || product.category === categoryFilter;
       if (!matchesCategory) return false;
       if (!query) return true;
 
       const matchesName = product.name.toLowerCase().includes(query);
+      const matchesBrandText = product.brand.name.toLowerCase().includes(query);
       const matchesCategoryText = product.category
+        .toLowerCase()
+        .includes(query);
+      const matchesSubcategoryText = product.subcategory
         .toLowerCase()
         .includes(query);
       const matchesColor = product.colorway.toLowerCase().includes(query);
       const matchesSku = product.variants.some((v) =>
         v.sku.toLowerCase().includes(query)
       );
-      return matchesName || matchesCategoryText || matchesColor || matchesSku;
+      return (
+        matchesName ||
+        matchesBrandText ||
+        matchesCategoryText ||
+        matchesSubcategoryText ||
+        matchesColor ||
+        matchesSku
+      );
     });
-  }, [products, searchQuery, categoryFilter]);
+  }, [products, searchQuery, brandFilter, categoryFilter]);
 
   function openCreateModal() {
     setEditingProduct(null);
-    setFormState(createEmptyFormState());
+    setFormState(createEmptyFormState(initialBrands));
     setFormError(null);
     setIsProductModalOpen(true);
   }
 
   function openEditModal(product: AdminProduct) {
     setEditingProduct(product);
-    setFormState(formStateFromProduct(product));
+    setFormState(formStateFromProduct(product, initialBrands));
     setFormError(null);
     setIsProductModalOpen(true);
   }
@@ -468,6 +523,16 @@ export function ProductManager({
       return;
     }
 
+    if (!formState.brandId) {
+      setFormError("Selecciona una marca para el producto.");
+      return;
+    }
+
+    if (!formState.subcategory.trim()) {
+      setFormError("Selecciona una subcategoría para el producto.");
+      return;
+    }
+
     const imageUrl = formState.imageUrl.trim();
     if (!imageUrl) {
       setFormError("Indica una URL de imagen para el producto.");
@@ -478,7 +543,9 @@ export function ProductManager({
       name: formState.name.trim(),
       subtitle: formState.subtitle.trim(),
       description: formState.description.trim(),
+      brandId: formState.brandId,
       category: formState.category,
+      subcategory: formState.subcategory.trim(),
       priceCents,
       colorway: formState.colorway.trim(),
       accentHex: formState.accentHex.trim() || "#FFFFFF",
@@ -621,10 +688,10 @@ export function ProductManager({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
           <div className="relative md:col-span-2">
             <label htmlFor="product-search" className="sr-only">
-              Buscar productos por nombre, categoría, color o SKU
+              Buscar productos por nombre, marca, categoría, subcategoría, color o SKU
             </label>
             <Search
               className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500"
@@ -635,9 +702,34 @@ export function ProductManager({
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar por nombre, categoría, color o SKU..."
+              placeholder="Buscar por nombre, marca, categoría, color o SKU..."
               className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#161616] pl-11 pr-4 text-base text-white placeholder:text-neutral-500 focus:border-white focus:outline-none"
             />
+          </div>
+
+          <div>
+            <label htmlFor="product-brand-filter" className="sr-only">
+              Filtrar por marca
+            </label>
+            <select
+              id="product-brand-filter"
+              value={brandFilter}
+              onChange={(e) => setBrandFilter(e.target.value)}
+              className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#161616] px-4 text-base text-white focus:border-white focus:outline-none"
+            >
+              <option value="Todas" className="bg-[#161616]">
+                Todas las marcas
+              </option>
+              {initialBrands.map((brand) => (
+                <option
+                  key={brand.id}
+                  value={brand.slug}
+                  className="bg-[#161616]"
+                >
+                  {brand.name}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>
@@ -730,8 +822,14 @@ export function ProductManager({
 
                     <div className="min-w-0 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-white">
+                          {product.brand.name}
+                        </span>
                         <span className="rounded-full border border-white/[0.12] bg-[#161616] px-2.5 py-0.5 text-xs font-medium text-neutral-300">
                           {product.category}
+                          {product.subcategory
+                            ? ` · ${product.subcategory}`
+                            : ""}
                         </span>
                         <span
                           className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
@@ -970,25 +1068,30 @@ export function ProductManager({
 
             <div>
               <label
-                htmlFor="prod-category"
+                htmlFor="prod-brand"
                 className="mb-1.5 block text-sm font-medium text-neutral-300"
               >
-                Categoría
+                Marca
               </label>
               <select
-                id="prod-category"
-                value={formState.category}
+                id="prod-brand"
+                required
+                value={formState.brandId}
                 onChange={(e) =>
                   setFormState((prev) => ({
                     ...prev,
-                    category: e.target.value as (typeof CATEGORIES)[number],
+                    brandId: e.target.value,
                   }))
                 }
                 className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-4 text-base text-white focus:border-white focus:outline-none"
               >
-                {CATEGORIES.map((category) => (
-                  <option key={category} value={category} className="bg-[#181818]">
-                    {category}
+                {initialBrands.map((brand) => (
+                  <option
+                    key={brand.id}
+                    value={brand.id}
+                    className="bg-[#181818]"
+                  >
+                    {brand.name}
                   </option>
                 ))}
               </select>
@@ -1018,6 +1121,69 @@ export function ProductManager({
                 placeholder="129.99"
                 className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-4 text-base text-white placeholder:text-neutral-500 focus:border-white focus:outline-none"
               />
+            </div>
+
+            <div>
+              <label
+                htmlFor="prod-category"
+                className="mb-1.5 block text-sm font-medium text-neutral-300"
+              >
+                Categoría
+              </label>
+              <select
+                id="prod-category"
+                value={formState.category}
+                onChange={(e) => {
+                  const nextCategory = e.target.value as CategoryName;
+                  setFormState((prev) => ({
+                    ...prev,
+                    category: nextCategory,
+                    subcategory: CATEGORY_TREE[nextCategory][0],
+                  }));
+                }}
+                className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-4 text-base text-white focus:border-white focus:outline-none"
+              >
+                {CATEGORIES.map((category) => (
+                  <option
+                    key={category}
+                    value={category}
+                    className="bg-[#181818]"
+                  >
+                    {category}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="prod-subcategory"
+                className="mb-1.5 block text-sm font-medium text-neutral-300"
+              >
+                Subcategoría
+              </label>
+              <select
+                id="prod-subcategory"
+                required
+                value={formState.subcategory}
+                onChange={(e) =>
+                  setFormState((prev) => ({
+                    ...prev,
+                    subcategory: e.target.value,
+                  }))
+                }
+                className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-4 text-base text-white focus:border-white focus:outline-none"
+              >
+                {CATEGORY_TREE[formState.category].map((subcategory) => (
+                  <option
+                    key={subcategory}
+                    value={subcategory}
+                    className="bg-[#181818]"
+                  >
+                    {subcategory}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>

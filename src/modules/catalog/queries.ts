@@ -1,16 +1,29 @@
 import { prisma } from "@/lib/prisma";
-import { mapProduct, type MappedProduct } from "@/modules/db/mappers";
+import {
+  mapBrand,
+  mapProduct,
+  type MappedBrand,
+  type MappedProduct,
+} from "@/modules/db/mappers";
 import { Prisma } from "@prisma/client";
 
 export interface CatalogFilters {
   q?: string;
+  brand?: string; // brand slug
   category?: string;
+  subcategory?: string;
   size?: string;
   minPrice?: number; // dollars
   maxPrice?: number; // dollars
   sort?: string;
   featured?: boolean;
 }
+
+const PRODUCT_INCLUDE = {
+  marca: true,
+  imagenes: { orderBy: { orden: "asc" as const } },
+  variantes: { orderBy: { id: "asc" as const } },
+};
 
 export async function getFilteredProducts(
   filters: CatalogFilters = {}
@@ -19,8 +32,16 @@ export async function getFilteredProducts(
     activo: true,
   };
 
+  if (filters.brand && filters.brand !== "Todas") {
+    where.marca = { slug: filters.brand };
+  }
+
   if (filters.category && filters.category !== "Todas") {
     where.categoria = filters.category;
+  }
+
+  if (filters.subcategory && filters.subcategory !== "Todas") {
+    where.subcategoria = filters.subcategory;
   }
 
   if (filters.featured) {
@@ -64,16 +85,13 @@ export async function getFilteredProducts(
       .replace(/[\u0300-\u036f]/g, "");
     const allMatching = await prisma.producto.findMany({
       where,
-      include: {
-        imagenes: { orderBy: { orden: "asc" } },
-        variantes: { orderBy: { id: "asc" } },
-      },
+      include: PRODUCT_INCLUDE,
       orderBy,
     });
     return allMatching
       .filter((p) => {
         const hay =
-          `${p.nombre} ${p.subtitulo} ${p.descripcion} ${p.categoria} ${p.color}`
+          `${p.nombre} ${p.subtitulo} ${p.descripcion} ${p.categoria} ${p.subcategoria} ${p.marca.nombre} ${p.color}`
             .toLowerCase()
             .normalize("NFD")
             .replace(/[\u0300-\u036f]/g, "");
@@ -84,10 +102,7 @@ export async function getFilteredProducts(
 
   const products = await prisma.producto.findMany({
     where,
-    include: {
-      imagenes: { orderBy: { orden: "asc" } },
-      variantes: { orderBy: { id: "asc" } },
-    },
+    include: PRODUCT_INCLUDE,
     orderBy,
   });
 
@@ -99,11 +114,23 @@ export async function getProductBySlug(
 ): Promise<MappedProduct | null> {
   const product = await prisma.producto.findUnique({
     where: { slug },
-    include: {
-      imagenes: { orderBy: { orden: "asc" } },
-      variantes: { orderBy: { id: "asc" } },
-    },
+    include: PRODUCT_INCLUDE,
   });
 
   return product ? mapProduct(product) : null;
+}
+
+export async function getAllBrandsWithCount(): Promise<MappedBrand[]> {
+  const brands = await prisma.marca.findMany({
+    include: {
+      _count: {
+        select: {
+          productos: { where: { activo: true } },
+        },
+      },
+    },
+    orderBy: { orden: "asc" },
+  });
+
+  return brands.map(mapBrand);
 }

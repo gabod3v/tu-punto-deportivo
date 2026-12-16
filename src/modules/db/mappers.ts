@@ -2,12 +2,30 @@ import type {
   Cupon,
   ImagenProducto,
   ItemPedido,
+  Marca,
   Pedido,
   Producto,
   Usuario,
   VarianteProducto,
 } from "@prisma/client";
 import type { CouponRecord } from "@/modules/coupons/rules";
+
+export interface MappedBrand {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  featured: boolean;
+  order: number;
+  productCount?: number;
+}
+
+export interface MappedProductBrand {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+}
 
 export interface MappedProductImage {
   id: string;
@@ -32,6 +50,8 @@ export interface MappedProduct {
   subtitle: string;
   description: string;
   category: string;
+  subcategory: string;
+  brand: MappedProductBrand;
   priceCents: number;
   colorway: string;
   accentHex: string;
@@ -87,14 +107,33 @@ export interface MappedOrder {
 }
 
 type ProductoConRelaciones = Producto & {
+  marca: Marca;
   imagenes: ImagenProducto[];
   variantes: VarianteProducto[];
+};
+
+type MarcaConConteo = Marca & {
+  _count?: {
+    productos: number;
+  };
 };
 
 type PedidoConRelaciones = Pedido & {
   items: ItemPedido[];
   usuario?: Pick<Usuario, "id" | "nombre" | "correo"> | null;
 };
+
+export function mapBrand(m: MarcaConConteo): MappedBrand {
+  return {
+    id: m.id,
+    slug: m.slug,
+    name: m.nombre,
+    tagline: m.lema,
+    featured: m.destacada,
+    order: m.orden,
+    ...(m._count ? { productCount: m._count.productos } : {}),
+  };
+}
 
 export function mapProduct(p: ProductoConRelaciones): MappedProduct {
   return {
@@ -104,6 +143,13 @@ export function mapProduct(p: ProductoConRelaciones): MappedProduct {
     subtitle: p.subtitulo,
     description: p.descripcion,
     category: p.categoria,
+    subcategory: p.subcategoria,
+    brand: {
+      id: p.marca.id,
+      slug: p.marca.slug,
+      name: p.marca.nombre,
+      tagline: p.marca.lema,
+    },
     priceCents: p.precioCentavos,
     colorway: p.color,
     accentHex: p.colorAcento,

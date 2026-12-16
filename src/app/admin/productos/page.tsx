@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { getAllBrandsWithCount } from "@/modules/catalog/queries";
 import { mapProduct } from "@/modules/db/mappers";
 import {
   ProductManager,
@@ -8,13 +9,17 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function AdminProductsPage() {
-  const rawProducts = await prisma.producto.findMany({
-    include: {
-      imagenes: { orderBy: { orden: "asc" } },
-      variantes: { orderBy: { id: "asc" } },
-    },
-    orderBy: { creadoEn: "desc" },
-  });
+  const [rawProducts, brands] = await Promise.all([
+    prisma.producto.findMany({
+      include: {
+        marca: true,
+        imagenes: { orderBy: { orden: "asc" } },
+        variantes: { orderBy: { id: "asc" } },
+      },
+      orderBy: { creadoEn: "desc" },
+    }),
+    getAllBrandsWithCount(),
+  ]);
 
   const serializedProducts: AdminProduct[] = rawProducts
     .map(mapProduct)
@@ -25,6 +30,8 @@ export default async function AdminProductsPage() {
       subtitle: product.subtitle,
       description: product.description,
       category: product.category,
+      subcategory: product.subcategory,
+      brand: product.brand,
       priceCents: product.priceCents,
       colorway: product.colorway,
       accentHex: product.accentHex,
@@ -46,5 +53,10 @@ export default async function AdminProductsPage() {
       updatedAt: product.updatedAt.toISOString(),
     }));
 
-  return <ProductManager initialProducts={serializedProducts} />;
+  return (
+    <ProductManager
+      initialProducts={serializedProducts}
+      initialBrands={brands}
+    />
+  );
 }

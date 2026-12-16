@@ -27,6 +27,7 @@ export async function GET() {
 
   const products = await prisma.producto.findMany({
     include: {
+      marca: true,
       imagenes: { orderBy: { orden: "asc" } },
       variantes: { orderBy: { id: "asc" } },
     },
@@ -55,6 +56,18 @@ export async function POST(request: Request) {
     }
 
     const data = parsed.data;
+
+    const brandExists = await prisma.marca.findUnique({
+      where: { id: data.brandId },
+      select: { id: true },
+    });
+    if (!brandExists) {
+      return NextResponse.json(
+        { error: "La marca seleccionada no existe." },
+        { status: 400 }
+      );
+    }
+
     const baseSlug = data.slug ? slugify(data.slug) : slugify(data.name);
     let finalSlug = baseSlug || `producto-${Date.now()}`;
 
@@ -76,7 +89,9 @@ export async function POST(request: Request) {
         slug: finalSlug,
         subtitulo: data.subtitle,
         descripcion: data.description,
+        marcaId: data.brandId,
         categoria: data.category,
+        subcategoria: data.subcategory,
         precioCentavos: data.priceCents,
         color: data.colorway,
         colorAcento: data.accentHex,
@@ -102,6 +117,7 @@ export async function POST(request: Request) {
         },
       },
       include: {
+        marca: true,
         imagenes: { orderBy: { orden: "asc" } },
         variantes: { orderBy: { id: "asc" } },
       },
