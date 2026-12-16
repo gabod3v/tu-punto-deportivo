@@ -209,7 +209,7 @@ export function PinnedGarmentStage() {
         {/* Minimal editorial top bar */}
         <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
           <p className="text-xs font-medium uppercase tracking-[0.22em] text-neutral-400">
-            LABORATORIO AEROPULSE · INSPECCIÓN 360°
+            DESTACADO NIKE · ESTUDIO 360°
           </p>
           <p className="font-mono text-xs tabular-nums tracking-[0.16em] text-neutral-400">
             <span className="text-white">{activeStage.step}</span> — 03

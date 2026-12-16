@@ -13,6 +13,9 @@ export interface GalleryProduct {
   name: string;
   subtitle: string;
   category: string;
+  subcategory: string;
+  brandName: string;
+  brandSlug: string;
   priceCents: number;
   colorway: string;
   accentHex: string;
@@ -212,28 +215,27 @@ export function HorizontalGallery({ products }: HorizontalGalleryProps) {
 
                   {/* Calm left-aligned Nike product metadata */}
                   <div className="pt-3.5">
-                    <p
-                      className={`text-xs font-medium ${
-                        isOutOfStock
-                          ? "text-neutral-500"
-                          : isLowStock
-                          ? "text-amber-400/90"
-                          : "text-neutral-400"
-                      }`}
-                    >
-                      {isOutOfStock
-                        ? "Agotado"
-                        : isLowStock
-                        ? "Pocas unidades"
-                        : "Destacado"}
-                    </p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-300">
+                        {product.brandName}
+                      </p>
+                      {isOutOfStock ? (
+                        <span className="shrink-0 text-[11px] font-medium text-neutral-500">
+                          Agotado
+                        </span>
+                      ) : isLowStock ? (
+                        <span className="shrink-0 text-[11px] font-medium text-amber-400/90">
+                          Pocas unidades
+                        </span>
+                      ) : null}
+                    </div>
 
                     <h3 className="mt-1 truncate text-[15px] font-medium text-white underline-offset-4 group-hover:underline">
                       {product.name}
                     </h3>
 
                     <p className="mt-0.5 truncate text-sm text-neutral-400">
-                      {product.category} · {product.colorway}
+                      {product.subcategory} · {product.colorway}
                     </p>
 
                     <p className="mt-1.5 text-[15px] font-medium tabular-nums text-white">

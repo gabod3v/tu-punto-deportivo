@@ -1,20 +1,53 @@
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
+import {
+  type FocusEvent,
+  type FormEvent,
+  type PointerEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import {
+  ChevronDown,
+  Menu,
+  Search,
+  ShoppingBag,
+  User,
+  X,
+} from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
+import { CATEGORIES, CATEGORY_TREE, type CategoryName } from "@/lib/format";
 
-const MAIN_NAV_LINKS = [
-  { href: "/tienda?sort=newest", label: "Novedades" },
-  { href: "/tienda?category=Running", label: "Running" },
-  { href: "/tienda?category=Training", label: "Training" },
-  { href: "/tienda?category=Outdoor", label: "Outdoor" },
-  { href: "/tienda?category=Accesorios", label: "Accesorios" },
-  { href: "/tienda", label: "Tienda" },
+interface NavBrand {
+  slug: string;
+  name: string;
+  tagline?: string;
+}
+
+const FALLBACK_BRANDS: NavBrand[] = [
+  { slug: "nike", name: "Nike" },
+  { slug: "adidas", name: "Adidas" },
+  { slug: "puma", name: "Puma" },
+  { slug: "under-armour", name: "Under Armour" },
+  { slug: "new-balance", name: "New Balance" },
+  { slug: "on-cloud", name: "On Cloud" },
 ];
+
+type DropdownKey = CategoryName | "Marcas";
+
+function buildCategoryHref(category: string, subcategory?: string): string {
+  const params = new URLSearchParams();
+  params.set("category", category);
+  if (subcategory) {
+    params.set("subcategory", subcategory);
+  }
+  return `/tienda?${params.toString()}`;
+}
 
 function BrandEmblem({ className }: { className?: string }) {
   return (
@@ -43,28 +76,129 @@ export function Navbar() {
   const router = useRouter();
   const { user, loading } = useAuth();
   const { itemCount, openCart } = useCart();
+
+  const [brands, setBrands] = useState<NavBrand[]>(FALLBACK_BRANDS);
+  const [openDropdown, setOpenDropdown] = useState<DropdownKey | null>(null);
+  const [pinnedDropdown, setPinnedDropdown] = useState<DropdownKey | null>(
+    null
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileExpandedCategory, setMobileExpandedCategory] =
+    useState<CategoryName | null>("Partes de arriba");
   const [searchQuery, setSearchQuery] = useState("");
 
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
+  const desktopNavRef = useRef<HTMLElement | null>(null);
 
+  const closeAllMenus = useCallback(() => {
+    setOpenDropdown(null);
+    setPinnedDropdown(null);
+    setMobileOpen(false);
+  }, []);
+
+  // Load live brands from API while keeping instant fallback
   useEffect(() => {
-    if (!mobileOpen) return;
+    let active = true;
+    fetch("/api/brands", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { brands?: NavBrand[] } | null) => {
+        if (active && data?.brands && data.brands.length > 0) {
+          setBrands(data.brands);
+        }
+      })
+      .catch(() => {
+        // Keep canonical fallback brands silently
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Close menus on route change
+  useEffect(() => {
+    closeAllMenus();
+  }, [pathname, closeAllMenus]);
+
+  // Close on Escape and outside pointer down
+  useEffect(() => {
+    if (!openDropdown && !mobileOpen) return;
+
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        setOpenDropdown(null);
+        setPinnedDropdown(null);
         setMobileOpen(false);
       }
     }
+
+    function handlePointerDown(event: MouseEvent) {
+      if (
+        openDropdown &&
+        desktopNavRef.current &&
+        !desktopNavRef.current.contains(event.target as Node)
+      ) {
+        setOpenDropdown(null);
+        setPinnedDropdown(null);
+      }
+    }
+
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [mobileOpen]);
+    document.addEventListener("mousedown", handlePointerDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handlePointerDown);
+    };
+  }, [openDropdown, mobileOpen]);
+
+  const handlePointerEnter = (
+    key: DropdownKey,
+    event: PointerEvent<HTMLLIElement>
+  ) => {
+    if (event.pointerType === "touch") return;
+    if (
+      typeof window !== "undefined" &&
+      !window.matchMedia("(hover: hover)").matches
+    ) {
+      return;
+    }
+    setOpenDropdown(key);
+  };
+
+  const handlePointerLeave = (
+    key: DropdownKey,
+    event: PointerEvent<HTMLLIElement>
+  ) => {
+    if (event.pointerType === "touch") return;
+    if (pinnedDropdown === key) return;
+    setOpenDropdown((current) => (current === key ? null : current));
+  };
+
+  const handleTriggerClick = (key: DropdownKey) => {
+    if (openDropdown === key && pinnedDropdown === key) {
+      setOpenDropdown(null);
+      setPinnedDropdown(null);
+    } else {
+      setOpenDropdown(key);
+      setPinnedDropdown(key);
+    }
+  };
+
+  const handleItemBlur = (
+    key: DropdownKey,
+    event: FocusEvent<HTMLLIElement>
+  ) => {
+    const nextFocused = event.relatedTarget as Node | null;
+    if (nextFocused && !event.currentTarget.contains(nextFocused)) {
+      if (openDropdown === key) {
+        setOpenDropdown(null);
+        setPinnedDropdown(null);
+      }
+    }
+  };
 
   const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmed = searchQuery.trim();
-    setMobileOpen(false);
+    closeAllMenus();
     if (trimmed) {
       router.push(`/tienda?q=${encodeURIComponent(trimmed)}`);
     } else {
@@ -73,6 +207,8 @@ export function Navbar() {
   };
 
   const firstName = user?.name ? user.name.trim().split(" ")[0] : null;
+  const isAdmin = user?.role === "ADMIN";
+  const showGuestPromo = !loading && !user;
 
   return (
     <>
@@ -80,7 +216,7 @@ export function Navbar() {
       <div className="hidden h-9 items-center border-b border-white/[0.06] bg-[#111111] text-[12px] text-neutral-300 md:flex">
         <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-6 lg:px-10">
           <p className="font-medium tracking-[0.04em] text-neutral-400">
-            Tu Punto Deportivo · Editorial Lab
+            Tu Punto Deportivo · Tienda Multimarca
           </p>
 
           <div className="flex items-center gap-3 font-medium">
@@ -91,14 +227,16 @@ export function Navbar() {
               Tienda
             </Link>
 
-            {user?.role === "ADMIN" ? (
+            {isAdmin ? (
               <>
                 <span aria-hidden="true" className="text-white/20">
                   |
                 </span>
                 <Link
                   href="/admin"
-                  aria-current={pathname.startsWith("/admin") ? "page" : undefined}
+                  aria-current={
+                    pathname.startsWith("/admin") ? "page" : undefined
+                  }
                   className={`transition-colors hover:text-white ${
                     pathname.startsWith("/admin") ? "text-white" : ""
                   }`}
@@ -165,29 +303,154 @@ export function Navbar() {
             </span>
           </Link>
 
-          {/* Center: Clean Nike-style horizontal navigation */}
+          {/* Center: Accessible Multi-Brand & 2-Level Taxonomy Dropdowns */}
           <nav
+            ref={desktopNavRef}
             aria-label="Navegación principal"
-            className="hidden items-center gap-6 lg:flex xl:gap-7"
+            className="hidden items-center lg:flex"
           >
-            {MAIN_NAV_LINKS.map((link) => {
-              const isExactShop =
-                link.href === "/tienda" && pathname === "/tienda";
-              return (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  aria-current={isExactShop ? "page" : undefined}
-                  className={`relative inline-flex h-16 items-center text-[15px] font-medium transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-white after:transition-transform after:duration-200 ${
-                    isExactShop
+            <ul className="flex items-center gap-5 xl:gap-6">
+              {CATEGORIES.map((category) => {
+                const isOpen = openDropdown === category;
+                const panelId = `nav-panel-${category
+                  .toLowerCase()
+                  .replace(/\s+/g, "-")}`;
+                const subcategories = CATEGORY_TREE[category];
+
+                return (
+                  <li
+                    key={category}
+                    className="relative"
+                    onPointerEnter={(e) => handlePointerEnter(category, e)}
+                    onPointerLeave={(e) => handlePointerLeave(category, e)}
+                    onBlur={(e) => handleItemBlur(category, e)}
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => handleTriggerClick(category)}
+                      className={`relative inline-flex h-16 items-center gap-1.5 text-[14px] font-medium transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-white after:transition-transform after:duration-200 xl:text-[15px] ${
+                        isOpen
+                          ? "text-white after:scale-x-100"
+                          : "text-neutral-200 hover:text-white after:scale-x-0 hover:after:scale-x-100"
+                      }`}
+                    >
+                      <span>{category}</span>
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 text-neutral-400 transition-transform duration-200 ${
+                          isOpen ? "rotate-180 text-white" : ""
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    {isOpen ? (
+                      <div
+                        id={panelId}
+                        className="absolute left-0 top-full z-50 min-w-[16rem] pt-1"
+                      >
+                        <div className="rounded-2xl border border-white/[0.1] bg-[#111111]/98 p-3 shadow-2xl shadow-black/80 backdrop-blur-xl">
+                          <p className="px-3 pb-2 pt-1 text-[11px] font-medium uppercase tracking-[0.16em] text-neutral-500">
+                            {category}
+                          </p>
+                          <ul className="space-y-0.5">
+                            {subcategories.map((sub) => (
+                              <li key={sub}>
+                                <Link
+                                  href={buildCategoryHref(category, sub)}
+                                  onClick={closeAllMenus}
+                                  className="block rounded-xl px-3 py-2 text-sm text-neutral-200 transition-colors hover:bg-white/[0.08] hover:text-white"
+                                >
+                                  {sub}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                          <div className="mt-2 border-t border-white/[0.08] pt-2">
+                            <Link
+                              href={buildCategoryHref(category)}
+                              onClick={closeAllMenus}
+                              className="block rounded-xl px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-white/[0.08]"
+                            >
+                              Ver todo en {category}
+                            </Link>
+                          </div>
+                        </div>
+                      </div>
+                    ) : null}
+                  </li>
+                );
+              })}
+
+              {/* Marcas dropdown */}
+              <li
+                className="relative"
+                onPointerEnter={(e) => handlePointerEnter("Marcas", e)}
+                onPointerLeave={(e) => handlePointerLeave("Marcas", e)}
+                onBlur={(e) => handleItemBlur("Marcas", e)}
+              >
+                <button
+                  type="button"
+                  aria-expanded={openDropdown === "Marcas"}
+                  aria-controls="nav-panel-marcas"
+                  onClick={() => handleTriggerClick("Marcas")}
+                  className={`relative inline-flex h-16 items-center gap-1.5 text-[14px] font-medium transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-white after:transition-transform after:duration-200 xl:text-[15px] ${
+                    openDropdown === "Marcas"
                       ? "text-white after:scale-x-100"
                       : "text-neutral-200 hover:text-white after:scale-x-0 hover:after:scale-x-100"
                   }`}
                 >
-                  {link.label}
-                </Link>
-              );
-            })}
+                  <span>Marcas</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 text-neutral-400 transition-transform duration-200 ${
+                      openDropdown === "Marcas" ? "rotate-180 text-white" : ""
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {openDropdown === "Marcas" ? (
+                  <div
+                    id="nav-panel-marcas"
+                    className="absolute right-0 top-full z-50 min-w-[18rem] pt-1"
+                  >
+                    <div className="rounded-2xl border border-white/[0.1] bg-[#111111]/98 p-3 shadow-2xl shadow-black/80 backdrop-blur-xl">
+                      <p className="px-3 pb-2 pt-1 text-[11px] font-medium uppercase tracking-[0.16em] text-neutral-500">
+                        Distribuidora oficial
+                      </p>
+                      <ul className="grid grid-cols-1 gap-0.5">
+                        {brands.map((brand) => (
+                          <li key={brand.slug}>
+                            <Link
+                              href={`/tienda?brand=${encodeURIComponent(
+                                brand.slug
+                              )}`}
+                              onClick={closeAllMenus}
+                              className="flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium text-neutral-200 transition-colors hover:bg-white/[0.08] hover:text-white"
+                            >
+                              <span>{brand.name}</span>
+                              <span className="text-[11px] uppercase tracking-[0.12em] text-neutral-500">
+                                Ver
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="mt-2 border-t border-white/[0.08] pt-2">
+                        <Link
+                          href="/tienda"
+                          onClick={closeAllMenus}
+                          className="block rounded-xl px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-white/[0.08]"
+                        >
+                          Ver todo el catálogo
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
+              </li>
+            </ul>
           </nav>
 
           {/* Right: Pill Search, Account, Bag, Mobile Menu */}
@@ -195,7 +458,7 @@ export function Navbar() {
             <search className="hidden md:block">
               <form
                 onSubmit={handleSearchSubmit}
-                className="group flex h-10 w-44 items-center rounded-full bg-[#181818] pl-1.5 pr-3.5 transition-colors hover:bg-[#222222] focus-within:bg-[#222222] focus-within:ring-1 focus-within:ring-white/30 xl:w-52"
+                className="group flex h-10 w-48 items-center rounded-full bg-[#181818] pl-1.5 pr-3.5 transition-colors hover:bg-[#222222] focus-within:bg-[#222222] focus-within:ring-1 focus-within:ring-white/30 xl:w-56"
               >
                 <button
                   type="submit"
@@ -205,7 +468,7 @@ export function Navbar() {
                   <Search className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <label htmlFor="desktop-navbar-search" className="sr-only">
-                  Buscar productos
+                  Buscar marca o prenda
                 </label>
                 <input
                   id="desktop-navbar-search"
@@ -213,7 +476,7 @@ export function Navbar() {
                   name="q"
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder="Buscar"
+                  placeholder="Buscar marca o prenda..."
                   className="w-full bg-transparent text-sm text-white placeholder:text-neutral-400 focus:outline-none"
                 />
               </form>
@@ -239,7 +502,10 @@ export function Navbar() {
               })`}
               className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-neutral-200 transition-colors hover:bg-white/10 hover:text-white"
             >
-              <ShoppingBag className="h-[1.2rem] w-[1.2rem]" aria-hidden="true" />
+              <ShoppingBag
+                className="h-[1.2rem] w-[1.2rem]"
+                aria-hidden="true"
+              />
               {itemCount > 0 ? (
                 <span className="absolute right-0.5 top-0.5 inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-white px-1 text-[10px] font-bold leading-none tabular-nums text-[#080808]">
                   {itemCount}
@@ -270,9 +536,9 @@ export function Navbar() {
         {mobileOpen ? (
           <div
             id="mobile-nav-drawer"
-            className="border-t border-white/[0.08] bg-[#080808] px-4 pb-6 pt-4 lg:hidden"
+            className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/[0.08] bg-[#080808] px-4 pb-8 pt-4 lg:hidden"
           >
-            <search className="mb-4 md:hidden">
+            <search className="mb-5 md:hidden">
               <form
                 onSubmit={handleSearchSubmit}
                 className="flex h-11 items-center rounded-full bg-[#181818] pl-2 pr-4 focus-within:ring-1 focus-within:ring-white/30"
@@ -285,7 +551,7 @@ export function Navbar() {
                   <Search className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <label htmlFor="mobile-navbar-search" className="sr-only">
-                  Buscar productos
+                  Buscar marca o prenda
                 </label>
                 <input
                   id="mobile-navbar-search"
@@ -293,39 +559,121 @@ export function Navbar() {
                   name="q"
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder="Buscar indumentaria..."
+                  placeholder="Buscar marca o prenda..."
                   className="w-full bg-transparent text-sm text-white placeholder:text-neutral-400 focus:outline-none"
                 />
               </form>
             </search>
 
-            <nav aria-label="Navegación móvil" className="flex flex-col">
-              {MAIN_NAV_LINKS.map((link) => (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="border-b border-white/[0.06] py-3.5 text-lg font-medium text-white transition-colors hover:text-neutral-300"
-                >
-                  {link.label}
-                </Link>
-              ))}
+            <nav aria-label="Navegación móvil" className="space-y-6">
+              {/* Categories & Subcategories */}
+              <div>
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500">
+                  Categorías
+                </p>
+                <ul className="divide-y divide-white/[0.06] border-y border-white/[0.06]">
+                  {CATEGORIES.map((category) => {
+                    const isExpanded = mobileExpandedCategory === category;
+                    const subListId = `mobile-sub-${category
+                      .toLowerCase()
+                      .replace(/\s+/g, "-")}`;
+                    return (
+                      <li key={category}>
+                        <button
+                          type="button"
+                          aria-expanded={isExpanded}
+                          aria-controls={subListId}
+                          onClick={() =>
+                            setMobileExpandedCategory((prev) =>
+                              prev === category ? null : category
+                            )
+                          }
+                          className="flex w-full items-center justify-between py-3.5 text-left text-base font-medium text-white"
+                        >
+                          <span>{category}</span>
+                          <ChevronDown
+                            className={`h-4 w-4 text-neutral-400 transition-transform duration-200 ${
+                              isExpanded ? "rotate-180 text-white" : ""
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                        {isExpanded ? (
+                          <ul
+                            id={subListId}
+                            className="space-y-1 pb-3 pl-3"
+                          >
+                            {CATEGORY_TREE[category].map((sub) => (
+                              <li key={sub}>
+                                <Link
+                                  href={buildCategoryHref(category, sub)}
+                                  onClick={closeAllMenus}
+                                  className="block rounded-lg px-2 py-2 text-sm text-neutral-300 transition-colors hover:bg-white/[0.06] hover:text-white"
+                                >
+                                  {sub}
+                                </Link>
+                              </li>
+                            ))}
+                            <li>
+                              <Link
+                                href={buildCategoryHref(category)}
+                                onClick={closeAllMenus}
+                                className="block rounded-lg px-2 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-white/[0.06]"
+                              >
+                                Ver todo en {category}
+                              </Link>
+                            </li>
+                          </ul>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
 
-              {user?.role === "ADMIN" ? (
+              {/* Brands */}
+              <div>
+                <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500">
+                  Marcas
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {brands.map((brand) => (
+                    <Link
+                      key={brand.slug}
+                      href={`/tienda?brand=${encodeURIComponent(brand.slug)}`}
+                      onClick={closeAllMenus}
+                      className="rounded-xl border border-white/[0.08] bg-[#141414] px-3.5 py-2.5 text-sm font-medium text-neutral-200 transition-colors hover:border-white/35 hover:text-white"
+                    >
+                      {brand.name}
+                    </Link>
+                  ))}
+                </div>
                 <Link
-                  href="/admin"
-                  onClick={() => setMobileOpen(false)}
-                  className="border-b border-white/[0.06] py-3.5 text-base font-medium text-neutral-300 transition-colors hover:text-white"
+                  href="/tienda"
+                  onClick={closeAllMenus}
+                  className="mt-3 block text-xs font-semibold uppercase tracking-[0.14em] text-neutral-300 underline underline-offset-4 hover:text-white"
                 >
-                  Panel Admin
+                  Ver todo el catálogo
                 </Link>
+              </div>
+
+              {isAdmin ? (
+                <div className="border-t border-white/[0.08] pt-4">
+                  <Link
+                    href="/admin"
+                    onClick={closeAllMenus}
+                    className="block py-2 text-sm font-medium text-neutral-300 transition-colors hover:text-white"
+                  >
+                    Panel Admin
+                  </Link>
+                </div>
               ) : null}
 
-              <div className="mt-5 flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3 border-t border-white/[0.08] pt-5">
                 {user ? (
                   <Link
                     href="/cuenta"
-                    onClick={() => setMobileOpen(false)}
+                    onClick={closeAllMenus}
                     className="btn-nike inline-flex items-center justify-center px-6 py-2.5 text-sm"
                   >
                     Mi cuenta ({firstName ?? user.name})
@@ -334,14 +682,14 @@ export function Navbar() {
                   <>
                     <Link
                       href="/registro"
-                      onClick={() => setMobileOpen(false)}
+                      onClick={closeAllMenus}
                       className="btn-nike inline-flex items-center justify-center px-6 py-2.5 text-sm"
                     >
                       Únete
                     </Link>
                     <Link
                       href="/login"
-                      onClick={() => setMobileOpen(false)}
+                      onClick={closeAllMenus}
                       className="btn-nike-outline inline-flex items-center justify-center px-6 py-2.5 text-sm"
                     >
                       Iniciar sesión
@@ -354,21 +702,28 @@ export function Navbar() {
         ) : null}
       </header>
 
-      {/* 3. Subtle Editorial Promo Strip */}
-      <div className="border-b border-white/[0.06] bg-[#111111] px-4 py-2.5 text-center text-xs text-neutral-300">
-        <span>
-          10 % de descuento con{" "}
-          <strong className="font-semibold text-white">BIENVENIDA10</strong> ·
-          Envío gratis sobre $100 USD con{" "}
-          <strong className="font-semibold text-white">ENVIOGRATIS</strong>
-        </span>{" "}
-        <Link
-          href="/tienda"
-          className="ml-1.5 font-medium text-white underline underline-offset-4 transition-colors hover:text-neutral-300"
-        >
-          Comprar ahora
-        </Link>
-      </div>
+      {/* 3. Guest-Only Editorial Promo Strip (hidden once authenticated) */}
+      {showGuestPromo ? (
+        <div className="border-b border-white/[0.06] bg-[#111111] px-4 py-2.5 text-center text-xs text-neutral-300">
+          <span>
+            Crea tu cuenta y activa{" "}
+            <strong className="font-semibold text-white">10 % OFF</strong> con{" "}
+            <strong className="font-mono font-semibold text-white">
+              BIENVENIDA10
+            </strong>{" "}
+            · Envío gratis sobre $100 USD con{" "}
+            <strong className="font-mono font-semibold text-white">
+              ENVIOGRATIS
+            </strong>
+          </span>{" "}
+          <Link
+            href="/registro"
+            className="ml-1.5 font-medium text-white underline underline-offset-4 transition-colors hover:text-neutral-300"
+          >
+            Crear cuenta
+          </Link>
+        </div>
+      ) : null}
     </>
   );
 }

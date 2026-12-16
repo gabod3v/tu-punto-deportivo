@@ -66,8 +66,10 @@ Cualquier código inexistente o que no cumpla la condición muestra un mensaje d
 - Galería horizontal de la colección controlada por scroll en escritorio y scroll táctil en móvil.
 - Microinteracciones en botones y tarjetas, transiciones suaves entre rutas y soporte completo para `prefers-reduced-motion: reduce`.
 
-### Tienda y Compras
-- **Catálogo (`/tienda`)**: búsqueda en tiempo real y filtros por categoría, talla disponible, rango de precio y ordenamiento.
+### Tienda Multimarca y Compras
+- **Marcas y taxonomía de 2 niveles**: distribuidora multimarca (**Nike, Adidas, Puma, Under Armour, New Balance y On Cloud**) organizada en `Partes de arriba` (*Chaquetas, Sudaderas, Camisas de compresión, Suéteres, Camisetas*), `Partes de abajo` (*Shorts, Monos, Licras*), `Calzado` (*Zapatos*) y `Accesorios` (*Bolsos, Balones*).
+- **Catálogo (`/tienda`)**: búsqueda en tiempo real y filtros combinables por marca, categoría, subcategoría, talla disponible, rango de precio y ordenamiento.
+- **Beneficios contextuales**: las promociones (`BIENVENIDA10` y `ENVIOGRATIS`) se muestran a visitantes sin sesión, durante el registro (`/registro`) y en la pantalla de cliente (`/cuenta`). El panel `/admin` solo es visible y accesible para administradores.
 - **Ficha de producto (`/producto/[slug]`)**: galería multi-imagen, selector de talla con stock real por talla y bloqueo de tallas agotadas.
 - **Carrito persistente (`/carrito` y drawer lateral `<dialog>`)**: guardado en `localStorage` con sincronización automática contra el stock real del servidor (`/api/cart/sync`).
 - **Checkout (`/checkout`)**: formulario de envío con validaciones, aplicación de cupones y transacción atómica en Prisma (`prisma.$transaction`) que descuenta el stock e impide comprar más unidades de las disponibles (`409 Conflict`).

@@ -20,6 +20,7 @@ import {
   ORDER_STATUS_META,
 } from "@/lib/format";
 import { AccountLogoutButton } from "@/components/store/AccountLogoutButton";
+import { AccountBenefits } from "@/components/store/AccountBenefits";
 
 export const dynamic = "force-dynamic";
 
@@ -66,7 +67,7 @@ export default async function AccountPage() {
   };
   const orders = rawOrders.map(mapOrder);
 
-  const isAdmin = user.role === "ADMIN";
+  const isAdmin = session.role === "ADMIN" || user.role === "ADMIN";
   const totalSpentCents = orders.reduce((sum, o) => sum + o.totalCents, 0);
 
   return (
@@ -173,11 +174,14 @@ export default async function AccountPage() {
             </div>
           </aside>
 
-          {/* Order history */}
-          <section
-            aria-labelledby="order-history-heading"
-            className="space-y-5 lg:col-span-8"
-          >
+          {/* Right column: Customer Benefits (CUSTOMER only) + Order history */}
+          <div className="space-y-8 lg:col-span-8">
+            {!isAdmin ? <AccountBenefits /> : null}
+
+            <section
+              aria-labelledby="order-history-heading"
+              className="space-y-5"
+            >
             <div className="flex items-center justify-between">
               <h2
                 id="order-history-heading"
@@ -343,7 +347,8 @@ export default async function AccountPage() {
                 })}
               </ul>
             )}
-          </section>
+            </section>
+          </div>
         </div>
       </div>
     </div>

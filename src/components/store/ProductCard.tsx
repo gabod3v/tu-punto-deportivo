@@ -15,6 +15,13 @@ export interface StoreProductVariant {
   sku: string;
 }
 
+export interface StoreProductBrand {
+  id: string;
+  slug: string;
+  name: string;
+  tagline?: string;
+}
+
 export interface StoreProduct {
   id: string;
   slug: string;
@@ -22,6 +29,8 @@ export interface StoreProduct {
   subtitle: string;
   description: string;
   category: string;
+  subcategory: string;
+  brand: StoreProductBrand;
   priceCents: number;
   colorway: string;
   accentHex: string;
@@ -59,14 +68,6 @@ export function ProductCard({ product }: ProductCardProps) {
   const isSoldOut = totalStock === 0;
   const isLowStock = totalStock > 0 && totalStock <= 5;
 
-  const eyebrowLabel = isSoldOut
-    ? "Agotado"
-    : isLowStock
-      ? "Pocas unidades"
-      : product.featured
-        ? "Destacado"
-        : null;
-
   return (
     <article className="card-nike group flex flex-col">
       <Link
@@ -93,26 +94,27 @@ export function ProductCard({ product }: ProductCardProps) {
 
         {/* Minimal left-aligned Nike editorial metadata */}
         <div className="flex flex-1 flex-col pt-3.5">
-          {eyebrowLabel ? (
-            <p
-              className={`text-xs font-medium ${
-                isSoldOut
-                  ? "text-neutral-500"
-                  : isLowStock
-                    ? "text-amber-400/90"
-                    : "text-neutral-400"
-              }`}
-            >
-              {eyebrowLabel}
+          <div className="flex items-center justify-between gap-2">
+            <p className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-300">
+              {product.brand.name}
             </p>
-          ) : null}
+            {isSoldOut ? (
+              <span className="shrink-0 text-[11px] font-medium text-neutral-500">
+                Agotado
+              </span>
+            ) : isLowStock ? (
+              <span className="shrink-0 text-[11px] font-medium text-amber-400/90">
+                Pocas unidades
+              </span>
+            ) : null}
+          </div>
 
-          <h3 className="mt-0.5 text-[15px] font-medium leading-snug text-white underline-offset-4 group-hover:underline">
+          <h3 className="mt-1 text-[15px] font-medium leading-snug text-white underline-offset-4 group-hover:underline">
             {product.name}
           </h3>
 
           <p className="mt-0.5 truncate text-sm text-neutral-400">
-            {product.category} · {product.colorway}
+            {product.subcategory} · {product.category}
           </p>
 
           <p className="mt-1 text-xs text-neutral-500">
