@@ -1,0 +1,47 @@
+import { getFilteredProducts } from "@/modules/catalog/queries";
+import { HeroShowcase } from "@/components/landing/HeroShowcase";
+import { PinnedGarmentStage } from "@/components/landing/PinnedGarmentStage";
+import {
+  HorizontalGallery,
+  type GalleryProduct,
+} from "@/components/landing/HorizontalGallery";
+import { EditorialHighlights } from "@/components/landing/EditorialHighlights";
+
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const allProducts = await getFilteredProducts({ sort: "featured" });
+
+  const featuredProducts = allProducts.filter((product) => product.featured);
+  const showcaseSource =
+    featuredProducts.length >= 4 ? featuredProducts : allProducts;
+
+  const galleryProducts: GalleryProduct[] = showcaseSource.map((product) => ({
+    id: product.id,
+    slug: product.slug,
+    name: product.name,
+    subtitle: product.subtitle,
+    category: product.category,
+    priceCents: product.priceCents,
+    colorway: product.colorway,
+    accentHex: product.accentHex,
+    imageUrl: product.images[0]?.url ?? "/images/hero/aeropulse-volt.jpg",
+    imageAlt: product.images[0]?.alt ?? product.name,
+    totalStock: product.variants.reduce((sum, v) => sum + v.stock, 0),
+  }));
+
+  const categoryCounts: Record<string, number> = {};
+  for (const product of allProducts) {
+    categoryCounts[product.category] =
+      (categoryCounts[product.category] ?? 0) + 1;
+  }
+
+  return (
+    <>
+      <HeroShowcase />
+      <PinnedGarmentStage />
+      <HorizontalGallery products={galleryProducts} />
+      <EditorialHighlights categoryCounts={categoryCounts} />
+    </>
+  );
+}
