@@ -27,7 +27,7 @@ export function AccountLogoutButton() {
       type="button"
       disabled={pending}
       onClick={handleLogout}
-      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.03] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white/85 transition-colors hover:border-rose-500/45 hover:bg-rose-500/15 hover:text-rose-200 disabled:opacity-50"
+      className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full border border-white/[0.12] bg-transparent px-4 py-2.5 text-sm font-medium text-neutral-300 transition-colors hover:border-rose-500/45 hover:bg-rose-500/15 hover:text-rose-200 disabled:opacity-50"
     >
       {pending ? (
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

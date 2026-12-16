@@ -3,7 +3,6 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useGSAP } from "@gsap/react";
-import { ArrowRight, Compass, Layers, Rotate3d } from "lucide-react";
 import { getGsap } from "@/lib/gsap";
 
 interface ColorwayStage {
@@ -11,7 +10,8 @@ interface ColorwayStage {
   step: string;
   name: string;
   angleLabel: string;
-  accentHex: string;
+  swatchHex: string;
+  rimGlowHex: string;
   imageUrl: string;
   imageAlt: string;
   headline: string;
@@ -21,16 +21,17 @@ interface ColorwayStage {
 
 const COLORWAY_STAGES: ColorwayStage[] = [
   {
-    id: "obsidiana-volt",
+    id: "obsidiana",
     step: "01",
-    name: "Obsidiana Volt",
+    name: "Obsidiana",
     angleLabel: "0° Frontal",
-    accentHex: "#C6FF00",
+    swatchHex: "#262626",
+    rimGlowHex: "#E5E5E5",
     imageUrl: "/images/hero/aeropulse-volt.jpg",
-    imageAlt: "AeroPulse Pro Shell vista frontal 0 grados en Obsidiana Volt",
-    headline: "Barrera frontal impermeable",
+    imageAlt: "AeroPulse Pro Shell vista frontal 0 grados en acabado Obsidiana",
+    headline: "BARRERA IMPERMEABLE DE 3 CAPAS.",
     description:
-      "Tejido ripstop sellado de 3 capas con cremallera estanca y detalles reflectantes en volt eléctrico para visibilidad inmediata en rutas nocturnas.",
+      "Tejido ripstop termosellado con cremallera estanca y detalles reflectantes sutiles para entrenamientos nocturnos bajo lluvia intensa.",
     specs: [
       { label: "Columna de agua", value: "20,000 mm" },
       { label: "Peso total", value: "240 g" },
@@ -38,16 +39,17 @@ const COLORWAY_STAGES: ColorwayStage[] = [
     ],
   },
   {
-    id: "carmesi-tecnico",
+    id: "carmesi",
     step: "02",
-    name: "Carmesí Técnico",
-    angleLabel: "60° Perfil Aerodinámico",
-    accentHex: "#F43F5E",
+    name: "Carmesí",
+    angleLabel: "60° Perfil",
+    swatchHex: "#BE123C",
+    rimGlowHex: "#E11D48",
     imageUrl: "/images/hero/aeropulse-crimson.jpg",
-    imageAlt: "AeroPulse Pro Shell perfil lateral 60 grados en Carmesí Técnico",
-    headline: "Silueta articulada en carrera",
+    imageAlt: "AeroPulse Pro Shell perfil lateral 60 grados en acabado Carmesí",
+    headline: "SILUETA ARTICULADA EN CARRERA.",
     description:
-      "Mangas preformadas y paneles laterales elásticos que acompañan el braceo natural a alta velocidad sin bolsas de aire ni fricción en hombros.",
+      "Mangas preformadas y paneles laterales elásticos en cuatro direcciones que acompañan el braceo natural sin resistencia al viento.",
     specs: [
       { label: "Elasticidad", value: "4-Way Stretch" },
       { label: "Costuras", value: "Termoselladas" },
@@ -55,16 +57,17 @@ const COLORWAY_STAGES: ColorwayStage[] = [
     ],
   },
   {
-    id: "cobalto-glacial",
+    id: "cobalto",
     step: "03",
-    name: "Cobalto Glacial",
-    angleLabel: "145° Ventilación Dorsal",
-    accentHex: "#38BDF8",
+    name: "Cobalto",
+    angleLabel: "145° Dorsal",
+    swatchHex: "#0284C7",
+    rimGlowHex: "#38BDF8",
     imageUrl: "/images/hero/aeropulse-cobalt.jpg",
-    imageAlt: "AeroPulse Pro Shell vista dorsal 145 grados en Cobalto Glacial",
-    headline: "Evacuación térmica por láser",
+    imageAlt: "AeroPulse Pro Shell vista dorsal 145 grados en acabado Cobalto",
+    headline: "EVACUACIÓN TÉRMICA POR LÁSER.",
     description:
-      "Microperforaciones dorsales posicionadas por mapa de calor corporal para liberar vapor en ascensos prolongados manteniendo el núcleo seco.",
+      "Microperforaciones dorsales ubicadas por mapa de calor corporal para liberar el exceso de vapor manteniendo el núcleo seco.",
     specs: [
       { label: "Transpirabilidad", value: "25,000 g/m²" },
       { label: "Visibilidad", value: "360° Reflect." },
@@ -99,7 +102,7 @@ export function PinnedGarmentStage() {
           scrollTrigger: {
             trigger: section,
             start: "top top",
-            end: "+=240%",
+            end: "+=220%",
             pin: true,
             scrub: 1,
             anticipatePin: 1,
@@ -121,11 +124,11 @@ export function PinnedGarmentStage() {
 
         tl.fromTo(
           card,
-          { rotateY: -8, rotateZ: -1.5, scale: 0.96 },
-          { rotateY: 9, rotateZ: 1.5, scale: 1.02, ease: "none", duration: 0.5 }
+          { rotateY: -8, rotateZ: -1.25, scale: 0.96 },
+          { rotateY: 9, rotateZ: 1.25, scale: 1.02, ease: "none", duration: 0.5 }
         ).to(card, {
           rotateY: -10,
-          rotateZ: -1,
+          rotateZ: -0.9,
           scale: 0.99,
           ease: "none",
           duration: 0.5,
@@ -140,7 +143,6 @@ export function PinnedGarmentStage() {
           );
         }
 
-        // Capture initial start/end once refreshed
         const st = tl.scrollTrigger;
         if (st) {
           scrollTriggerRef.current = { start: st.start, end: st.end };
@@ -183,89 +185,47 @@ export function PinnedGarmentStage() {
     <section
       id="etapa-360"
       ref={sectionRef}
-      aria-label="Inspección interactiva 360 grados de AeroPulse Pro Shell"
-      className="relative flex min-h-[100svh] items-center overflow-hidden border-b border-white/10 bg-[#0A0C12] py-16 lg:py-20"
+      aria-label="Laboratorio AeroPulse 360 grados"
+      className="relative flex min-h-[100svh] items-center overflow-hidden border-y border-white/[0.08] bg-[#080808] py-16 lg:py-20"
     >
-      {/* Dynamic radial ambient glow synced with active colorway */}
+      {/* Giant subtle architectural watermark */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-20 blur-[140px] motion-safe:transition-colors motion-safe:duration-500"
-        style={{ backgroundColor: activeStage.accentHex }}
+        className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 select-none overflow-hidden text-center"
+      >
+        <span className="block whitespace-nowrap font-display text-[22vw] font-extrabold uppercase leading-none tracking-[-0.04em] text-white/[0.03]">
+          AEROPULSE
+        </span>
+      </div>
+
+      {/* Subtle rim spotlight matching active garment colorway */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.13] blur-[150px] motion-safe:transition-colors motion-safe:duration-700"
+        style={{ backgroundColor: activeStage.rimGlowHex }}
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Top bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
-          <div>
-            <p className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-white/55">
-              <Rotate3d
-                className="h-4 w-4"
-                style={{ color: activeStage.accentHex }}
-                aria-hidden="true"
-              />
-              02 / Estudio 360° Interactivo
-            </p>
-            <h2 className="mt-1 font-display text-4xl font-extrabold uppercase tracking-tight text-white sm:text-5xl">
-              CADA ÁNGULO.{" "}
-              <span style={{ color: activeStage.accentHex }}>
-                CERO COMPROMISOS.
-              </span>
-            </h2>
-          </div>
-
-          {/* Interactive colorway selector pills (works with scroll AND reduced motion) */}
-          <div
-            role="tablist"
-            aria-label="Seleccionar acabado de AeroPulse Pro Shell"
-            className="flex flex-wrap items-center gap-2"
-          >
-            {COLORWAY_STAGES.map((stage, idx) => {
-              const isSelected = idx === activeIndex;
-              return (
-                <button
-                  key={stage.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => handleSelectStage(idx)}
-                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold uppercase tracking-wider transition-colors ${
-                    isSelected
-                      ? "border-white/40 bg-white/12 text-white"
-                      : "border-white/10 bg-white/[0.03] text-white/60 hover:border-white/25 hover:text-white"
-                  }`}
-                >
-                  <span
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{ backgroundColor: stage.accentHex }}
-                    aria-hidden="true"
-                  />
-                  <span>{stage.name}</span>
-                </button>
-              );
-            })}
-          </div>
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10">
+        {/* Minimal editorial top bar */}
+        <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+          <p className="text-xs font-medium uppercase tracking-[0.22em] text-neutral-400">
+            LABORATORIO AEROPULSE · INSPECCIÓN 360°
+          </p>
+          <p className="font-mono text-xs tabular-nums tracking-[0.16em] text-neutral-400">
+            <span className="text-white">{activeStage.step}</span> — 03
+          </p>
         </div>
 
-        {/* Main stage layout */}
-        <div className="mt-8 grid items-center gap-10 lg:grid-cols-12">
+        {/* Main stage grid */}
+        <div className="mt-10 grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
           {/* Centerpiece rotating garment stage */}
-          <div
-            className="lg:col-span-6"
-            style={{ perspective: "1200px" }}
-          >
+          <div className="lg:col-span-6" style={{ perspective: "1200px" }}>
             <div
               ref={stageCardRef}
               className="relative mx-auto max-w-md will-change-transform"
               style={{ transformStyle: "preserve-3d" }}
             >
-              {/* Dynamic accent ring */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-2 rounded-[2rem] border opacity-55 motion-safe:transition-colors motion-safe:duration-500"
-                style={{ borderColor: activeStage.accentHex }}
-              />
-
-              <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-white/12 bg-[#141720] shadow-[0_30px_90px_rgba(0,0,0,0.75)]">
+              <div className="relative aspect-[4/5] overflow-hidden border border-white/[0.08] bg-[#141414]">
                 {COLORWAY_STAGES.map((stage, idx) => (
                   <img
                     key={stage.id}
@@ -279,65 +239,40 @@ export function PinnedGarmentStage() {
 
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07080B]/80 via-transparent to-[#07080B]/25"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080808]/70 via-transparent to-[#080808]/15"
                 />
 
-                {/* Angle telemetry pill */}
-                <div className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#07080B]/80 px-3.5 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-white backdrop-blur-md">
-                  <Compass
-                    className="h-3.5 w-3.5"
-                    style={{ color: activeStage.accentHex }}
-                    aria-hidden="true"
-                  />
+                {/* Minimal angle indicator */}
+                <div className="absolute bottom-4 left-4 rounded-full border border-white/15 bg-[#080808]/75 px-3.5 py-1.5 text-xs font-medium text-neutral-200 backdrop-blur-md">
                   {activeStage.angleLabel}
-                </div>
-
-                {/* Step counter badge */}
-                <div className="absolute bottom-4 right-4 rounded-xl border border-white/15 bg-[#07080B]/80 px-3 py-1.5 font-mono text-xs font-bold tracking-widest text-white backdrop-blur-md">
-                  <span style={{ color: activeStage.accentHex }}>
-                    {activeStage.step}
-                  </span>{" "}
-                  / 03
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Right specs & stage story */}
-          <div className="flex flex-col justify-between gap-6 lg:col-span-6">
+          {/* Right editorial story, swatches & CTA */}
+          <div className="flex flex-col justify-between gap-8 lg:col-span-6">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-[#141720] px-3 py-1.5 text-xs font-semibold uppercase tracking-widest text-white/85">
-                <Layers
-                  className="h-3.5 w-3.5"
-                  style={{ color: activeStage.accentHex }}
-                  aria-hidden="true"
-                />
-                <span>
-                  Edición {activeStage.name} · {activeStage.angleLabel}
-                </span>
-              </div>
+              <p className="text-xs font-medium uppercase tracking-[0.2em] text-neutral-400">
+                Acabado {activeStage.name} · {activeStage.angleLabel}
+              </p>
 
-              <h3 className="mt-5 font-display text-4xl font-extrabold uppercase leading-none text-white sm:text-5xl">
+              <h2 className="mt-3 font-display text-4xl font-extrabold uppercase leading-[0.9] tracking-[-0.02em] text-white sm:text-5xl lg:text-6xl">
                 {activeStage.headline}
-              </h3>
+              </h2>
 
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-white/70">
+              <p className="mt-4 max-w-lg text-base leading-relaxed text-neutral-400">
                 {activeStage.description}
               </p>
 
-              <dl className="mt-7 grid grid-cols-3 gap-3">
+              {/* Architectural hairline spec strip */}
+              <dl className="mt-8 grid grid-cols-3 gap-4 border-y border-white/[0.08] py-5">
                 {activeStage.specs.map((spec) => (
-                  <div
-                    key={spec.label}
-                    className="rounded-xl border border-white/10 bg-[#141720] p-3.5"
-                  >
-                    <dt className="text-[11px] uppercase tracking-wider text-white/50">
+                  <div key={spec.label}>
+                    <dt className="text-[11px] uppercase tracking-[0.14em] text-neutral-500">
                       {spec.label}
                     </dt>
-                    <dd
-                      className="mt-1 font-display text-2xl font-bold uppercase"
-                      style={{ color: activeStage.accentHex }}
-                    >
+                    <dd className="mt-1.5 font-display text-2xl font-bold uppercase tracking-tight text-white">
                       {spec.value}
                     </dd>
                   </div>
@@ -345,63 +280,74 @@ export function PinnedGarmentStage() {
               </dl>
             </div>
 
-            {/* Step progress timeline */}
-            <div className="space-y-4 border-t border-white/10 pt-6">
-              <div className="grid grid-cols-3 gap-2">
-                {COLORWAY_STAGES.map((stage, idx) => {
-                  const active = idx === activeIndex;
-                  return (
-                    <button
-                      key={stage.id}
-                      type="button"
-                      onClick={() => handleSelectStage(idx)}
-                      className={`rounded-xl border p-3 text-left transition-colors ${
-                        active
-                          ? "border-white/30 bg-white/[0.06]"
-                          : "border-white/8 bg-transparent opacity-60 hover:opacity-100"
-                      }`}
-                    >
-                      <span
-                        className="font-mono text-xs font-bold"
-                        style={{
-                          color: active ? stage.accentHex : "rgba(255,255,255,0.5)",
-                        }}
+            {/* Circular Colorway Swatches + Progress + Primary CTA */}
+            <div className="space-y-6">
+              <div>
+                <p className="mb-3 text-xs font-medium text-neutral-400">
+                  Colorway:{" "}
+                  <span className="text-white">{activeStage.name}</span>
+                </p>
+
+                <div
+                  role="tablist"
+                  aria-label="Seleccionar acabado de AeroPulse Pro Shell"
+                  className="flex flex-wrap items-center gap-4"
+                >
+                  {COLORWAY_STAGES.map((stage, idx) => {
+                    const isSelected = idx === activeIndex;
+                    return (
+                      <button
+                        key={stage.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isSelected}
+                        onClick={() => handleSelectStage(idx)}
+                        className="group inline-flex items-center gap-2.5 rounded-full py-1 pr-2 text-left transition-colors"
                       >
-                        {stage.step}
-                      </span>
-                      <p className="mt-0.5 text-xs font-semibold text-white">
-                        {stage.name}
-                      </p>
-                      <p className="text-[11px] text-white/50">
-                        {stage.angleLabel}
-                      </p>
-                    </button>
-                  );
-                })}
+                        <span
+                          className={`h-7 w-7 rounded-full border border-white/25 transition-all ${
+                            isSelected
+                              ? "ring-2 ring-white ring-offset-2 ring-offset-[#080808]"
+                              : "opacity-65 group-hover:opacity-100"
+                          }`}
+                          style={{ backgroundColor: stage.swatchHex }}
+                          aria-hidden="true"
+                        />
+                        <span
+                          className={`text-sm font-medium transition-colors ${
+                            isSelected
+                              ? "text-white"
+                              : "text-neutral-500 group-hover:text-neutral-200"
+                          }`}
+                        >
+                          {stage.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              {/* Continuous scroll progress track */}
-              <div className="h-1 w-full overflow-hidden rounded-full bg-white/10">
+              {/* Minimal scroll progress hairline */}
+              <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/10">
                 <div
                   ref={progressBarRef}
-                  className="h-full origin-left rounded-full motion-safe:transition-colors motion-safe:duration-300"
+                  className="h-full origin-left bg-white"
                   style={{
-                    backgroundColor: activeStage.accentHex,
                     transform: `scaleX(${(activeIndex + 1) / COLORWAY_STAGES.length})`,
                   }}
                 />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+              <div className="flex flex-wrap items-center gap-5 pt-1">
                 <Link
                   href="/producto/chaqueta-aeropulse-pro-shell"
-                  className="btn-volt inline-flex items-center gap-2 rounded-xl px-5 py-3 text-xs uppercase tracking-wider"
+                  className="btn-nike inline-flex items-center justify-center px-7 py-3.5 text-sm"
                 >
-                  Configurar talla y comprar
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  Descubrir AeroPulse Pro Shell
                 </Link>
-                <span className="font-mono text-xs text-white/45">
-                  AeroPulse Pro Shell · $189.00 USD
+                <span className="text-sm tabular-nums text-neutral-400">
+                  $189.00 USD
                 </span>
               </div>
             </div>

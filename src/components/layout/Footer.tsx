@@ -1,148 +1,112 @@
 import Link from "next/link";
-import { Tag, Truck, Zap } from "lucide-react";
+import { Globe } from "lucide-react";
+
+const FOOTER_COLUMNS = [
+  {
+    title: "Recursos",
+    links: [
+      { href: "/tienda", label: "Catálogo completo" },
+      { href: "/tienda?sort=newest", label: "Novedades" },
+      {
+        href: "/producto/chaqueta-aeropulse-pro-shell",
+        label: "AeroPulse Pro Shell",
+      },
+      { href: "/carrito", label: "Bolsa de compras" },
+    ],
+  },
+  {
+    title: "Tienda",
+    links: [
+      { href: "/tienda?category=Running", label: "Running" },
+      { href: "/tienda?category=Training", label: "Training" },
+      { href: "/tienda?category=Outdoor", label: "Outdoor" },
+      { href: "/tienda?category=Accesorios", label: "Accesorios" },
+    ],
+  },
+  {
+    title: "Cuenta y Soporte",
+    links: [
+      { href: "/cuenta", label: "Mi cuenta" },
+      { href: "/login", label: "Iniciar sesión" },
+      { href: "/registro", label: "Únete a Tu Punto" },
+      { href: "/checkout", label: "Finalizar compra" },
+    ],
+  },
+];
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-[#050609] text-white/75">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
-          {/* Brand column */}
-          <div className="space-y-4">
-            <Link href="/" className="inline-flex items-center gap-2.5 text-white">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#C6FF00] text-[#07080B]">
-                <Zap className="h-4.5 w-4.5 fill-current" aria-hidden="true" />
-              </span>
-              <span className="font-display text-2xl font-extrabold uppercase tracking-[0.08em]">
-                TU PUNTO <span className="text-[#C6FF00]">DEPORTIVO</span>
-              </span>
-            </Link>
-            <p className="text-sm leading-relaxed text-white/60">
-              Equipamiento técnico deportivo diseñado para sesiones de alta intensidad,
-              clima extremo y recuperación inteligente. Precisión textil en cada kilómetro.
-            </p>
-            <p className="text-xs uppercase tracking-[0.18em] text-white/40">
-              Precios expresados en USD · Stock en tiempo real
-            </p>
-          </div>
-
-          {/* Navigation */}
-          <div>
-            <h3 className="font-display text-lg font-bold uppercase tracking-wider text-white">
-              Explorar
-            </h3>
-            <ul className="mt-4 space-y-2.5 text-sm">
-              <li>
-                <Link href="/tienda" className="transition-colors hover:text-[#C6FF00]">
-                  Catálogo completo
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/tienda?category=Running"
-                  className="transition-colors hover:text-[#C6FF00]"
-                >
-                  Running
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/tienda?category=Training"
-                  className="transition-colors hover:text-[#C6FF00]"
-                >
-                  Training
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/tienda?category=Outdoor"
-                  className="transition-colors hover:text-[#C6FF00]"
-                >
-                  Outdoor
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/tienda?category=Accesorios"
-                  className="transition-colors hover:text-[#C6FF00]"
-                >
-                  Accesorios
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Coupons */}
-          <div>
-            <h3 className="font-display text-lg font-bold uppercase tracking-wider text-white">
-              Cupones activos
-            </h3>
-            <div className="mt-4 space-y-3">
-              <div className="rounded-xl border border-white/10 bg-[#101218] p-3">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#C6FF00]">
-                  <Tag className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="font-mono tracking-wider">BIENVENIDA10</span>
-                </div>
-                <p className="mt-1 text-xs text-white/60">
-                  10% de descuento directo en el subtotal de tu compra.
-                </p>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-[#101218] p-3">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#38BDF8]">
-                  <Truck className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="font-mono tracking-wider">ENVIOGRATIS</span>
-                </div>
-                <p className="mt-1 text-xs text-white/60">
-                  Envío estándar gratuito en pedidos superiores a $100 USD.
-                </p>
-              </div>
+    <footer className="border-t border-white/[0.08] bg-[#111111] text-neutral-400">
+      <div className="mx-auto max-w-[1440px] px-4 pb-10 pt-16 sm:px-6 lg:px-10">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
+          {/* 3 Navigation columns */}
+          {FOOTER_COLUMNS.map((column) => (
+            <div key={column.title} className="lg:col-span-3">
+              <h2 className="text-sm font-medium text-white">{column.title}</h2>
+              <ul className="mt-5 space-y-3 text-sm">
+                {column.links.map((link) => (
+                  <li key={link.label}>
+                    <Link
+                      href={link.href}
+                      className="text-neutral-400 transition-colors hover:text-white"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
+          ))}
 
-          {/* Demo credentials & Account links */}
-          <div>
-            <h3 className="font-display text-lg font-bold uppercase tracking-wider text-white">
-              Acceso rápido demo
-            </h3>
-            <div className="mt-4 rounded-xl border border-white/10 bg-[#101218] p-3.5 text-xs">
-              <p className="font-semibold text-white">Cuenta Cliente</p>
-              <p className="mt-0.5 font-mono text-white/65">
-                cliente@orbita.test · cliente1234
-              </p>
-              <p className="mt-3 font-semibold text-[#C6FF00]">
-                Cuenta Administrador
-              </p>
-              <p className="mt-0.5 font-mono text-white/65">
-                admin@orbita.test · admin1234
-              </p>
-              <div className="mt-3 flex flex-wrap gap-3 border-t border-white/10 pt-3">
-                <Link
-                  href="/login"
-                  className="font-semibold text-white underline-offset-4 hover:text-[#C6FF00] hover:underline"
-                >
-                  Iniciar sesión
-                </Link>
-                <Link
-                  href="/cuenta"
-                  className="font-semibold text-white/75 underline-offset-4 hover:text-[#C6FF00] hover:underline"
-                >
-                  Mi cuenta
-                </Link>
-                <Link
-                  href="/carrito"
-                  className="font-semibold text-white/75 underline-offset-4 hover:text-[#C6FF00] hover:underline"
-                >
-                  Carrito
-                </Link>
-              </div>
+          {/* 4th Column: Beneficios + Region */}
+          <div className="flex flex-col justify-between gap-8 lg:col-span-3">
+            <div>
+              <h2 className="text-sm font-medium text-white">Beneficios</h2>
+              <ul className="mt-5 space-y-3.5 text-sm">
+                <li>
+                  <p className="font-mono text-xs font-medium tracking-wider text-white">
+                    BIENVENIDA10
+                  </p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-neutral-400">
+                    10 % de descuento directo sobre el subtotal de tu pedido.
+                  </p>
+                </li>
+                <li>
+                  <p className="font-mono text-xs font-medium tracking-wider text-white">
+                    ENVIOGRATIS
+                  </p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-neutral-400">
+                    Envío estándar sin costo en pedidos superiores a $100 USD.
+                  </p>
+                </li>
+              </ul>
+            </div>
+
+            <div className="inline-flex items-center gap-2 text-xs font-medium text-neutral-300">
+              <Globe className="h-4 w-4 text-neutral-400" aria-hidden="true" />
+              <span>América Latina · USD</span>
             </div>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/45 sm:flex-row">
-          <p>
+        {/* Compact Demo Credentials Note */}
+        <div className="mt-14 flex flex-col justify-between gap-4 border-t border-white/[0.08] pt-6 text-xs text-neutral-500 md:flex-row md:items-center">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <span className="font-medium text-neutral-400">Acceso demo:</span>
+            <span className="font-mono">
+              Cliente: cliente@orbita.test · cliente1234
+            </span>
+            <span aria-hidden="true" className="hidden text-white/15 sm:inline">
+              |
+            </span>
+            <span className="font-mono">
+              Admin: admin@orbita.test · admin1234
+            </span>
+          </div>
+
+          <p className="shrink-0 text-neutral-500">
             © {new Date().getFullYear()} Tu Punto Deportivo. Todos los derechos reservados.
           </p>
-          <p>Rendimiento técnico · Diseño oscuro de alto contraste</p>
         </div>
       </div>
     </footer>

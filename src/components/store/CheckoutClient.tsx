@@ -321,7 +321,7 @@ export function CheckoutClient() {
         }
 
         showToast(
-          "Actualizamos el stock disponible de tu carrito.",
+          "Actualizamos el stock disponible de tu bolsa.",
           "warning"
         );
       } catch {
@@ -428,7 +428,7 @@ export function CheckoutClient() {
       if (response.status === 409) {
         setSubmitError(
           data.error ||
-            "El stock de uno o más artículos cambió mientras completabas el checkout. Revisa tu carrito actualizado."
+            "El stock de uno o más artículos cambió mientras completabas el checkout. Revisa tu bolsa actualizada."
         );
         await refreshCartStock(items);
         alertRef.current?.focus();
@@ -475,17 +475,19 @@ export function CheckoutClient() {
 
   if (!hydrated || redirectingToOrder) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-center justify-center rounded-3xl border border-white/10 bg-[#101218] px-6 py-20 text-center">
-          <Loader2
-            className="h-8 w-8 animate-spin text-[#C6FF00]"
-            aria-hidden="true"
-          />
-          <p className="mt-4 text-sm font-medium text-white/75">
-            {redirectingToOrder
-              ? "Confirmando tu pedido..."
-              : "Cargando checkout..."}
-          </p>
+      <div className="min-h-screen bg-[#080808]">
+        <div className="mx-auto max-w-[1280px] px-4 py-16 sm:px-6 lg:px-10">
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-white/[0.08] bg-[#111111] px-6 py-20 text-center">
+            <Loader2
+              className="h-7 w-7 animate-spin text-white"
+              aria-hidden="true"
+            />
+            <p className="mt-4 text-sm text-neutral-300">
+              {redirectingToOrder
+                ? "Confirmando tu pedido..."
+                : "Cargando checkout..."}
+            </p>
+          </div>
         </div>
       </div>
     );
@@ -493,685 +495,704 @@ export function CheckoutClient() {
 
   if (items.length === 0) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-center justify-center rounded-3xl border border-white/10 bg-[#101218] px-6 py-20 text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-[#141720]">
-            <ShoppingBag className="h-7 w-7 text-white/40" aria-hidden="true" />
+      <div className="min-h-screen bg-[#080808]">
+        <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-10">
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-white/[0.08] bg-[#111111] px-6 py-20 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/[0.12] bg-[#181818]">
+              <ShoppingBag
+                className="h-7 w-7 text-neutral-400"
+                aria-hidden="true"
+              />
+            </div>
+            <h1 className="mt-5 text-3xl font-semibold tracking-tight text-white">
+              Tu bolsa está vacía
+            </h1>
+            <p className="mt-2 max-w-md text-sm text-neutral-400">
+              Agrega productos técnicos desde nuestra tienda antes de finalizar
+              tu compra.
+            </p>
+            <Link
+              href="/tienda"
+              className="btn-nike mt-7 inline-flex min-h-[48px] items-center gap-2 px-7 py-3 text-sm"
+            >
+              Ir a la tienda
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
-          <h1 className="mt-5 font-display text-3xl font-extrabold uppercase tracking-wide text-white sm:text-4xl">
-            Tu carrito está vacío
-          </h1>
-          <p className="mt-2 max-w-md text-sm text-white/60">
-            Agrega productos técnicos desde nuestra tienda antes de finalizar tu compra.
-          </p>
-          <Link
-            href="/tienda"
-            className="btn-volt mt-7 inline-flex min-h-[48px] items-center gap-2 rounded-xl px-6 py-3 text-sm uppercase tracking-wider"
-          >
-            Ir a la tienda
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
         </div>
       </div>
     );
   }
 
+  const inputBaseClass = (hasError: boolean) =>
+    `min-h-[48px] w-full rounded-xl border bg-[#181818] px-4 text-base text-white placeholder:text-neutral-500 transition-colors focus:outline-none ${
+      hasError
+        ? "border-rose-500/70 focus:border-rose-400"
+        : "border-white/[0.12] focus:border-white"
+    }`;
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-      {/* Header */}
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
-        <div>
-          <Link
-            href="/carrito"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-white/60 transition-colors hover:text-[#C6FF00]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            Volver al carrito
-          </Link>
-          <h1 className="mt-2 font-display text-4xl font-extrabold uppercase tracking-wide text-white sm:text-5xl">
-            Finalizar compra
-          </h1>
-        </div>
-        <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#101218] px-3.5 py-2 text-xs text-white/75">
-          <Lock className="h-3.5 w-3.5 text-[#C6FF00]" aria-hidden="true" />
-          Reserva atómica de stock al confirmar
-        </div>
-      </div>
-
-      {/* Global submit / stock conflict alert */}
-      {submitError ? (
-        <div
-          ref={alertRef}
-          tabIndex={-1}
-          role="alert"
-          className="mb-8 flex items-start gap-3 rounded-2xl border border-rose-500/45 bg-rose-500/12 p-4 text-sm text-rose-100 focus:outline-none"
-        >
-          <AlertTriangle
-            className="mt-0.5 h-5 w-5 shrink-0 text-rose-400"
-            aria-hidden="true"
-          />
+    <div className="min-h-screen bg-[#080808]">
+      <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-10 lg:py-14">
+        {/* Header */}
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-white/[0.08] pb-6">
           <div>
-            <p className="font-semibold text-white">
-              No pudimos completar tu pedido
-            </p>
-            <p className="mt-1 text-rose-200">{submitError}</p>
-          </div>
-        </div>
-      ) : null}
-
-      <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-        {/* Left: Shipping Form */}
-        <form
-          id="checkout-form"
-          noValidate
-          onSubmit={handleSubmit}
-          className="space-y-8 rounded-2xl border border-white/10 bg-[#101218] p-6 shadow-xl sm:p-8 lg:col-span-7"
-        >
-          {/* Contact fieldset */}
-          <fieldset className="space-y-5">
-            <legend className="font-display text-2xl font-bold uppercase tracking-wide text-white">
-              1. Datos de contacto
-            </legend>
-
-            <div>
-              <label
-                htmlFor="checkout-customerName"
-                className="mb-1.5 block text-sm font-medium text-white/85"
-              >
-                Nombre completo <span className="text-[#C6FF00]">*</span>
-              </label>
-              <input
-                ref={(el) => {
-                  inputRefs.current.customerName = el;
-                }}
-                id="checkout-customerName"
-                name="customerName"
-                type="text"
-                autoComplete="name"
-                required
-                value={fields.customerName}
-                onChange={(e) =>
-                  handleFieldChange("customerName", e.target.value)
-                }
-                onBlur={() => handleFieldBlur("customerName")}
-                aria-invalid={Boolean(
-                  touched.customerName && fieldErrors.customerName
-                )}
-                aria-describedby={
-                  fieldErrors.customerName
-                    ? "checkout-customerName-error"
-                    : undefined
-                }
-                placeholder="Ej. Valeria Mendoza"
-                className={`min-h-[48px] w-full rounded-xl border bg-[#141720] px-4 text-base text-white placeholder:text-white/35 transition-colors focus:outline-none ${
-                  fieldErrors.customerName
-                    ? "border-rose-500/70 focus:border-rose-400"
-                    : "border-white/12 focus:border-[#C6FF00]/65"
-                }`}
-              />
-              {fieldErrors.customerName ? (
-                <p
-                  id="checkout-customerName-error"
-                  role="alert"
-                  className="mt-1.5 text-xs font-medium text-rose-300"
-                >
-                  {fieldErrors.customerName}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="checkout-customerEmail"
-                  className="mb-1.5 block text-sm font-medium text-white/85"
-                >
-                  Correo electrónico <span className="text-[#C6FF00]">*</span>
-                </label>
-                <input
-                  ref={(el) => {
-                    inputRefs.current.customerEmail = el;
-                  }}
-                  id="checkout-customerEmail"
-                  name="customerEmail"
-                  type="email"
-                  autoComplete="email"
-                  autoCorrect="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  required
-                  value={fields.customerEmail}
-                  onChange={(e) =>
-                    handleFieldChange("customerEmail", e.target.value)
-                  }
-                  onBlur={() => handleFieldBlur("customerEmail")}
-                  aria-invalid={Boolean(
-                    touched.customerEmail && fieldErrors.customerEmail
-                  )}
-                  aria-describedby={
-                    fieldErrors.customerEmail
-                      ? "checkout-customerEmail-error"
-                      : undefined
-                  }
-                  placeholder="nombre@correo.com"
-                  className={`min-h-[48px] w-full rounded-xl border bg-[#141720] px-4 text-base text-white placeholder:text-white/35 transition-colors focus:outline-none ${
-                    fieldErrors.customerEmail
-                      ? "border-rose-500/70 focus:border-rose-400"
-                      : "border-white/12 focus:border-[#C6FF00]/65"
-                  }`}
-                />
-                {fieldErrors.customerEmail ? (
-                  <p
-                    id="checkout-customerEmail-error"
-                    role="alert"
-                    className="mt-1.5 text-xs font-medium text-rose-300"
-                  >
-                    {fieldErrors.customerEmail}
-                  </p>
-                ) : null}
-              </div>
-
-              <div>
-                <label
-                  htmlFor="checkout-customerPhone"
-                  className="mb-1.5 block text-sm font-medium text-white/85"
-                >
-                  Teléfono de contacto <span className="text-[#C6FF00]">*</span>
-                </label>
-                <input
-                  ref={(el) => {
-                    inputRefs.current.customerPhone = el;
-                  }}
-                  id="checkout-customerPhone"
-                  name="customerPhone"
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  required
-                  value={fields.customerPhone}
-                  onChange={(e) =>
-                    handleFieldChange("customerPhone", e.target.value)
-                  }
-                  onBlur={() => handleFieldBlur("customerPhone")}
-                  aria-invalid={Boolean(
-                    touched.customerPhone && fieldErrors.customerPhone
-                  )}
-                  aria-describedby={
-                    fieldErrors.customerPhone
-                      ? "checkout-customerPhone-error"
-                      : undefined
-                  }
-                  placeholder="+1 555 234 5678"
-                  className={`min-h-[48px] w-full rounded-xl border bg-[#141720] px-4 text-base text-white placeholder:text-white/35 transition-colors focus:outline-none ${
-                    fieldErrors.customerPhone
-                      ? "border-rose-500/70 focus:border-rose-400"
-                      : "border-white/12 focus:border-[#C6FF00]/65"
-                  }`}
-                />
-                {fieldErrors.customerPhone ? (
-                  <p
-                    id="checkout-customerPhone-error"
-                    role="alert"
-                    className="mt-1.5 text-xs font-medium text-rose-300"
-                  >
-                    {fieldErrors.customerPhone}
-                  </p>
-                ) : null}
-              </div>
-            </div>
-          </fieldset>
-
-          {/* Shipping address fieldset */}
-          <fieldset className="space-y-5 border-t border-white/10 pt-7">
-            <legend className="font-display text-2xl font-bold uppercase tracking-wide text-white">
-              2. Dirección de envío
-            </legend>
-
-            <div>
-              <label
-                htmlFor="checkout-shippingAddress"
-                className="mb-1.5 block text-sm font-medium text-white/85"
-              >
-                Dirección exacta <span className="text-[#C6FF00]">*</span>
-              </label>
-              <input
-                ref={(el) => {
-                  inputRefs.current.shippingAddress = el;
-                }}
-                id="checkout-shippingAddress"
-                name="shippingAddress"
-                type="text"
-                autoComplete="street-address"
-                required
-                value={fields.shippingAddress}
-                onChange={(e) =>
-                  handleFieldChange("shippingAddress", e.target.value)
-                }
-                onBlur={() => handleFieldBlur("shippingAddress")}
-                aria-invalid={Boolean(
-                  touched.shippingAddress && fieldErrors.shippingAddress
-                )}
-                aria-describedby={
-                  fieldErrors.shippingAddress
-                    ? "checkout-shippingAddress-error"
-                    : undefined
-                }
-                placeholder="Calle, número, apartamento o referencia"
-                className={`min-h-[48px] w-full rounded-xl border bg-[#141720] px-4 text-base text-white placeholder:text-white/35 transition-colors focus:outline-none ${
-                  fieldErrors.shippingAddress
-                    ? "border-rose-500/70 focus:border-rose-400"
-                    : "border-white/12 focus:border-[#C6FF00]/65"
-                }`}
-              />
-              {fieldErrors.shippingAddress ? (
-                <p
-                  id="checkout-shippingAddress-error"
-                  role="alert"
-                  className="mt-1.5 text-xs font-medium text-rose-300"
-                >
-                  {fieldErrors.shippingAddress}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="grid gap-5 sm:grid-cols-3">
-              <div className="sm:col-span-2">
-                <label
-                  htmlFor="checkout-shippingCity"
-                  className="mb-1.5 block text-sm font-medium text-white/85"
-                >
-                  Ciudad <span className="text-[#C6FF00]">*</span>
-                </label>
-                <input
-                  ref={(el) => {
-                    inputRefs.current.shippingCity = el;
-                  }}
-                  id="checkout-shippingCity"
-                  name="shippingCity"
-                  type="text"
-                  autoComplete="address-level2"
-                  required
-                  value={fields.shippingCity}
-                  onChange={(e) =>
-                    handleFieldChange("shippingCity", e.target.value)
-                  }
-                  onBlur={() => handleFieldBlur("shippingCity")}
-                  aria-invalid={Boolean(
-                    touched.shippingCity && fieldErrors.shippingCity
-                  )}
-                  aria-describedby={
-                    fieldErrors.shippingCity
-                      ? "checkout-shippingCity-error"
-                      : undefined
-                  }
-                  placeholder="Ej. Madrid"
-                  className={`min-h-[48px] w-full rounded-xl border bg-[#141720] px-4 text-base text-white placeholder:text-white/35 transition-colors focus:outline-none ${
-                    fieldErrors.shippingCity
-                      ? "border-rose-500/70 focus:border-rose-400"
-                      : "border-white/12 focus:border-[#C6FF00]/65"
-                  }`}
-                />
-                {fieldErrors.shippingCity ? (
-                  <p
-                    id="checkout-shippingCity-error"
-                    role="alert"
-                    className="mt-1.5 text-xs font-medium text-rose-300"
-                  >
-                    {fieldErrors.shippingCity}
-                  </p>
-                ) : null}
-              </div>
-
-              <div>
-                <label
-                  htmlFor="checkout-shippingPostal"
-                  className="mb-1.5 block text-sm font-medium text-white/85"
-                >
-                  Código postal
-                </label>
-                <input
-                  ref={(el) => {
-                    inputRefs.current.shippingPostal = el;
-                  }}
-                  id="checkout-shippingPostal"
-                  name="shippingPostal"
-                  type="text"
-                  autoComplete="postal-code"
-                  value={fields.shippingPostal}
-                  onChange={(e) =>
-                    handleFieldChange("shippingPostal", e.target.value)
-                  }
-                  onBlur={() => handleFieldBlur("shippingPostal")}
-                  aria-invalid={Boolean(
-                    touched.shippingPostal && fieldErrors.shippingPostal
-                  )}
-                  aria-describedby={
-                    fieldErrors.shippingPostal
-                      ? "checkout-shippingPostal-error"
-                      : undefined
-                  }
-                  placeholder="28001"
-                  className={`min-h-[48px] w-full rounded-xl border bg-[#141720] px-4 text-base text-white placeholder:text-white/35 transition-colors focus:outline-none ${
-                    fieldErrors.shippingPostal
-                      ? "border-rose-500/70 focus:border-rose-400"
-                      : "border-white/12 focus:border-[#C6FF00]/65"
-                  }`}
-                />
-                {fieldErrors.shippingPostal ? (
-                  <p
-                    id="checkout-shippingPostal-error"
-                    role="alert"
-                    className="mt-1.5 text-xs font-medium text-rose-300"
-                  >
-                    {fieldErrors.shippingPostal}
-                  </p>
-                ) : null}
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor="checkout-shippingCountry"
-                className="mb-1.5 block text-sm font-medium text-white/85"
-              >
-                País <span className="text-[#C6FF00]">*</span>
-              </label>
-              <input
-                ref={(el) => {
-                  inputRefs.current.shippingCountry = el;
-                }}
-                id="checkout-shippingCountry"
-                name="shippingCountry"
-                type="text"
-                autoComplete="country-name"
-                required
-                value={fields.shippingCountry}
-                onChange={(e) =>
-                  handleFieldChange("shippingCountry", e.target.value)
-                }
-                onBlur={() => handleFieldBlur("shippingCountry")}
-                aria-invalid={Boolean(
-                  touched.shippingCountry && fieldErrors.shippingCountry
-                )}
-                aria-describedby={
-                  fieldErrors.shippingCountry
-                    ? "checkout-shippingCountry-error"
-                    : undefined
-                }
-                placeholder="Ej. España, México, Colombia, Estados Unidos"
-                className={`min-h-[48px] w-full rounded-xl border bg-[#141720] px-4 text-base text-white placeholder:text-white/35 transition-colors focus:outline-none ${
-                  fieldErrors.shippingCountry
-                    ? "border-rose-500/70 focus:border-rose-400"
-                    : "border-white/12 focus:border-[#C6FF00]/65"
-                }`}
-              />
-              {fieldErrors.shippingCountry ? (
-                <p
-                  id="checkout-shippingCountry-error"
-                  role="alert"
-                  className="mt-1.5 text-xs font-medium text-rose-300"
-                >
-                  {fieldErrors.shippingCountry}
-                </p>
-              ) : null}
-            </div>
-
-            <div>
-              <label
-                htmlFor="checkout-notes"
-                className="mb-1.5 block text-sm font-medium text-white/85"
-              >
-                Instrucciones de entrega (opcional)
-              </label>
-              <textarea
-                ref={(el) => {
-                  inputRefs.current.notes = el;
-                }}
-                id="checkout-notes"
-                name="notes"
-                rows={3}
-                value={fields.notes}
-                onChange={(e) => handleFieldChange("notes", e.target.value)}
-                onBlur={() => handleFieldBlur("notes")}
-                aria-invalid={Boolean(touched.notes && fieldErrors.notes)}
-                aria-describedby={
-                  fieldErrors.notes ? "checkout-notes-error" : undefined
-                }
-                placeholder="Horario preferido, portería o indicaciones adicionales..."
-                className={`min-h-[96px] w-full rounded-xl border bg-[#141720] px-4 py-3 text-base text-white placeholder:text-white/35 transition-colors focus:outline-none ${
-                  fieldErrors.notes
-                    ? "border-rose-500/70 focus:border-rose-400"
-                    : "border-white/12 focus:border-[#C6FF00]/65"
-                }`}
-              />
-              {fieldErrors.notes ? (
-                <p
-                  id="checkout-notes-error"
-                  role="alert"
-                  className="mt-1.5 text-xs font-medium text-rose-300"
-                >
-                  {fieldErrors.notes}
-                </p>
-              ) : null}
-            </div>
-          </fieldset>
-
-          {/* Submit button inside form */}
-          <div className="border-t border-white/10 pt-6">
-            <button
-              type="submit"
-              disabled={submitting}
-              className="btn-volt flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-xl px-6 py-3.5 text-base uppercase tracking-wider"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-                  Procesando pedido...
-                </>
-              ) : (
-                <>
-                  Confirmar pedido · {formatUSD(finalTotalCents)}
-                  <ArrowRight className="h-4.5 w-4.5" aria-hidden="true" />
-                </>
-              )}
-            </button>
-            <p className="mt-3 text-center text-xs text-white/50">
-              Al confirmar, validaremos y descontaremos el stock en tiempo real.
-            </p>
-          </div>
-        </form>
-
-        {/* Right: Order summary + Coupon widget */}
-        <aside className="sticky top-24 space-y-6 rounded-2xl border border-white/10 bg-[#101218] p-6 shadow-xl lg:col-span-5">
-          <div className="flex items-center justify-between border-b border-white/10 pb-4">
-            <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-white">
-              Resumen ({itemCount})
-            </h2>
             <Link
               href="/carrito"
-              className="text-xs font-semibold text-[#C6FF00] transition-colors hover:text-[#d6ff47]"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-400 transition-colors hover:text-white"
             >
-              Editar carrito
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              Volver a la bolsa
             </Link>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+              Finalizar compra
+            </h1>
           </div>
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#111111] px-4 py-2 text-xs text-neutral-300">
+            <Lock className="h-3.5 w-3.5 text-neutral-400" aria-hidden="true" />
+            Reserva atómica de stock al confirmar
+          </div>
+        </div>
 
-          {/* Item list */}
-          <ul className="max-h-72 space-y-3 overflow-y-auto pr-1">
-            {items.map((item) => (
-              <li
-                key={item.variantId}
-                className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#141720] p-3"
-              >
-                <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-[#0A0C12]">
-                  <img
-                    src={item.imageUrl}
-                    alt={item.productName}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-white">
-                    {item.productName}
-                  </p>
-                  <p className="mt-0.5 text-xs text-white/60">
-                    Talla{" "}
-                    <span className="font-mono text-white/85">{item.size}</span>{" "}
-                    · Cant. {item.quantity}
-                  </p>
-                </div>
-                <p className="shrink-0 text-sm font-bold tabular-nums text-white">
-                  {formatUSD(item.priceCents * item.quantity)}
-                </p>
-              </li>
-            ))}
-          </ul>
+        {/* Global submit / stock conflict alert */}
+        {submitError ? (
+          <div
+            ref={alertRef}
+            tabIndex={-1}
+            role="alert"
+            className="mb-8 flex items-start gap-3 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-100 focus:outline-none"
+          >
+            <AlertTriangle
+              className="mt-0.5 h-5 w-5 shrink-0 text-rose-400"
+              aria-hidden="true"
+            />
+            <div>
+              <p className="font-medium text-white">
+                No pudimos completar tu pedido
+              </p>
+              <p className="mt-1 text-rose-200">{submitError}</p>
+            </div>
+          </div>
+        ) : null}
 
-          {/* Coupon widget */}
-          <div className="border-t border-white/10 pt-5">
-            <label
-              htmlFor="checkout-coupon"
-              className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white/80"
-            >
-              <Tag className="h-3.5 w-3.5 text-[#C6FF00]" aria-hidden="true" />
-              Cupón de descuento
-            </label>
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+          {/* Left: Shipping Form */}
+          <form
+            id="checkout-form"
+            noValidate
+            onSubmit={handleSubmit}
+            className="space-y-8 rounded-2xl border border-white/[0.08] bg-[#111111] p-6 sm:p-8 lg:col-span-7"
+          >
+            {/* Contact fieldset */}
+            <fieldset className="space-y-5">
+              <legend className="text-lg font-medium tracking-tight text-white">
+                1. Datos de contacto
+              </legend>
 
-            {appliedCoupon ? (
-              <div
-                aria-live="polite"
-                className="flex items-center justify-between gap-3 rounded-xl border border-[#C6FF00]/40 bg-[#C6FF00]/10 px-4 py-3"
-              >
-                <div className="min-w-0">
-                  <p className="flex items-center gap-2 text-sm font-bold text-[#C6FF00]">
-                    <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span className="font-mono">{appliedCoupon.code}</span>
-                  </p>
-                  <p className="mt-0.5 text-xs text-white/80">
-                    {appliedCoupon.description ||
-                      (appliedCoupon.shippingCents === 0
-                        ? "Envío gratis aplicado"
-                        : `Descuento de ${formatUSD(appliedCoupon.discountCents)}`)}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleRemoveCoupon}
-                  aria-label={`Quitar cupón ${appliedCoupon.code}`}
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white/75 transition-colors hover:border-rose-400/50 hover:bg-rose-500/15 hover:text-rose-200"
+              <div>
+                <label
+                  htmlFor="checkout-customerName"
+                  className="mb-1.5 block text-sm font-medium text-neutral-300"
                 >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-            ) : (
-              <div className="flex gap-2">
+                  Nombre completo <span aria-hidden="true">*</span>
+                </label>
                 <input
-                  id="checkout-coupon"
-                  name="couponCode"
+                  ref={(el) => {
+                    inputRefs.current.customerName = el;
+                  }}
+                  id="checkout-customerName"
+                  name="customerName"
                   type="text"
-                  autoCorrect="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  value={couponInput}
-                  onChange={(e) => {
-                    setCouponInput(e.target.value);
-                    if (couponError) setCouponError(null);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      void validateCouponCode(couponInput, subtotalCents);
-                    }
-                  }}
-                  aria-invalid={Boolean(couponError)}
-                  aria-describedby={
-                    couponError ? "checkout-coupon-error" : "checkout-coupon-hint"
+                  autoComplete="name"
+                  required
+                  value={fields.customerName}
+                  onChange={(e) =>
+                    handleFieldChange("customerName", e.target.value)
                   }
-                  placeholder="BIENVENIDA10 o ENVIOGRATIS"
-                  className={`min-h-[48px] flex-1 rounded-xl border bg-[#141720] px-3.5 font-mono text-base uppercase text-white placeholder:font-sans placeholder:normal-case placeholder:text-white/35 transition-colors focus:outline-none ${
-                    couponError
+                  onBlur={() => handleFieldBlur("customerName")}
+                  aria-invalid={Boolean(
+                    touched.customerName && fieldErrors.customerName
+                  )}
+                  aria-describedby={
+                    fieldErrors.customerName
+                      ? "checkout-customerName-error"
+                      : undefined
+                  }
+                  placeholder="Ej. Valeria Mendoza"
+                  className={inputBaseClass(Boolean(fieldErrors.customerName))}
+                />
+                {fieldErrors.customerName ? (
+                  <p
+                    id="checkout-customerName-error"
+                    role="alert"
+                    className="mt-1.5 text-xs font-medium text-rose-300"
+                  >
+                    {fieldErrors.customerName}
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="checkout-customerEmail"
+                    className="mb-1.5 block text-sm font-medium text-neutral-300"
+                  >
+                    Correo electrónico <span aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    ref={(el) => {
+                      inputRefs.current.customerEmail = el;
+                    }}
+                    id="checkout-customerEmail"
+                    name="customerEmail"
+                    type="email"
+                    autoComplete="email"
+                    autoCorrect="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    required
+                    value={fields.customerEmail}
+                    onChange={(e) =>
+                      handleFieldChange("customerEmail", e.target.value)
+                    }
+                    onBlur={() => handleFieldBlur("customerEmail")}
+                    aria-invalid={Boolean(
+                      touched.customerEmail && fieldErrors.customerEmail
+                    )}
+                    aria-describedby={
+                      fieldErrors.customerEmail
+                        ? "checkout-customerEmail-error"
+                        : undefined
+                    }
+                    placeholder="nombre@correo.com"
+                    className={inputBaseClass(Boolean(fieldErrors.customerEmail))}
+                  />
+                  {fieldErrors.customerEmail ? (
+                    <p
+                      id="checkout-customerEmail-error"
+                      role="alert"
+                      className="mt-1.5 text-xs font-medium text-rose-300"
+                    >
+                      {fieldErrors.customerEmail}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="checkout-customerPhone"
+                    className="mb-1.5 block text-sm font-medium text-neutral-300"
+                  >
+                    Teléfono de contacto <span aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    ref={(el) => {
+                      inputRefs.current.customerPhone = el;
+                    }}
+                    id="checkout-customerPhone"
+                    name="customerPhone"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    required
+                    value={fields.customerPhone}
+                    onChange={(e) =>
+                      handleFieldChange("customerPhone", e.target.value)
+                    }
+                    onBlur={() => handleFieldBlur("customerPhone")}
+                    aria-invalid={Boolean(
+                      touched.customerPhone && fieldErrors.customerPhone
+                    )}
+                    aria-describedby={
+                      fieldErrors.customerPhone
+                        ? "checkout-customerPhone-error"
+                        : undefined
+                    }
+                    placeholder="+1 555 234 5678"
+                    className={inputBaseClass(Boolean(fieldErrors.customerPhone))}
+                  />
+                  {fieldErrors.customerPhone ? (
+                    <p
+                      id="checkout-customerPhone-error"
+                      role="alert"
+                      className="mt-1.5 text-xs font-medium text-rose-300"
+                    >
+                      {fieldErrors.customerPhone}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+            </fieldset>
+
+            {/* Shipping address fieldset */}
+            <fieldset className="space-y-5 border-t border-white/[0.08] pt-7">
+              <legend className="text-lg font-medium tracking-tight text-white">
+                2. Dirección de envío
+              </legend>
+
+              <div>
+                <label
+                  htmlFor="checkout-shippingAddress"
+                  className="mb-1.5 block text-sm font-medium text-neutral-300"
+                >
+                  Dirección exacta <span aria-hidden="true">*</span>
+                </label>
+                <input
+                  ref={(el) => {
+                    inputRefs.current.shippingAddress = el;
+                  }}
+                  id="checkout-shippingAddress"
+                  name="shippingAddress"
+                  type="text"
+                  autoComplete="street-address"
+                  required
+                  value={fields.shippingAddress}
+                  onChange={(e) =>
+                    handleFieldChange("shippingAddress", e.target.value)
+                  }
+                  onBlur={() => handleFieldBlur("shippingAddress")}
+                  aria-invalid={Boolean(
+                    touched.shippingAddress && fieldErrors.shippingAddress
+                  )}
+                  aria-describedby={
+                    fieldErrors.shippingAddress
+                      ? "checkout-shippingAddress-error"
+                      : undefined
+                  }
+                  placeholder="Calle, número, apartamento o referencia"
+                  className={inputBaseClass(
+                    Boolean(fieldErrors.shippingAddress)
+                  )}
+                />
+                {fieldErrors.shippingAddress ? (
+                  <p
+                    id="checkout-shippingAddress-error"
+                    role="alert"
+                    className="mt-1.5 text-xs font-medium text-rose-300"
+                  >
+                    {fieldErrors.shippingAddress}
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="grid gap-5 sm:grid-cols-3">
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="checkout-shippingCity"
+                    className="mb-1.5 block text-sm font-medium text-neutral-300"
+                  >
+                    Ciudad <span aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    ref={(el) => {
+                      inputRefs.current.shippingCity = el;
+                    }}
+                    id="checkout-shippingCity"
+                    name="shippingCity"
+                    type="text"
+                    autoComplete="address-level2"
+                    required
+                    value={fields.shippingCity}
+                    onChange={(e) =>
+                      handleFieldChange("shippingCity", e.target.value)
+                    }
+                    onBlur={() => handleFieldBlur("shippingCity")}
+                    aria-invalid={Boolean(
+                      touched.shippingCity && fieldErrors.shippingCity
+                    )}
+                    aria-describedby={
+                      fieldErrors.shippingCity
+                        ? "checkout-shippingCity-error"
+                        : undefined
+                    }
+                    placeholder="Ej. Madrid"
+                    className={inputBaseClass(
+                      Boolean(fieldErrors.shippingCity)
+                    )}
+                  />
+                  {fieldErrors.shippingCity ? (
+                    <p
+                      id="checkout-shippingCity-error"
+                      role="alert"
+                      className="mt-1.5 text-xs font-medium text-rose-300"
+                    >
+                      {fieldErrors.shippingCity}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="checkout-shippingPostal"
+                    className="mb-1.5 block text-sm font-medium text-neutral-300"
+                  >
+                    Código postal
+                  </label>
+                  <input
+                    ref={(el) => {
+                      inputRefs.current.shippingPostal = el;
+                    }}
+                    id="checkout-shippingPostal"
+                    name="shippingPostal"
+                    type="text"
+                    autoComplete="postal-code"
+                    value={fields.shippingPostal}
+                    onChange={(e) =>
+                      handleFieldChange("shippingPostal", e.target.value)
+                    }
+                    onBlur={() => handleFieldBlur("shippingPostal")}
+                    aria-invalid={Boolean(
+                      touched.shippingPostal && fieldErrors.shippingPostal
+                    )}
+                    aria-describedby={
+                      fieldErrors.shippingPostal
+                        ? "checkout-shippingPostal-error"
+                        : undefined
+                    }
+                    placeholder="28001"
+                    className={inputBaseClass(
+                      Boolean(fieldErrors.shippingPostal)
+                    )}
+                  />
+                  {fieldErrors.shippingPostal ? (
+                    <p
+                      id="checkout-shippingPostal-error"
+                      role="alert"
+                      className="mt-1.5 text-xs font-medium text-rose-300"
+                    >
+                      {fieldErrors.shippingPostal}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="checkout-shippingCountry"
+                  className="mb-1.5 block text-sm font-medium text-neutral-300"
+                >
+                  País <span aria-hidden="true">*</span>
+                </label>
+                <input
+                  ref={(el) => {
+                    inputRefs.current.shippingCountry = el;
+                  }}
+                  id="checkout-shippingCountry"
+                  name="shippingCountry"
+                  type="text"
+                  autoComplete="country-name"
+                  required
+                  value={fields.shippingCountry}
+                  onChange={(e) =>
+                    handleFieldChange("shippingCountry", e.target.value)
+                  }
+                  onBlur={() => handleFieldBlur("shippingCountry")}
+                  aria-invalid={Boolean(
+                    touched.shippingCountry && fieldErrors.shippingCountry
+                  )}
+                  aria-describedby={
+                    fieldErrors.shippingCountry
+                      ? "checkout-shippingCountry-error"
+                      : undefined
+                  }
+                  placeholder="Ej. España, México, Colombia, Estados Unidos"
+                  className={inputBaseClass(
+                    Boolean(fieldErrors.shippingCountry)
+                  )}
+                />
+                {fieldErrors.shippingCountry ? (
+                  <p
+                    id="checkout-shippingCountry-error"
+                    role="alert"
+                    className="mt-1.5 text-xs font-medium text-rose-300"
+                  >
+                    {fieldErrors.shippingCountry}
+                  </p>
+                ) : null}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="checkout-notes"
+                  className="mb-1.5 block text-sm font-medium text-neutral-300"
+                >
+                  Instrucciones de entrega (opcional)
+                </label>
+                <textarea
+                  ref={(el) => {
+                    inputRefs.current.notes = el;
+                  }}
+                  id="checkout-notes"
+                  name="notes"
+                  rows={3}
+                  value={fields.notes}
+                  onChange={(e) => handleFieldChange("notes", e.target.value)}
+                  onBlur={() => handleFieldBlur("notes")}
+                  aria-invalid={Boolean(touched.notes && fieldErrors.notes)}
+                  aria-describedby={
+                    fieldErrors.notes ? "checkout-notes-error" : undefined
+                  }
+                  placeholder="Horario preferido, portería o indicaciones adicionales..."
+                  className={`min-h-[96px] w-full rounded-xl border bg-[#181818] px-4 py-3 text-base text-white placeholder:text-neutral-500 transition-colors focus:outline-none ${
+                    fieldErrors.notes
                       ? "border-rose-500/70 focus:border-rose-400"
-                      : "border-white/12 focus:border-[#C6FF00]/65"
+                      : "border-white/[0.12] focus:border-white"
                   }`}
                 />
-                <button
-                  type="button"
-                  disabled={couponLoading}
-                  onClick={() =>
-                    void validateCouponCode(couponInput, subtotalCents)
-                  }
-                  className="inline-flex min-h-[48px] shrink-0 items-center justify-center rounded-xl border border-[#C6FF00]/40 bg-[#C6FF00]/15 px-4 text-xs font-bold uppercase tracking-wider text-[#C6FF00] transition-colors hover:bg-[#C6FF00] hover:text-[#07080B] disabled:opacity-50"
-                >
-                  {couponLoading ? (
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  ) : (
-                    "Aplicar"
-                  )}
-                </button>
+                {fieldErrors.notes ? (
+                  <p
+                    id="checkout-notes-error"
+                    role="alert"
+                    className="mt-1.5 text-xs font-medium text-rose-300"
+                  >
+                    {fieldErrors.notes}
+                  </p>
+                ) : null}
               </div>
-            )}
+            </fieldset>
 
-            {couponError ? (
-              <p
-                id="checkout-coupon-error"
-                role="alert"
-                className="mt-2 text-xs font-medium text-rose-300"
+            {/* Submit button inside form */}
+            <div className="border-t border-white/[0.08] pt-6">
+              <button
+                type="submit"
+                disabled={submitting}
+                className="btn-nike flex min-h-[54px] w-full items-center justify-center gap-2.5 px-6 py-4 text-base font-medium"
               >
-                {couponError}
+                {submitting ? (
+                  <>
+                    <Loader2
+                      className="h-5 w-5 animate-spin"
+                      aria-hidden="true"
+                    />
+                    Procesando pedido...
+                  </>
+                ) : (
+                  <>
+                    Confirmar pedido · {formatUSD(finalTotalCents)}
+                    <ArrowRight className="h-4.5 w-4.5" aria-hidden="true" />
+                  </>
+                )}
+              </button>
+              <p className="mt-3 text-center text-xs text-neutral-500">
+                Al confirmar, validaremos y descontaremos el stock en tiempo
+                real.
               </p>
-            ) : !appliedCoupon ? (
-              <p id="checkout-coupon-hint" className="mt-2 text-xs text-white/50">
-                Disponibles: <code className="font-mono text-white/75">BIENVENIDA10</code> (10% OFF) ·{" "}
-                <code className="font-mono text-white/75">ENVIOGRATIS</code> (&gt; $100 USD).
-              </p>
-            ) : null}
-          </div>
+            </div>
+          </form>
 
-          {/* Totals breakdown */}
-          <dl className="space-y-3 border-t border-white/10 pt-5 text-sm">
-            <div className="flex items-center justify-between text-white/75">
-              <dt>Subtotal</dt>
-              <dd className="font-semibold tabular-nums text-white">
-                {formatUSD(subtotalCents)}
-              </dd>
+          {/* Right: Order summary + Coupon widget */}
+          <aside className="sticky top-24 space-y-6 rounded-2xl border border-white/[0.08] bg-[#111111] p-6 lg:col-span-5">
+            <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+              <h2 className="text-xl font-medium tracking-tight text-white">
+                Resumen ({itemCount})
+              </h2>
+              <Link
+                href="/carrito"
+                className="text-xs font-medium text-neutral-300 underline-offset-4 transition-colors hover:text-white hover:underline"
+              >
+                Editar bolsa
+              </Link>
             </div>
 
-            {discountCents > 0 ? (
-              <div className="flex items-center justify-between text-[#C6FF00]">
-                <dt>
-                  Descuento{" "}
-                  {appliedCoupon ? (
-                    <span className="font-mono text-xs">
-                      ({appliedCoupon.code})
-                    </span>
-                  ) : null}
-                </dt>
-                <dd className="font-semibold tabular-nums">
-                  -{formatUSD(discountCents)}
+            {/* Item list */}
+            <ul className="max-h-72 space-y-3 overflow-y-auto pr-1">
+              {items.map((item) => (
+                <li
+                  key={item.variantId}
+                  className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-[#141414] p-3"
+                >
+                  <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-[#181818]">
+                    <img
+                      src={item.imageUrl}
+                      alt={item.productName}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-white">
+                      {item.productName}
+                    </p>
+                    <p className="mt-0.5 text-xs text-neutral-400">
+                      Talla{" "}
+                      <span className="font-mono text-neutral-200">
+                        {item.size}
+                      </span>{" "}
+                      · Cant. {item.quantity}
+                    </p>
+                  </div>
+                  <p className="shrink-0 text-sm font-medium tabular-nums text-white">
+                    {formatUSD(item.priceCents * item.quantity)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+
+            {/* Coupon widget */}
+            <div className="border-t border-white/[0.08] pt-5">
+              <label
+                htmlFor="checkout-coupon"
+                className="mb-2 flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-neutral-400"
+              >
+                <Tag className="h-3.5 w-3.5" aria-hidden="true" />
+                Cupón de descuento
+              </label>
+
+              {appliedCoupon ? (
+                <div
+                  aria-live="polite"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3"
+                >
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-2 text-sm font-medium text-emerald-300">
+                      <CheckCircle2
+                        className="h-4 w-4 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span className="font-mono">{appliedCoupon.code}</span>
+                    </p>
+                    <p className="mt-0.5 text-xs text-neutral-300">
+                      {appliedCoupon.description ||
+                        (appliedCoupon.shippingCents === 0
+                          ? "Envío gratis aplicado"
+                          : `Descuento de ${formatUSD(appliedCoupon.discountCents)}`)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleRemoveCoupon}
+                    aria-label={`Quitar cupón ${appliedCoupon.code}`}
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-neutral-300 transition-colors hover:border-rose-400/50 hover:bg-rose-500/15 hover:text-rose-200"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <input
+                    id="checkout-coupon"
+                    name="couponCode"
+                    type="text"
+                    autoCorrect="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    value={couponInput}
+                    onChange={(e) => {
+                      setCouponInput(e.target.value);
+                      if (couponError) setCouponError(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        void validateCouponCode(couponInput, subtotalCents);
+                      }
+                    }}
+                    aria-invalid={Boolean(couponError)}
+                    aria-describedby={
+                      couponError
+                        ? "checkout-coupon-error"
+                        : "checkout-coupon-hint"
+                    }
+                    placeholder="BIENVENIDA10 o ENVIOGRATIS"
+                    className={`min-h-[48px] flex-1 rounded-xl border bg-[#181818] px-3.5 font-mono text-base uppercase text-white placeholder:font-sans placeholder:normal-case placeholder:text-neutral-500 transition-colors focus:outline-none ${
+                      couponError
+                        ? "border-rose-500/70 focus:border-rose-400"
+                        : "border-white/[0.12] focus:border-white"
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    disabled={couponLoading}
+                    onClick={() =>
+                      void validateCouponCode(couponInput, subtotalCents)
+                    }
+                    className="btn-nike inline-flex min-h-[48px] shrink-0 items-center justify-center px-5 text-sm font-medium"
+                  >
+                    {couponLoading ? (
+                      <Loader2
+                        className="h-4 w-4 animate-spin"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      "Aplicar"
+                    )}
+                  </button>
+                </div>
+              )}
+
+              {couponError ? (
+                <p
+                  id="checkout-coupon-error"
+                  role="alert"
+                  className="mt-2 text-xs font-medium text-rose-300"
+                >
+                  {couponError}
+                </p>
+              ) : !appliedCoupon ? (
+                <p
+                  id="checkout-coupon-hint"
+                  className="mt-2 text-xs text-neutral-500"
+                >
+                  Disponibles:{" "}
+                  <code className="font-mono text-neutral-300">
+                    BIENVENIDA10
+                  </code>{" "}
+                  (10% OFF) ·{" "}
+                  <code className="font-mono text-neutral-300">
+                    ENVIOGRATIS
+                  </code>{" "}
+                  (&gt; $100 USD).
+                </p>
+              ) : null}
+            </div>
+
+            {/* Totals breakdown */}
+            <dl className="space-y-3 border-t border-white/[0.08] pt-5 text-sm">
+              <div className="flex items-center justify-between text-neutral-400">
+                <dt>Subtotal</dt>
+                <dd className="font-medium tabular-nums text-white">
+                  {formatUSD(subtotalCents)}
                 </dd>
               </div>
-            ) : null}
 
-            <div className="flex items-center justify-between text-white/75">
-              <dt>Envío</dt>
-              <dd
-                className={`font-semibold tabular-nums ${
-                  shippingCents === 0 ? "text-[#C6FF00]" : "text-white"
-                }`}
-              >
-                {shippingCents === 0 ? "Gratis" : formatUSD(shippingCents)}
-              </dd>
+              {discountCents > 0 ? (
+                <div className="flex items-center justify-between text-emerald-300">
+                  <dt>
+                    Descuento{" "}
+                    {appliedCoupon ? (
+                      <span className="font-mono text-xs">
+                        ({appliedCoupon.code})
+                      </span>
+                    ) : null}
+                  </dt>
+                  <dd className="font-medium tabular-nums">
+                    -{formatUSD(discountCents)}
+                  </dd>
+                </div>
+              ) : null}
+
+              <div className="flex items-center justify-between text-neutral-400">
+                <dt>Envío</dt>
+                <dd
+                  className={`font-medium tabular-nums ${
+                    shippingCents === 0 ? "text-emerald-300" : "text-white"
+                  }`}
+                >
+                  {shippingCents === 0 ? "Gratis" : formatUSD(shippingCents)}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="flex items-baseline justify-between border-t border-white/[0.08] pt-4">
+              <span className="text-sm font-medium text-neutral-300">
+                Total a pagar
+              </span>
+              <span className="text-2xl font-semibold tabular-nums text-white">
+                {formatUSD(finalTotalCents)}
+              </span>
             </div>
-          </dl>
-
-          <div className="flex items-baseline justify-between border-t border-white/10 pt-4">
-            <span className="text-sm font-bold uppercase tracking-wider text-white/85">
-              Total a pagar
-            </span>
-            <span className="font-display text-3xl font-extrabold tabular-nums text-[#C6FF00]">
-              {formatUSD(finalTotalCents)}
-            </span>
-          </div>
-        </aside>
+          </aside>
+        </div>
       </div>
     </div>
   );

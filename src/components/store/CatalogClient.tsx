@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowUpDown,
+  ChevronDown,
   Loader2,
   RotateCcw,
   Search,
@@ -69,6 +69,7 @@ export function CatalogClient({
   const [maxPrice, setMaxPrice] = useState(initialFilters.maxPrice);
   const [sort, setSort] = useState(initialFilters.sort || "featured");
 
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -80,14 +81,16 @@ export function CatalogClient({
     [q, category, size, minPrice, maxPrice, sort]
   );
 
-  const hasActiveFilters = Boolean(
-    q.trim() ||
-      category !== "Todas" ||
-      size !== "Todas" ||
-      minPrice.trim() ||
-      maxPrice.trim() ||
-      sort !== "featured"
-  );
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+    if (q.trim()) count += 1;
+    if (category !== "Todas") count += 1;
+    if (size !== "Todas") count += 1;
+    if (minPrice.trim() || maxPrice.trim()) count += 1;
+    return count;
+  }, [q, category, size, minPrice, maxPrice]);
+
+  const hasActiveFilters = Boolean(activeFilterCount > 0 || sort !== "featured");
 
   const fetchCatalog = useCallback(async (filters: CatalogInitialFilters) => {
     if (abortControllerRef.current) {
@@ -167,295 +170,389 @@ export function CatalogClient({
   };
 
   return (
-    <div className="space-y-8">
-      {/* Search & filter controls */}
-      <search
-        aria-label="Buscar y filtrar productos del catálogo"
-        className="rounded-2xl border border-white/10 bg-[#101218] p-5 shadow-xl sm:p-6"
-      >
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void fetchCatalog(activeFilters);
-          }}
-          className="space-y-5"
-        >
-          {/* Row 1: Search input + Sort selector */}
-          <div className="grid gap-4 md:grid-cols-[1fr_240px]">
-            <div>
-              <label
-                htmlFor="catalog-search"
-                className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/70"
-              >
-                Buscar prenda, tecnología o color
-              </label>
-              <div className="relative">
-                <Search
-                  className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-white/45"
-                  aria-hidden="true"
-                />
-                <input
-                  id="catalog-search"
-                  name="q"
-                  type="search"
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  placeholder="Ej. cortavientos, compresión, volt, trail..."
-                  className="min-h-[48px] w-full rounded-xl border border-white/12 bg-[#141720] pl-11 pr-10 text-base text-white placeholder:text-white/40 transition-colors focus:border-[#C6FF00]/60 focus:outline-none"
-                />
-                {q ? (
-                  <button
-                    type="button"
-                    onClick={() => setQ("")}
-                    aria-label="Limpiar búsqueda"
-                    className="absolute right-2.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-white/50 transition-colors hover:bg-white/10 hover:text-white"
-                  >
-                    <X className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                ) : null}
-              </div>
-            </div>
+    <div>
+      {/* Clean Nike.com Editorial Top Bar */}
+      <header className="flex flex-col gap-4 border-b border-white/[0.08] pb-6 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-[0.18em] text-neutral-500">
+            Colección técnica · Stock en tiempo real
+          </p>
+          <h1 className="mt-1.5 flex items-baseline gap-2.5 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+            <span>{category === "Todas" ? "Catálogo" : category}</span>
+            <span
+              aria-live="polite"
+              className="text-xl font-normal tabular-nums text-neutral-500 sm:text-2xl"
+            >
+              ({products.length})
+            </span>
+          </h1>
+        </div>
 
-            <div>
-              <label
-                htmlFor="catalog-sort"
-                className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-white/70"
-              >
-                <ArrowUpDown className="h-3.5 w-3.5 text-[#C6FF00]" aria-hidden="true" />
-                Ordenar por
-              </label>
+        {/* Right controls: Mobile filter toggle + Sort */}
+        <div className="flex flex-wrap items-center gap-3">
+          {loading ? (
+            <span className="inline-flex items-center gap-1.5 text-xs text-neutral-400">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              Actualizando...
+            </span>
+          ) : null}
+
+          <button
+            type="button"
+            aria-expanded={mobileFiltersOpen}
+            aria-controls="catalog-filter-sidebar"
+            onClick={() => setMobileFiltersOpen((prev) => !prev)}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/15 bg-[#111111] px-4 py-2 text-sm font-medium text-white transition-colors hover:border-white/40 lg:hidden"
+          >
+            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+            <span>{mobileFiltersOpen ? "Ocultar filtros" : "Filtros"}</span>
+            {activeFilterCount > 0 ? (
+              <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-white px-1.5 text-[11px] font-semibold text-[#080808]">
+                {activeFilterCount}
+              </span>
+            ) : null}
+          </button>
+
+          <div className="flex items-center gap-2.5">
+            <label
+              htmlFor="catalog-sort"
+              className="text-sm text-neutral-400 whitespace-nowrap"
+            >
+              Ordenar por
+            </label>
+            <div className="relative">
               <select
                 id="catalog-sort"
                 name="sort"
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
-                className="min-h-[48px] w-full rounded-xl border border-white/12 bg-[#141720] px-3.5 text-base text-white transition-colors focus:border-[#C6FF00]/60 focus:outline-none"
+                className="min-h-[44px] appearance-none rounded-full border border-white/[0.12] bg-[#141414] pl-4 pr-9 text-sm font-medium text-white transition-colors hover:border-white/30 focus:border-white focus:outline-none"
               >
                 {SORT_OPTIONS.map((option) => (
                   <option
                     key={option.value}
                     value={option.value}
-                    className="bg-[#141720] text-white"
+                    className="bg-[#141414] text-white"
                   >
                     {option.label}
                   </option>
                 ))}
               </select>
+              <ChevronDown
+                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400"
+                aria-hidden="true"
+              />
             </div>
           </div>
+        </div>
+      </header>
 
-          {/* Row 2: Category & Size filter pills */}
-          <div className="grid gap-5 border-t border-white/10 pt-5 lg:grid-cols-2">
-            <fieldset>
-              <legend className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-white/70">
-                Categoría
-              </legend>
-              <div className="flex flex-wrap gap-2">
-                {(["Todas", ...CATEGORIES] as const).map((item) => {
-                  const active = category === item;
-                  return (
-                    <button
-                      key={item}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setCategory(item)}
-                      className={`min-h-[40px] rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${
-                        active
-                          ? "border-[#C6FF00] bg-[#C6FF00] text-[#07080B]"
-                          : "border-white/12 bg-[#141720] text-white/80 hover:border-white/30 hover:text-white"
-                      }`}
-                    >
-                      {item}
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
-
-            <fieldset>
-              <legend className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-white/70">
-                Talla en stock
-              </legend>
-              <div className="flex flex-wrap gap-2">
-                {(["Todas", ...SIZES] as const).map((item) => {
-                  const active = size === item;
-                  return (
-                    <button
-                      key={item}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setSize(item)}
-                      className={`min-h-[40px] min-w-[46px] rounded-xl border px-3 py-1.5 font-mono text-sm font-semibold transition-colors ${
-                        active
-                          ? "border-[#C6FF00] bg-[#C6FF00] text-[#07080B]"
-                          : "border-white/12 bg-[#141720] text-white/80 hover:border-white/30 hover:text-white"
-                      }`}
-                    >
-                      {item}
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
-          </div>
-
-          {/* Row 3: Price range + quick presets + reset */}
-          <div className="flex flex-col gap-4 border-t border-white/10 pt-5 lg:flex-row lg:items-end lg:justify-between">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-              <div className="grid grid-cols-2 gap-3 sm:w-72">
-                <div>
-                  <label
-                    htmlFor="catalog-min-price"
-                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/70"
-                  >
-                    Precio mín. (USD)
-                  </label>
-                  <input
-                    id="catalog-min-price"
-                    name="minPrice"
-                    type="number"
-                    min={0}
-                    step="1"
-                    inputMode="decimal"
-                    value={minPrice}
-                    onChange={(e) => setMinPrice(e.target.value)}
-                    placeholder="0"
-                    className="min-h-[48px] w-full rounded-xl border border-white/12 bg-[#141720] px-3.5 text-base tabular-nums text-white placeholder:text-white/35 transition-colors focus:border-[#C6FF00]/60 focus:outline-none"
+      {/* Two-column Nike Catalog Layout: Sticky left filter sidebar + 3-col product grid */}
+      <div className="mt-8 flex flex-col gap-10 lg:flex-row lg:items-start lg:gap-12">
+        {/* Left Sticky Sidebar Filters */}
+        <aside
+          id="catalog-filter-sidebar"
+          className={`w-full shrink-0 lg:sticky lg:top-24 lg:block lg:w-64 ${
+            mobileFiltersOpen ? "block" : "hidden"
+          }`}
+        >
+          <search aria-label="Buscar y filtrar productos del catálogo">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void fetchCatalog(activeFilters);
+              }}
+              className="rounded-2xl border border-white/[0.08] bg-[#111111] p-5 lg:border-0 lg:bg-transparent lg:p-0"
+            >
+              {/* Search input */}
+              <div className="pb-6">
+                <label
+                  htmlFor="catalog-search"
+                  className="mb-2 block text-xs font-medium uppercase tracking-[0.14em] text-neutral-400"
+                >
+                  Buscar
+                </label>
+                <div className="relative">
+                  <Search
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500"
+                    aria-hidden="true"
                   />
-                </div>
-                <div>
-                  <label
-                    htmlFor="catalog-max-price"
-                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/70"
-                  >
-                    Precio máx. (USD)
-                  </label>
                   <input
-                    id="catalog-max-price"
-                    name="maxPrice"
-                    type="number"
-                    min={0}
-                    step="1"
-                    inputMode="decimal"
-                    value={maxPrice}
-                    onChange={(e) => setMaxPrice(e.target.value)}
-                    placeholder="250"
-                    className="min-h-[48px] w-full rounded-xl border border-white/12 bg-[#141720] px-3.5 text-base tabular-nums text-white placeholder:text-white/35 transition-colors focus:border-[#C6FF00]/60 focus:outline-none"
+                    id="catalog-search"
+                    name="q"
+                    type="search"
+                    autoCorrect="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    value={q}
+                    onChange={(e) => setQ(e.target.value)}
+                    placeholder="Prenda, color..."
+                    className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] pl-10 pr-9 text-base text-white placeholder:text-neutral-500 transition-colors focus:border-white focus:outline-none"
                   />
+                  {q ? (
+                    <button
+                      type="button"
+                      onClick={() => setQ("")}
+                      aria-label="Limpiar búsqueda"
+                      className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-white/10 hover:text-white"
+                    >
+                      <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  ) : null}
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-2">
-                {PRICE_PRESETS.map((preset) => {
-                  const active =
-                    minPrice === preset.min && maxPrice === preset.max;
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => {
-                        setMinPrice(preset.min);
-                        setMaxPrice(preset.max);
-                      }}
-                      className={`min-h-[40px] rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                        active
-                          ? "border-[#C6FF00]/60 bg-[#C6FF00]/15 text-[#C6FF00]"
-                          : "border-white/10 bg-white/[0.03] text-white/70 hover:border-white/25 hover:text-white"
-                      }`}
-                    >
-                      {preset.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+              {/* Category section */}
+              <fieldset className="border-t border-white/[0.08] py-6">
+                <legend className="mb-3 text-sm font-medium text-white">
+                  Categoría
+                </legend>
+                <div className="flex flex-col gap-1">
+                  {(["Todas", ...CATEGORIES] as const).map((item) => {
+                    const active = category === item;
+                    return (
+                      <button
+                        key={item}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setCategory(item)}
+                        className={`flex min-h-[38px] w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-sm transition-colors ${
+                          active
+                            ? "bg-white/[0.08] font-medium text-white"
+                            : "text-neutral-400 hover:bg-white/[0.04] hover:text-white"
+                        }`}
+                      >
+                        <span>{item}</span>
+                        {active ? (
+                          <span
+                            className="h-1.5 w-1.5 rounded-full bg-white"
+                            aria-hidden="true"
+                          />
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
 
-            {hasActiveFilters ? (
+              {/* Size section */}
+              <fieldset className="border-t border-white/[0.08] py-6">
+                <legend className="mb-3 text-sm font-medium text-white">
+                  Talla disponible
+                </legend>
+                <div className="grid grid-cols-3 gap-2">
+                  {(["Todas", ...SIZES] as const).map((item) => {
+                    const active = size === item;
+                    return (
+                      <button
+                        key={item}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setSize(item)}
+                        className={`min-h-[40px] rounded-lg border px-2 py-1.5 text-center text-xs font-medium transition-colors ${
+                          item === "Todas" ? "col-span-3" : ""
+                        } ${
+                          active
+                            ? "border-white bg-white text-[#080808]"
+                            : "border-white/[0.12] bg-[#141414] text-neutral-300 hover:border-white/40 hover:text-white"
+                        }`}
+                      >
+                        {item === "Todas" ? "Todas las tallas" : item}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              {/* Price section */}
+              <fieldset className="border-t border-white/[0.08] py-6">
+                <legend className="mb-3 text-sm font-medium text-white">
+                  Precio (USD)
+                </legend>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label
+                      htmlFor="catalog-min-price"
+                      className="mb-1 block text-xs text-neutral-400"
+                    >
+                      Mínimo
+                    </label>
+                    <input
+                      id="catalog-min-price"
+                      name="minPrice"
+                      type="number"
+                      min={0}
+                      step="1"
+                      inputMode="decimal"
+                      value={minPrice}
+                      onChange={(e) => setMinPrice(e.target.value)}
+                      placeholder="0"
+                      className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-3 text-base tabular-nums text-white placeholder:text-neutral-500 transition-colors focus:border-white focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="catalog-max-price"
+                      className="mb-1 block text-xs text-neutral-400"
+                    >
+                      Máximo
+                    </label>
+                    <input
+                      id="catalog-max-price"
+                      name="maxPrice"
+                      type="number"
+                      min={0}
+                      step="1"
+                      inputMode="decimal"
+                      value={maxPrice}
+                      onChange={(e) => setMaxPrice(e.target.value)}
+                      placeholder="250"
+                      className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-3 text-base tabular-nums text-white placeholder:text-neutral-500 transition-colors focus:border-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {PRICE_PRESETS.map((preset) => {
+                    const active =
+                      minPrice === preset.min && maxPrice === preset.max;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          setMinPrice(preset.min);
+                          setMaxPrice(preset.max);
+                        }}
+                        className={`min-h-[34px] rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                          active
+                            ? "border-white bg-white text-[#080808]"
+                            : "border-white/[0.12] bg-[#141414] text-neutral-300 hover:border-white/35 hover:text-white"
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              {/* Reset filters */}
+              {hasActiveFilters ? (
+                <div className="border-t border-white/[0.08] pt-5">
+                  <button
+                    type="button"
+                    onClick={handleClearFilters}
+                    className="btn-nike-outline inline-flex min-h-[44px] w-full items-center justify-center gap-2 px-4 py-2 text-xs"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Limpiar filtros
+                  </button>
+                </div>
+              ) : null}
+            </form>
+          </search>
+        </aside>
+
+        {/* Right Product Grid Column */}
+        <div className="min-w-0 flex-1">
+          {/* Active filters summary chips */}
+          {activeFilterCount > 0 ? (
+            <div className="mb-6 flex flex-wrap items-center gap-2 text-xs">
+              <span className="text-neutral-500">Activos:</span>
+              {category !== "Todas" ? (
+                <button
+                  type="button"
+                  onClick={() => setCategory("Todas")}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-3 py-1 text-neutral-200 transition-colors hover:border-white/40"
+                >
+                  <span>{category}</span>
+                  <X className="h-3 w-3" aria-hidden="true" />
+                </button>
+              ) : null}
+              {size !== "Todas" ? (
+                <button
+                  type="button"
+                  onClick={() => setSize("Todas")}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-3 py-1 text-neutral-200 transition-colors hover:border-white/40"
+                >
+                  <span>Talla {size}</span>
+                  <X className="h-3 w-3" aria-hidden="true" />
+                </button>
+              ) : null}
+              {minPrice.trim() || maxPrice.trim() ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMinPrice("");
+                    setMaxPrice("");
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-3 py-1 text-neutral-200 transition-colors hover:border-white/40"
+                >
+                  <span>
+                    Precio: ${minPrice || "0"} – {maxPrice ? `$${maxPrice}` : "∞"}
+                  </span>
+                  <X className="h-3 w-3" aria-hidden="true" />
+                </button>
+              ) : null}
+              {q.trim() ? (
+                <button
+                  type="button"
+                  onClick={() => setQ("")}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-3 py-1 text-neutral-200 transition-colors hover:border-white/40"
+                >
+                  <span>&ldquo;{q.trim()}&rdquo;</span>
+                  <X className="h-3 w-3" aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+
+          {/* Error alert */}
+          {errorMessage ? (
+            <div
+              role="alert"
+              className="mb-6 rounded-2xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
+            >
+              {errorMessage}
+            </div>
+          ) : null}
+
+          {/* Product grid or empty state */}
+          {products.length === 0 ? (
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-white/[0.08] bg-[#111111] px-6 py-20 text-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full border border-white/[0.12] bg-[#181818]">
+                <Search className="h-5 w-5 text-neutral-400" aria-hidden="true" />
+              </div>
+              <h2 className="mt-5 text-2xl font-medium tracking-tight text-white">
+                No encontramos prendas con esos filtros
+              </h2>
+              <p className="mt-2 max-w-md text-sm text-neutral-400">
+                Prueba ampliando el rango de precio, seleccionando otra talla o limpiando tu búsqueda para ver toda la colección disponible.
+              </p>
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white/85 transition-colors hover:border-[#C6FF00]/50 hover:text-[#C6FF00]"
+                className="btn-nike mt-7 inline-flex min-h-[48px] items-center gap-2 px-6 py-3 text-sm"
               >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                Limpiar filtros
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                Restablecer filtros
               </button>
-            ) : null}
-          </div>
-        </form>
-      </search>
-
-      {/* Results status bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p
-          aria-live="polite"
-          className="inline-flex items-center gap-2 text-sm text-white/75"
-        >
-          <SlidersHorizontal
-            className="h-4 w-4 text-[#C6FF00]"
-            aria-hidden="true"
-          />
-          <span>
-            Mostrando{" "}
-            <strong className="font-semibold text-white">
-              {products.length}
-            </strong>{" "}
-            {products.length === 1 ? "producto" : "productos"}
-            {category !== "Todas" ? ` en ${category}` : ""}
-            {size !== "Todas" ? ` · Talla ${size}` : ""}
-          </span>
-        </p>
-
-        {loading ? (
-          <span className="inline-flex items-center gap-2 text-xs font-medium text-[#C6FF00]">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            Actualizando catálogo...
-          </span>
-        ) : null}
+            </div>
+          ) : (
+            <div
+              className={`grid grid-cols-1 gap-x-5 gap-y-10 transition-opacity duration-200 sm:grid-cols-2 xl:grid-cols-3 ${
+                loading ? "opacity-55" : "opacity-100"
+              }`}
+            >
+              {products.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          )}
+        </div>
       </div>
-
-      {/* Error alert */}
-      {errorMessage ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
-        >
-          {errorMessage}
-        </div>
-      ) : null}
-
-      {/* Product grid or crisp empty state */}
-      {products.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#101218] px-6 py-16 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-[#141720]">
-            <Search className="h-6 w-6 text-white/40" aria-hidden="true" />
-          </div>
-          <h2 className="mt-4 font-display text-3xl font-bold uppercase tracking-wide text-white">
-            No encontramos prendas con esos filtros
-          </h2>
-          <p className="mt-2 max-w-md text-sm text-white/60">
-            Prueba ampliando el rango de precio, seleccionando otra talla o limpiando tu búsqueda para ver toda la colección disponible.
-          </p>
-          <button
-            type="button"
-            onClick={handleClearFilters}
-            className="btn-volt mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-xl px-6 py-3 text-sm uppercase tracking-wider"
-          >
-            <RotateCcw className="h-4 w-4" aria-hidden="true" />
-            Restablecer filtros
-          </button>
-        </div>
-      ) : (
-        <div
-          className={`grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 transition-opacity duration-200 ${
-            loading ? "opacity-60" : "opacity-100"
-          }`}
-        >
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      )}
     </div>
   );
 }

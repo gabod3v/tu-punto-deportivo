@@ -180,13 +180,13 @@ export function OrderManager({
   return (
     <div className="space-y-6">
       {/* Header, Filter Pills & Search */}
-      <div className="space-y-4 rounded-2xl border border-white/10 bg-[#141720] p-5 sm:p-6">
+      <div className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#111111] p-5 sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-display text-3xl font-extrabold uppercase tracking-wide text-white">
+            <h2 className="text-2xl font-semibold tracking-tight text-white">
               Gestión de pedidos
             </h2>
-            <p className="mt-1 text-sm text-white/60">
+            <p className="mt-1 text-sm text-neutral-400">
               Supervisa compras, direcciones de entrega y actualiza el estado de
               cada envío
             </p>
@@ -208,18 +208,18 @@ export function OrderManager({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setStatusFilter(filter.value)}
-                  className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition-colors ${
+                  className={`inline-flex min-h-[42px] items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
                     active
-                      ? "border-[#C6FF00] bg-[#C6FF00] text-[#07080B]"
-                      : "border-white/12 bg-[#101218] text-white/80 hover:border-white/25 hover:text-white"
+                      ? "border-white bg-white text-[#080808]"
+                      : "border-white/[0.12] bg-[#161616] text-neutral-300 hover:border-white/30 hover:text-white"
                   }`}
                 >
                   <span>{filter.label}</span>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                    className={`rounded-full px-2 py-0.5 text-xs font-medium tabular-nums ${
                       active
-                        ? "bg-[#07080B]/15 text-[#07080B]"
-                        : "bg-white/10 text-white/75"
+                        ? "bg-[#080808]/12 text-[#080808]"
+                        : "bg-white/10 text-neutral-300"
                     }`}
                   >
                     {count}
@@ -234,7 +234,7 @@ export function OrderManager({
               Buscar por número de pedido, cliente o ciudad
             </label>
             <Search
-              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/45"
+              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500"
               aria-hidden="true"
             />
             <input
@@ -243,7 +243,7 @@ export function OrderManager({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar pedido, cliente o correo..."
-              className="min-h-[48px] w-full rounded-xl border border-white/12 bg-[#101218] pl-11 pr-4 text-base text-white placeholder:text-white/40 focus:border-[#C6FF00]"
+              className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#161616] pl-11 pr-4 text-base text-white placeholder:text-neutral-500 focus:border-white focus:outline-none"
             />
           </div>
         </div>
@@ -255,7 +255,7 @@ export function OrderManager({
           <div
             className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium ${
               feedback.type === "success"
-                ? "border-[#C6FF00]/40 bg-[#C6FF00]/10 text-[#C6FF00]"
+                ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-300"
                 : "border-rose-500/40 bg-rose-500/10 text-rose-300"
             }`}
           >
@@ -269,7 +269,7 @@ export function OrderManager({
               type="button"
               onClick={() => setFeedback(null)}
               aria-label="Cerrar notificación"
-              className="rounded-lg p-1 text-current opacity-80 hover:opacity-100"
+              className="rounded-full p-1 text-current opacity-80 hover:opacity-100"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -279,11 +279,11 @@ export function OrderManager({
 
       {/* Orders List */}
       {filteredOrders.length === 0 ? (
-        <div className="rounded-2xl border border-white/10 bg-[#141720] px-6 py-14 text-center">
-          <p className="text-base font-semibold text-white">
+        <div className="rounded-2xl border border-white/[0.08] bg-[#111111] px-6 py-14 text-center">
+          <p className="text-base font-medium text-white">
             No hay pedidos que coincidan con el filtro seleccionado.
           </p>
-          <p className="mt-1 text-sm text-white/55">
+          <p className="mt-1 text-sm text-neutral-400">
             Selecciona otro estado o limpia el buscador para ver todos los
             pedidos.
           </p>
@@ -302,28 +302,28 @@ export function OrderManager({
             return (
               <article
                 key={order.id}
-                className="rounded-2xl border border-white/10 bg-[#141720] p-5 sm:p-6"
+                className="rounded-2xl border border-white/[0.08] bg-[#111111] p-5 sm:p-6"
               >
                 {/* Top row: order header + explicit status form */}
-                <div className="flex flex-col gap-4 border-b border-white/10 pb-5 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex flex-col gap-4 border-b border-white/[0.08] pb-5 lg:flex-row lg:items-center lg:justify-between">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <h3 className="font-mono text-lg font-bold text-white">
+                      <h3 className="font-mono text-lg font-semibold text-white">
                         {order.orderNumber}
                       </h3>
                       <span
-                        className={`rounded-full px-3 py-0.5 text-xs font-semibold ${statusMeta.badgeClass}`}
+                        className={`rounded-full px-3 py-0.5 text-xs font-medium ${statusMeta.badgeClass}`}
                       >
                         {statusMeta.label}
                       </span>
                       {order.couponCode ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#C6FF00]/35 bg-[#C6FF00]/10 px-2.5 py-0.5 text-xs font-semibold text-[#C6FF00]">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
                           <Tag className="h-3 w-3" aria-hidden="true" />
                           {order.couponCode}
                         </span>
                       ) : null}
                     </div>
-                    <p className="text-xs text-white/55">
+                    <p className="text-xs text-neutral-500">
                       Registrado el {formatOrderDate(order.createdAt)}
                     </p>
                   </div>
@@ -336,7 +336,7 @@ export function OrderManager({
                     <div>
                       <label
                         htmlFor={selectId}
-                        className="mb-1 block text-xs font-semibold uppercase tracking-wider text-white/65"
+                        className="mb-1 block text-xs font-medium text-neutral-400"
                       >
                         Estado del pedido
                       </label>
@@ -349,21 +349,25 @@ export function OrderManager({
                             [order.id]: e.target.value as OrderStatus,
                           }))
                         }
-                        className="min-h-[48px] w-full rounded-xl border border-white/15 bg-[#101218] px-4 text-base text-white sm:w-44"
+                        className="min-h-[46px] w-full rounded-xl border border-white/[0.12] bg-[#161616] px-4 text-base text-white focus:border-white focus:outline-none sm:w-44"
                       >
-                        <option value="pendiente">Pendiente</option>
-                        <option value="enviado">Enviado</option>
-                        <option value="entregado">Entregado</option>
+                        <option value="pendiente" className="bg-[#161616]">
+                          Pendiente
+                        </option>
+                        <option value="enviado" className="bg-[#161616]">
+                          Enviado
+                        </option>
+                        <option value="entregado" className="bg-[#161616]">
+                          Entregado
+                        </option>
                       </select>
                     </div>
 
                     <button
                       type="submit"
                       disabled={isSaving}
-                      className={`min-h-[48px] rounded-xl px-5 py-2.5 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                        hasPendingChange
-                          ? "btn-volt"
-                          : "border border-white/15 bg-white/[0.06] text-white hover:border-[#C6FF00]/50 hover:text-[#C6FF00]"
+                      className={`min-h-[46px] px-5 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 ${
+                        hasPendingChange ? "btn-nike" : "btn-nike-outline"
                       }`}
                     >
                       {isSaving ? "Actualizando..." : "Actualizar"}
@@ -373,49 +377,49 @@ export function OrderManager({
 
                 {/* Middle grid: Customer & Shipping + Financial Summary */}
                 <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-3">
-                  <div className="space-y-3 rounded-xl border border-white/10 bg-[#101218] p-4 lg:col-span-2">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-white/55">
+                  <div className="space-y-3 rounded-xl border border-white/[0.08] bg-[#161616] p-4 lg:col-span-2">
+                    <h4 className="text-xs font-medium uppercase tracking-[0.14em] text-neutral-500">
                       Cliente y dirección de envío
                     </h4>
 
                     <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                       <div className="space-y-1.5">
-                        <p className="flex items-center gap-2 font-semibold text-white">
+                        <p className="flex items-center gap-2 font-medium text-white">
                           <User
-                            className="h-4 w-4 text-[#C6FF00]"
+                            className="h-4 w-4 text-neutral-400"
                             aria-hidden="true"
                           />
                           <span>{order.customerName}</span>
                         </p>
-                        <p className="flex items-center gap-2 text-white/75">
+                        <p className="flex items-center gap-2 text-neutral-300">
                           <Mail
-                            className="h-4 w-4 text-white/45"
+                            className="h-4 w-4 text-neutral-500"
                             aria-hidden="true"
                           />
                           <span className="truncate">{order.customerEmail}</span>
                         </p>
-                        <p className="flex items-center gap-2 text-white/75">
+                        <p className="flex items-center gap-2 text-neutral-300">
                           <Phone
-                            className="h-4 w-4 text-white/45"
+                            className="h-4 w-4 text-neutral-500"
                             aria-hidden="true"
                           />
                           <span>{order.customerPhone}</span>
                         </p>
                         {order.user ? (
-                          <p className="pt-1 text-xs text-white/50">
+                          <p className="pt-1 text-xs text-neutral-500">
                             Cuenta registrada: {order.user.email}
                           </p>
                         ) : (
-                          <p className="pt-1 text-xs text-white/50">
+                          <p className="pt-1 text-xs text-neutral-500">
                             Compra como invitado
                           </p>
                         )}
                       </div>
 
                       <div className="space-y-1.5">
-                        <p className="flex items-start gap-2 text-white/85">
+                        <p className="flex items-start gap-2 text-neutral-300">
                           <MapPin
-                            className="mt-0.5 h-4 w-4 shrink-0 text-[#C6FF00]"
+                            className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400"
                             aria-hidden="true"
                           />
                           <span>
@@ -430,8 +434,8 @@ export function OrderManager({
                           </span>
                         </p>
                         {order.notes ? (
-                          <p className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/70">
-                            <span className="font-semibold text-white/90">
+                          <p className="rounded-lg border border-white/[0.08] bg-[#111111] px-3 py-2 text-xs text-neutral-300">
+                            <span className="font-medium text-white">
                               Notas:
                             </span>{" "}
                             {order.notes}
@@ -442,39 +446,49 @@ export function OrderManager({
                   </div>
 
                   {/* Financial summary */}
-                  <div className="flex flex-col justify-between rounded-xl border border-white/10 bg-[#101218] p-4">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-white/55">
+                  <div className="flex flex-col justify-between rounded-xl border border-white/[0.08] bg-[#161616] p-4">
+                    <h4 className="text-xs font-medium uppercase tracking-[0.14em] text-neutral-500">
                       Resumen de pago
                     </h4>
 
                     <dl className="mt-3 space-y-2 text-sm">
-                      <div className="flex items-center justify-between text-white/75">
+                      <div className="flex items-center justify-between text-neutral-400">
                         <dt>Subtotal</dt>
-                        <dd>{formatUSD(order.subtotalCents)}</dd>
+                        <dd className="tabular-nums text-white">
+                          {formatUSD(order.subtotalCents)}
+                        </dd>
                       </div>
 
                       {order.discountCents > 0 ? (
-                        <div className="flex items-center justify-between text-[#C6FF00]">
+                        <div className="flex items-center justify-between text-emerald-300">
                           <dt>
                             Descuento
                             {order.couponCode ? ` (${order.couponCode})` : ""}
                           </dt>
-                          <dd>-{formatUSD(order.discountCents)}</dd>
+                          <dd className="tabular-nums">
+                            -{formatUSD(order.discountCents)}
+                          </dd>
                         </div>
                       ) : null}
 
-                      <div className="flex items-center justify-between text-white/75">
+                      <div className="flex items-center justify-between text-neutral-400">
                         <dt>Envío</dt>
-                        <dd>
+                        <dd
+                          className={`tabular-nums ${
+                            order.shippingCents === 0
+                              ? "text-emerald-300"
+                              : "text-white"
+                          }`}
+                        >
                           {order.shippingCents === 0
                             ? "Gratis"
                             : formatUSD(order.shippingCents)}
                         </dd>
                       </div>
 
-                      <div className="flex items-center justify-between border-t border-white/10 pt-2.5 text-base font-bold text-white">
+                      <div className="flex items-center justify-between border-t border-white/[0.08] pt-2.5 text-base font-semibold text-white">
                         <dt>Total</dt>
-                        <dd className="text-[#C6FF00]">
+                        <dd className="tabular-nums">
                           {formatUSD(order.totalCents)}
                         </dd>
                       </div>
@@ -484,17 +498,17 @@ export function OrderManager({
 
                 {/* Itemized list */}
                 <div className="mt-5">
-                  <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-white/55">
+                  <h4 className="mb-3 text-xs font-medium uppercase tracking-[0.14em] text-neutral-500">
                     Artículos ({order.items.length})
                   </h4>
-                  <ul className="divide-y divide-white/10 rounded-xl border border-white/10 bg-[#101218]">
+                  <ul className="divide-y divide-white/[0.08] rounded-xl border border-white/[0.08] bg-[#161616]">
                     {order.items.map((item) => (
                       <li
                         key={item.id}
                         className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
                       >
                         <div className="flex min-w-0 items-center gap-3">
-                          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-[#141720]">
+                          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-[#111111]">
                             {item.productImage ? (
                               <img
                                 src={item.productImage}
@@ -504,12 +518,12 @@ export function OrderManager({
                             ) : null}
                           </div>
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-white">
+                            <p className="truncate text-sm font-medium text-white">
                               {item.productName}
                             </p>
-                            <p className="text-xs text-white/60">
+                            <p className="text-xs text-neutral-400">
                               Talla{" "}
-                              <span className="font-semibold text-white/85">
+                              <span className="font-medium text-neutral-200">
                                 {item.size}
                               </span>{" "}
                               · {item.quantity} ×{" "}
@@ -518,7 +532,7 @@ export function OrderManager({
                           </div>
                         </div>
 
-                        <p className="text-sm font-bold text-white">
+                        <p className="text-sm font-medium tabular-nums text-white">
                           {formatUSD(item.unitPriceCents * item.quantity)}
                         </p>
                       </li>

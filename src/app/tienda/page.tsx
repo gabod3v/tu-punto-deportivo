@@ -13,9 +13,7 @@ export const metadata: Metadata = {
     "Explora nuestra colección completa de indumentaria técnica deportiva con stock en tiempo real por talla.",
 };
 
-function readParam(
-  value: string | string[] | undefined
-): string {
+function readParam(value: string | string[] | undefined): string {
   if (Array.isArray(value)) return value[0] ?? "";
   return value ?? "";
 }
@@ -62,28 +60,13 @@ export default async function TiendaPage({ searchParams }: TiendaPageProps) {
   };
 
   return (
-    <div className="relative">
-      {/* Subtle hero header */}
-      <section className="border-b border-white/10 bg-[#101218]/60 bg-tech-grid">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#C6FF00]">
-            Catálogo técnico · Stock en tiempo real
-          </p>
-          <h1 className="mt-2 font-display text-4xl font-extrabold uppercase tracking-wide text-white sm:text-5xl lg:text-6xl">
-            Indumentaria de alto rendimiento
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/70 sm:text-base">
-            Filtra por disciplina, talla disponible y rango de precio. Todas las prendas muestran existencias reales actualizadas por variante.
-          </p>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#080808]">
+      <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
         <CatalogClient
           initialProducts={products}
           initialFilters={initialFilters}
         />
-      </section>
+      </div>
     </div>
   );
 }

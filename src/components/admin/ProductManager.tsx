@@ -115,7 +115,7 @@ const STUDIO_IMAGE_PRESETS = [
   },
 ] as const;
 
-const ACCENT_PRESETS = ["#C6FF00", "#38BDF8", "#F43F5E", "#F59E0B", "#A855F7"];
+const ACCENT_PRESETS = ["#FFFFFF", "#38BDF8", "#F43F5E", "#F59E0B", "#A855F7"];
 
 function buildStockDraftMap(
   products: AdminProduct[]
@@ -137,8 +137,8 @@ function createEmptyFormState(): ProductFormState {
     description: "",
     category: "Running",
     priceUsd: "89.00",
-    colorway: "Negro Obsidiana / Volt",
-    accentHex: "#C6FF00",
+    colorway: "Negro Obsidiana / Blanco",
+    accentHex: "#FFFFFF",
     featured: false,
     active: true,
     imageUrl: STUDIO_IMAGE_PRESETS[0].url,
@@ -165,7 +165,7 @@ function formStateFromProduct(product: AdminProduct): ProductFormState {
     category: validCategory,
     priceUsd: (product.priceCents / 100).toFixed(2),
     colorway: product.colorway,
-    accentHex: product.accentHex || "#C6FF00",
+    accentHex: product.accentHex || "#FFFFFF",
     featured: product.featured,
     active: product.active,
     imageUrl: product.images[0]?.url || STUDIO_IMAGE_PRESETS[0].url,
@@ -481,7 +481,7 @@ export function ProductManager({
       category: formState.category,
       priceCents,
       colorway: formState.colorway.trim(),
-      accentHex: formState.accentHex.trim() || "#C6FF00",
+      accentHex: formState.accentHex.trim() || "#FFFFFF",
       featured: formState.featured,
       active: formState.active,
       variants: variantsPayload,
@@ -599,13 +599,13 @@ export function ProductManager({
   return (
     <div className="space-y-6">
       {/* Header & Controls */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#141720] p-5 sm:p-6">
+      <div className="flex flex-col gap-4 rounded-2xl border border-white/[0.08] bg-[#111111] p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-display text-3xl font-extrabold uppercase tracking-wide text-white">
+            <h2 className="text-2xl font-semibold tracking-tight text-white">
               Catálogo y stock
             </h2>
-            <p className="mt-1 text-sm text-white/60">
+            <p className="mt-1 text-sm text-neutral-400">
               {filteredProducts.length} de {products.length}{" "}
               {products.length === 1 ? "producto" : "productos"} en inventario
             </p>
@@ -614,7 +614,7 @@ export function ProductManager({
           <button
             type="button"
             onClick={openCreateModal}
-            className="btn-volt inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm"
+            className="btn-nike inline-flex min-h-[46px] items-center justify-center gap-2 px-6 py-2.5 text-sm font-medium"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Nuevo producto</span>
@@ -627,7 +627,7 @@ export function ProductManager({
               Buscar productos por nombre, categoría, color o SKU
             </label>
             <Search
-              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/45"
+              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500"
               aria-hidden="true"
             />
             <input
@@ -636,7 +636,7 @@ export function ProductManager({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar por nombre, categoría, color o SKU..."
-              className="min-h-[48px] w-full rounded-xl border border-white/12 bg-[#101218] pl-11 pr-4 text-base text-white placeholder:text-white/40 focus:border-[#C6FF00]"
+              className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#161616] pl-11 pr-4 text-base text-white placeholder:text-neutral-500 focus:border-white focus:outline-none"
             />
           </div>
 
@@ -648,11 +648,13 @@ export function ProductManager({
               id="product-category-filter"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="min-h-[48px] w-full rounded-xl border border-white/12 bg-[#101218] px-4 text-base text-white focus:border-[#C6FF00]"
+              className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#161616] px-4 text-base text-white focus:border-white focus:outline-none"
             >
-              <option value="Todas">Todas las categorías</option>
+              <option value="Todas" className="bg-[#161616]">
+                Todas las categorías
+              </option>
               {CATEGORIES.map((category) => (
-                <option key={category} value={category}>
+                <option key={category} value={category} className="bg-[#161616]">
                   {category}
                 </option>
               ))}
@@ -667,7 +669,7 @@ export function ProductManager({
           <div
             className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium ${
               statusMessage.type === "success"
-                ? "border-[#C6FF00]/40 bg-[#C6FF00]/10 text-[#C6FF00]"
+                ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-300"
                 : "border-rose-500/40 bg-rose-500/10 text-rose-300"
             }`}
           >
@@ -676,7 +678,7 @@ export function ProductManager({
               type="button"
               onClick={() => setStatusMessage(null)}
               aria-label="Cerrar notificación"
-              className="rounded-lg p-1 text-current opacity-80 hover:opacity-100"
+              className="rounded-full p-1 text-current opacity-80 hover:opacity-100"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -686,11 +688,11 @@ export function ProductManager({
 
       {/* Product Cards */}
       {filteredProducts.length === 0 ? (
-        <div className="rounded-2xl border border-white/10 bg-[#141720] px-6 py-14 text-center">
-          <p className="text-base font-semibold text-white">
+        <div className="rounded-2xl border border-white/[0.08] bg-[#111111] px-6 py-14 text-center">
+          <p className="text-base font-medium text-white">
             No se encontraron productos con los filtros actuales.
           </p>
-          <p className="mt-1 text-sm text-white/55">
+          <p className="mt-1 text-sm text-neutral-400">
             Ajusta tu búsqueda o crea un nuevo producto en el catálogo.
           </p>
         </div>
@@ -707,12 +709,12 @@ export function ProductManager({
             return (
               <article
                 key={product.id}
-                className="rounded-2xl border border-white/10 bg-[#141720] p-5 transition-colors hover:border-white/20 sm:p-6"
+                className="rounded-2xl border border-white/[0.08] bg-[#111111] p-5 transition-colors hover:border-white/[0.16] sm:p-6"
               >
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
                   {/* Product overview */}
                   <div className="flex gap-4">
-                    <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#101218]">
+                    <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-[#161616]">
                       {product.images[0]?.url ? (
                         <img
                           src={product.images[0].url}
@@ -720,7 +722,7 @@ export function ProductManager({
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-white/30">
+                        <div className="flex h-full w-full items-center justify-center text-neutral-600">
                           <ImageIcon className="h-6 w-6" aria-hidden="true" />
                         </div>
                       )}
@@ -728,20 +730,20 @@ export function ProductManager({
 
                     <div className="min-w-0 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full border border-white/15 bg-white/[0.05] px-2.5 py-0.5 text-xs font-semibold text-white/80">
+                        <span className="rounded-full border border-white/[0.12] bg-[#161616] px-2.5 py-0.5 text-xs font-medium text-neutral-300">
                           {product.category}
                         </span>
                         <span
-                          className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                          className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
                             product.active
-                              ? "border-lime-400/35 bg-lime-400/15 text-lime-300"
-                              : "border-white/15 bg-white/5 text-white/50"
+                              ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
+                              : "border-white/[0.12] bg-white/5 text-neutral-400"
                           }`}
                         >
                           {product.active ? "Activo" : "Oculto"}
                         </span>
                         {product.featured ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-[#C6FF00]/40 bg-[#C6FF00]/15 px-2.5 py-0.5 text-xs font-semibold text-[#C6FF00]">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 text-xs font-medium text-white">
                             <Star
                               className="h-3 w-3 fill-current"
                               aria-hidden="true"
@@ -751,31 +753,33 @@ export function ProductManager({
                         ) : null}
                       </div>
 
-                      <h3 className="font-display text-2xl font-bold uppercase tracking-wide text-white">
+                      <h3 className="text-xl font-medium tracking-tight text-white">
                         {product.name}
                       </h3>
 
                       {product.subtitle ? (
-                        <p className="text-sm text-white/65">
+                        <p className="text-sm text-neutral-400">
                           {product.subtitle}
                         </p>
                       ) : null}
 
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-sm">
-                        <span className="font-bold text-[#C6FF00]">
+                        <span className="font-medium tabular-nums text-white">
                           {formatUSD(product.priceCents)}
                         </span>
-                        <span className="inline-flex items-center gap-1.5 text-white/65">
+                        <span className="inline-flex items-center gap-1.5 text-neutral-400">
                           <span
-                            className="inline-block h-3 w-3 rounded-full border border-white/25"
+                            className="inline-block h-2.5 w-2.5 rounded-full border border-white/25"
                             style={{ backgroundColor: product.accentHex }}
                             aria-hidden="true"
                           />
                           {product.colorway}
                         </span>
-                        <span className="text-white/55">
+                        <span className="text-neutral-500">
                           Total stock:{" "}
-                          <strong className="text-white">{totalUnits}</strong>{" "}
+                          <strong className="font-medium text-white">
+                            {totalUnits}
+                          </strong>{" "}
                           {totalUnits === 1 ? "unidad" : "unidades"}
                         </span>
                       </div>
@@ -787,18 +791,18 @@ export function ProductManager({
                     <button
                       type="button"
                       onClick={() => openEditModal(product)}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-[#C6FF00]/50 hover:bg-white/10 hover:text-[#C6FF00]"
+                      className="btn-nike-outline inline-flex min-h-[42px] items-center gap-2 px-4 py-2 text-sm"
                     >
-                      <Pencil className="h-4 w-4" aria-hidden="true" />
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Editar</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => openDeleteModal(product)}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-sm font-semibold text-rose-300 transition-colors hover:border-rose-400/60 hover:bg-rose-500/20"
+                      className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-sm font-medium text-rose-300 transition-colors hover:border-rose-400/60 hover:bg-rose-500/20"
                     >
-                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Eliminar</span>
                     </button>
                   </div>
@@ -807,7 +811,7 @@ export function ProductManager({
                 {/* Quick stock editor per size */}
                 <form
                   onSubmit={(e) => handleQuickStockSubmit(e, product)}
-                  className="mt-5 border-t border-white/10 pt-4"
+                  className="mt-5 border-t border-white/[0.08] pt-4"
                 >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div className="flex flex-wrap items-end gap-3">
@@ -823,7 +827,7 @@ export function ProductManager({
                           <div key={variant.id} className="w-24">
                             <label
                               htmlFor={inputId}
-                              className="mb-1 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-white/70"
+                              className="mb-1 flex items-center justify-between text-xs font-medium text-neutral-400"
                             >
                               <span>Talla {variant.size}</span>
                               {isLow ? (
@@ -846,10 +850,10 @@ export function ProductManager({
                                   e.target.value
                                 )
                               }
-                              className={`min-h-[48px] w-full rounded-xl border bg-[#101218] px-3 text-base font-semibold text-white ${
+                              className={`min-h-[48px] w-full rounded-xl border bg-[#161616] px-3 text-base font-medium tabular-nums text-white focus:outline-none ${
                                 isLow
                                   ? "border-amber-500/45 focus:border-amber-400"
-                                  : "border-white/12 focus:border-[#C6FF00]"
+                                  : "border-white/[0.12] focus:border-white"
                               }`}
                             />
                           </div>
@@ -860,7 +864,7 @@ export function ProductManager({
                     <button
                       type="submit"
                       disabled={isSavingThisStock}
-                      className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl border border-[#C6FF00]/45 bg-[#C6FF00]/12 px-4 py-2.5 text-sm font-semibold text-[#C6FF00] transition-colors hover:bg-[#C6FF00] hover:text-[#07080B] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="btn-nike inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium"
                     >
                       <Save className="h-4 w-4" aria-hidden="true" />
                       <span>
@@ -889,12 +893,12 @@ export function ProductManager({
             closeProductModal();
           }
         }}
-        className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-white/15 bg-[#141720] p-0 text-white shadow-2xl"
+        className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-white/[0.12] bg-[#111111] p-0 text-white shadow-2xl"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#101218] px-6 py-4">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/[0.08] bg-[#111111] px-6 py-4">
           <h2
             id="product-modal-title"
-            className="font-display text-2xl font-extrabold uppercase tracking-wide text-white"
+            className="text-xl font-semibold tracking-tight text-white"
           >
             {editingProduct ? "Editar producto" : "Nuevo producto"}
           </h2>
@@ -902,7 +906,7 @@ export function ProductManager({
             type="button"
             onClick={closeProductModal}
             aria-label="Cerrar ventana"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.1] bg-[#181818] text-neutral-300 transition-colors hover:bg-white/15 hover:text-white"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -922,7 +926,7 @@ export function ProductManager({
             <div className="sm:col-span-2">
               <label
                 htmlFor="prod-name"
-                className="mb-1.5 block text-sm font-semibold text-white/85"
+                className="mb-1.5 block text-sm font-medium text-neutral-300"
               >
                 Nombre del producto
               </label>
@@ -937,14 +941,14 @@ export function ProductManager({
                   setFormState((prev) => ({ ...prev, name: e.target.value }))
                 }
                 placeholder="Ej. Zapatillas AeroPulse Carbon Pro"
-                className="min-h-[48px] w-full rounded-xl border border-white/12 bg-[#101218] px-4 text-base text-white placeholder:text-white/35"
+                className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-4 text-base text-white placeholder:text-neutral-500 focus:border-white focus:outline-none"
               />
             </div>
 
             <div className="sm:col-span-2">
               <label
                 htmlFor="prod-subtitle"
-                className="mb-1.5 block text-sm font-semibold text-white/85"
+                className="mb-1.5 block text-sm font-medium text-neutral-300"
               >
                 Subtítulo técnico
               </label>
@@ -960,14 +964,14 @@ export function ProductManager({
                   }))
                 }
                 placeholder="Ej. Placa de carbono reactiva y malla ultraligera"
-                className="min-h-[48px] w-full rounded-xl border border-white/12 bg-[#101218] px-4 text-base text-white placeholder:text-white/35"
+                className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-4 text-base text-white placeholder:text-neutral-500 focus:border-white focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="prod-category"
-                className="mb-1.5 block text-sm font-semibold text-white/85"
+                className="mb-1.5 block text-sm font-medium text-neutral-300"
               >
                 Categoría
               </label>
@@ -980,10 +984,10 @@ export function ProductManager({
                     category: e.target.value as (typeof CATEGORIES)[number],
                   }))
                 }
-                className="min-h-[48px] w-full rounded-xl border border-white/12 bg-[#101218] px-4 text-base text-white"
+                className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-4 text-base text-white focus:border-white focus:outline-none"
               >
                 {CATEGORIES.map((category) => (
-                  <option key={category} value={category}>
+                  <option key={category} value={category} className="bg-[#181818]">
                     {category}
                   </option>
                 ))}
@@ -993,7 +997,7 @@ export function ProductManager({
             <div>
               <label
                 htmlFor="prod-price"
-                className="mb-1.5 block text-sm font-semibold text-white/85"
+                className="mb-1.5 block text-sm font-medium text-neutral-300"
               >
                 Precio (USD)
               </label>
@@ -1012,14 +1016,14 @@ export function ProductManager({
                   }))
                 }
                 placeholder="129.99"
-                className="min-h-[48px] w-full rounded-xl border border-white/12 bg-[#101218] px-4 text-base text-white placeholder:text-white/35"
+                className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-4 text-base text-white placeholder:text-neutral-500 focus:border-white focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="prod-colorway"
-                className="mb-1.5 block text-sm font-semibold text-white/85"
+                className="mb-1.5 block text-sm font-medium text-neutral-300"
               >
                 Colorway
               </label>
@@ -1036,15 +1040,15 @@ export function ProductManager({
                     colorway: e.target.value,
                   }))
                 }
-                placeholder="Obsidiana / Volt"
-                className="min-h-[48px] w-full rounded-xl border border-white/12 bg-[#101218] px-4 text-base text-white placeholder:text-white/35"
+                placeholder="Obsidiana / Blanco"
+                className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-4 text-base text-white placeholder:text-neutral-500 focus:border-white focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="prod-accent"
-                className="mb-1.5 block text-sm font-semibold text-white/85"
+                className="mb-1.5 block text-sm font-medium text-neutral-300"
               >
                 Color de acento (Hex)
               </label>
@@ -1061,8 +1065,8 @@ export function ProductManager({
                       accentHex: e.target.value,
                     }))
                   }
-                  placeholder="#C6FF00"
-                  className="min-h-[48px] w-full rounded-xl border border-white/12 bg-[#101218] px-4 font-mono text-base text-white"
+                  placeholder="#FFFFFF"
+                  className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-4 font-mono text-base text-white focus:border-white focus:outline-none"
                 />
                 <span
                   className="h-12 w-12 shrink-0 rounded-xl border border-white/20"
@@ -1081,7 +1085,7 @@ export function ProductManager({
                     aria-label={`Seleccionar acento ${hex}`}
                     className={`h-6 w-6 rounded-full border transition-transform hover:scale-110 ${
                       formState.accentHex.toUpperCase() === hex
-                        ? "border-white ring-2 ring-[#C6FF00]"
+                        ? "border-white ring-2 ring-white/50"
                         : "border-white/25"
                     }`}
                     style={{ backgroundColor: hex }}
@@ -1093,7 +1097,7 @@ export function ProductManager({
             <div className="sm:col-span-2">
               <label
                 htmlFor="prod-description"
-                className="mb-1.5 block text-sm font-semibold text-white/85"
+                className="mb-1.5 block text-sm font-medium text-neutral-300"
               >
                 Descripción
               </label>
@@ -1111,7 +1115,7 @@ export function ProductManager({
                   }))
                 }
                 placeholder="Describe materiales, ajuste, tecnología textil y uso recomendado..."
-                className="min-h-[96px] w-full rounded-xl border border-white/12 bg-[#101218] px-4 py-3 text-base text-white placeholder:text-white/35"
+                className="min-h-[96px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-4 py-3 text-base text-white placeholder:text-neutral-500 focus:border-white focus:outline-none"
               />
             </div>
 
@@ -1119,7 +1123,7 @@ export function ProductManager({
             <div className="flex flex-wrap gap-6 sm:col-span-2">
               <label
                 htmlFor="prod-active"
-                className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-white/90"
+                className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-neutral-200"
               >
                 <input
                   id="prod-active"
@@ -1131,14 +1135,14 @@ export function ProductManager({
                       active: e.target.checked,
                     }))
                   }
-                  className="h-5 w-5 rounded border-white/25 bg-[#101218] accent-[#C6FF00]"
+                  className="h-5 w-5 rounded border-white/25 bg-[#181818] accent-white"
                 />
                 <span>Activo en tienda</span>
               </label>
 
               <label
                 htmlFor="prod-featured"
-                className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-white/90"
+                className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-neutral-200"
               >
                 <input
                   id="prod-featured"
@@ -1150,7 +1154,7 @@ export function ProductManager({
                       featured: e.target.checked,
                     }))
                   }
-                  className="h-5 w-5 rounded border-white/25 bg-[#101218] accent-[#C6FF00]"
+                  className="h-5 w-5 rounded border-white/25 bg-[#181818] accent-white"
                 />
                 <span>Producto destacado</span>
               </label>
@@ -1158,9 +1162,9 @@ export function ProductManager({
           </div>
 
           {/* Image section */}
-          <div className="space-y-3 rounded-xl border border-white/10 bg-[#101218] p-4">
+          <div className="space-y-3 rounded-xl border border-white/[0.08] bg-[#141414] p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-[#07080B]">
+              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-white/[0.1] bg-[#080808]">
                 {formState.imageUrl ? (
                   <img
                     src={formState.imageUrl}
@@ -1174,7 +1178,7 @@ export function ProductManager({
                 <div>
                   <label
                     htmlFor="prod-image-url"
-                    className="mb-1 block text-xs font-semibold uppercase tracking-wider text-white/75"
+                    className="mb-1 block text-xs font-medium uppercase tracking-wider text-neutral-400"
                   >
                     URL de imagen principal
                   </label>
@@ -1190,14 +1194,14 @@ export function ProductManager({
                       }))
                     }
                     placeholder="/images/products/carbon-running-sneakers.jpg"
-                    className="min-h-[48px] w-full rounded-xl border border-white/12 bg-[#141720] px-3.5 text-base text-white"
+                    className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-3.5 text-base text-white focus:border-white focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="prod-image-alt"
-                    className="mb-1 block text-xs font-semibold uppercase tracking-wider text-white/75"
+                    className="mb-1 block text-xs font-medium uppercase tracking-wider text-neutral-400"
                   >
                     Texto alternativo (accesibilidad)
                   </label>
@@ -1212,14 +1216,14 @@ export function ProductManager({
                       }))
                     }
                     placeholder="Se completa con el nombre si queda vacío"
-                    className="min-h-[48px] w-full rounded-xl border border-white/12 bg-[#141720] px-3.5 text-base text-white placeholder:text-white/35"
+                    className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-3.5 text-base text-white placeholder:text-neutral-500 focus:border-white focus:outline-none"
                   />
                 </div>
               </div>
             </div>
 
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/60">
+              <p className="mb-2 text-xs font-medium uppercase tracking-wider text-neutral-500">
                 Selección rápida de estudio local
               </p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -1238,8 +1242,8 @@ export function ProductManager({
                       }
                       className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs font-medium transition-colors ${
                         selected
-                          ? "border-[#C6FF00] bg-[#C6FF00]/15 text-[#C6FF00]"
-                          : "border-white/10 bg-[#141720] text-white/75 hover:border-white/25 hover:text-white"
+                          ? "border-white bg-white/15 text-white"
+                          : "border-white/[0.08] bg-[#181818] text-neutral-400 hover:border-white/25 hover:text-white"
                       }`}
                     >
                       <img
@@ -1251,7 +1255,7 @@ export function ProductManager({
                       <span className="truncate">{preset.label}</span>
                       {selected ? (
                         <Check
-                          className="ml-auto h-3.5 w-3.5 shrink-0"
+                          className="ml-auto h-3.5 w-3.5 shrink-0 text-white"
                           aria-hidden="true"
                         />
                       ) : null}
@@ -1263,13 +1267,13 @@ export function ProductManager({
           </div>
 
           {/* Dynamic variants (sizes & stock) */}
-          <div className="space-y-3 rounded-xl border border-white/10 bg-[#101218] p-4">
+          <div className="space-y-3 rounded-xl border border-white/[0.08] bg-[#141414] p-4">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-bold uppercase tracking-wider text-white">
+                <h3 className="text-sm font-medium text-white">
                   Tallas y stock
                 </h3>
-                <p className="text-xs text-white/55">
+                <p className="text-xs text-neutral-500">
                   Configura las tallas disponibles y sus unidades en inventario
                 </p>
               </div>
@@ -1277,7 +1281,7 @@ export function ProductManager({
                 type="button"
                 onClick={handleAddVariantRow}
                 disabled={formState.variants.length >= SIZES.length}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#C6FF00]/40 bg-[#C6FF00]/10 px-3 py-1.5 text-xs font-semibold text-[#C6FF00] transition-colors hover:bg-[#C6FF00] hover:text-[#07080B] disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn-nike-outline inline-flex min-h-[38px] items-center gap-1.5 px-3.5 py-1.5 text-xs"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Agregar talla</span>
@@ -1293,7 +1297,7 @@ export function ProductManager({
                   <div>
                     <label
                       htmlFor={`variant-size-${row.key}`}
-                      className="mb-1 block text-xs font-semibold text-white/70"
+                      className="mb-1 block text-xs font-medium text-neutral-400"
                     >
                       Talla #{index + 1}
                     </label>
@@ -1303,10 +1307,10 @@ export function ProductManager({
                       onChange={(e) =>
                         handleVariantRowChange(row.key, "size", e.target.value)
                       }
-                      className="min-h-[48px] w-full rounded-xl border border-white/12 bg-[#141720] px-3 text-base text-white"
+                      className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-3 text-base text-white focus:border-white focus:outline-none"
                     >
                       {SIZES.map((size) => (
-                        <option key={size} value={size}>
+                        <option key={size} value={size} className="bg-[#181818]">
                           {size}
                         </option>
                       ))}
@@ -1316,7 +1320,7 @@ export function ProductManager({
                   <div>
                     <label
                       htmlFor={`variant-stock-${row.key}`}
-                      className="mb-1 block text-xs font-semibold text-white/70"
+                      className="mb-1 block text-xs font-medium text-neutral-400"
                     >
                       Stock
                     </label>
@@ -1331,7 +1335,7 @@ export function ProductManager({
                       onChange={(e) =>
                         handleVariantRowChange(row.key, "stock", e.target.value)
                       }
-                      className="min-h-[48px] w-full rounded-xl border border-white/12 bg-[#141720] px-3 text-base text-white"
+                      className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-3 text-base text-white focus:border-white focus:outline-none"
                     />
                   </div>
 
@@ -1349,25 +1353,25 @@ export function ProductManager({
             </div>
           </div>
 
-          <div className="flex flex-col-reverse gap-3 border-t border-white/10 pt-4 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse gap-3 border-t border-white/[0.08] pt-4 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={closeProductModal}
-              className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+              className="btn-nike-outline inline-flex min-h-[46px] items-center justify-center px-5 py-2.5 text-sm"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={submittingForm}
-              className="btn-volt inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-6 py-2.5 text-sm"
+              className="btn-nike inline-flex min-h-[46px] items-center justify-center gap-2 px-6 py-2.5 text-sm font-medium"
             >
               <span>
                 {submittingForm
                   ? "Guardando..."
                   : editingProduct
-                  ? "Guardar cambios"
-                  : "Crear producto"}
+                    ? "Guardar cambios"
+                    : "Crear producto"}
               </span>
             </button>
           </div>
@@ -1384,20 +1388,20 @@ export function ProductManager({
             closeDeleteModal();
           }
         }}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-rose-500/30 bg-[#141720] p-6 text-white shadow-2xl"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-rose-500/30 bg-[#111111] p-6 text-white shadow-2xl"
       >
         <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/15 text-rose-400">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-rose-500/30 bg-rose-500/15 text-rose-400">
             <Trash2 className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
             <h2
               id="delete-modal-title"
-              className="font-display text-2xl font-extrabold uppercase tracking-wide text-white"
+              className="text-xl font-semibold tracking-tight text-white"
             >
               Eliminar producto
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-white/75">
+            <p className="mt-2 text-sm leading-relaxed text-neutral-300">
               ¿Deseas eliminar{" "}
               <strong className="text-white">{deleteTarget?.name}</strong> del
               catálogo? Esta acción eliminará sus variantes e imágenes de forma
@@ -1411,7 +1415,7 @@ export function ProductManager({
             type="button"
             autoFocus
             onClick={closeDeleteModal}
-            className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/15"
+            className="btn-nike-outline inline-flex min-h-[46px] items-center justify-center px-5 py-2.5 text-sm"
           >
             Cancelar
           </button>
@@ -1419,7 +1423,7 @@ export function ProductManager({
             type="button"
             disabled={deleting}
             onClick={handleConfirmDelete}
-            className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-rose-500 bg-rose-600 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-[46px] items-center justify-center rounded-full border border-rose-500 bg-rose-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {deleting ? "Eliminando..." : "Eliminar producto"}
           </button>

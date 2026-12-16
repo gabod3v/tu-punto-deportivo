@@ -25,19 +25,19 @@ export default async function AdminLayout({
 
   if (session.role !== "ADMIN") {
     return (
-      <section className="mx-auto flex min-h-[calc(100svh-8rem)] max-w-2xl items-center justify-center px-4 py-16 sm:px-6">
-        <div className="w-full rounded-2xl border border-rose-500/30 bg-[#141720] p-8 text-center shadow-2xl sm:p-10">
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-500/30 bg-rose-500/10 text-rose-400">
-            <ShieldAlert className="h-7 w-7" aria-hidden="true" />
+      <section className="mx-auto flex min-h-[calc(100svh-8rem)] max-w-2xl items-center justify-center bg-[#080808] px-4 py-16 sm:px-6">
+        <div className="w-full rounded-3xl border border-rose-500/30 bg-[#111111] p-8 text-center sm:p-10">
+          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-rose-500/30 bg-rose-500/10 text-rose-400">
+            <ShieldAlert className="h-6 w-6" aria-hidden="true" />
           </div>
 
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-rose-400">
+          <p className="text-xs font-medium uppercase tracking-[0.2em] text-rose-400">
             Error 403 · Acceso denegado
           </p>
-          <h1 className="mt-2 font-display text-3xl font-extrabold uppercase tracking-wide text-white sm:text-4xl">
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
             Acceso restringido: esta sección es exclusiva para administradores
           </h1>
-          <p className="mt-4 text-sm leading-relaxed text-white/70 sm:text-base">
+          <p className="mt-4 text-sm leading-relaxed text-neutral-400 sm:text-base">
             Tu sesión actual ({session.email}) tiene permisos de cliente y no
             cuenta con autorización para gestionar el catálogo ni los pedidos de
             la tienda.
@@ -46,14 +46,14 @@ export default async function AdminLayout({
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
               href="/cuenta"
-              className="btn-volt inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm sm:w-auto"
+              className="btn-nike inline-flex min-h-[48px] w-full items-center justify-center gap-2 px-6 py-3 text-sm sm:w-auto"
             >
               <User className="h-4 w-4" aria-hidden="true" />
               <span>Ir a mi cuenta</span>
             </Link>
             <Link
               href="/tienda"
-              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-white/30 hover:bg-white/10 sm:w-auto"
+              className="btn-nike-outline inline-flex min-h-[48px] w-full items-center justify-center gap-2 px-6 py-3 text-sm sm:w-auto"
             >
               <Store className="h-4 w-4" aria-hidden="true" />
               <span>Volver a la tienda</span>
@@ -65,28 +65,28 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-[calc(100svh-4rem)] bg-[#07080B]">
-      <div className="border-b border-white/10 bg-[#101218]">
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="min-h-[calc(100svh-4rem)] bg-[#080808]">
+      <div className="border-b border-white/[0.08] bg-[#111111]">
+        <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-10">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#C6FF00]">
+              <p className="text-xs font-medium uppercase tracking-[0.2em] text-neutral-500">
                 Centro de control
               </p>
-              <h1 className="mt-1 font-display text-3xl font-extrabold uppercase tracking-wide text-white sm:text-4xl">
+              <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
                 Panel de administración
               </h1>
             </div>
 
-            <div className="inline-flex items-center gap-3 self-start rounded-xl border border-[#C6FF00]/25 bg-[#141720] px-4 py-2.5 sm:self-auto">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#C6FF00]/15 text-[#C6FF00]">
-                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+            <div className="inline-flex items-center gap-3 self-start rounded-full border border-white/[0.1] bg-[#161616] py-2 pl-2.5 pr-5 sm:self-auto">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white">
+                <ShieldCheck className="h-4.5 w-4.5" aria-hidden="true" />
               </span>
               <div className="text-left">
-                <p className="text-sm font-semibold text-white">
+                <p className="text-sm font-medium leading-tight text-white">
                   {session.name}
                 </p>
-                <p className="text-xs text-white/60">{session.email}</p>
+                <p className="text-xs text-neutral-400">{session.email}</p>
               </div>
             </div>
           </div>
@@ -95,7 +95,7 @@ export default async function AdminLayout({
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10">
         {children}
       </div>
     </div>
