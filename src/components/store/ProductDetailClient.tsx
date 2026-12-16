@@ -12,8 +12,6 @@ import {
   Plus,
   ShieldCheck,
   ShoppingBag,
-  Tag,
-  Truck,
   ZoomIn,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
@@ -144,6 +142,17 @@ export function ProductDetailClient({
               </Link>
             </li>
             <li aria-hidden="true">/</li>
+            <li>
+              <Link
+                href={`/tienda?category=${encodeURIComponent(
+                  product.category
+                )}&subcategory=${encodeURIComponent(product.subcategory)}`}
+                className="transition-colors hover:text-white"
+              >
+                {product.subcategory}
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
             <li aria-current="page" className="font-medium text-neutral-200">
               {product.name}
             </li>
@@ -255,7 +264,14 @@ export function ProductDetailClient({
             {/* Editorial Title Block */}
             <div className="space-y-2 border-b border-white/[0.08] pb-6">
               <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-neutral-400">
-                <span>{product.category}</span>
+                <Link
+                  href={`/tienda?brand=${encodeURIComponent(product.brand.slug)}`}
+                  className="font-semibold uppercase tracking-[0.16em] text-white underline-offset-4 transition-colors hover:text-neutral-200 hover:underline"
+                >
+                  {product.brand.name}
+                </Link>
+                <span aria-hidden="true">·</span>
+                <span>{product.subcategory}</span>
                 {product.featured ? (
                   <>
                     <span aria-hidden="true">·</span>
@@ -479,52 +495,6 @@ export function ProductDetailClient({
 
               <details open className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-white">
-                  <span>Beneficios y promociones</span>
-                  <ChevronDown
-                    className="h-4 w-4 text-neutral-400 transition-transform duration-200 group-open:rotate-180"
-                    aria-hidden="true"
-                  />
-                </summary>
-                <ul className="mt-4 space-y-3 text-sm text-neutral-400">
-                  <li className="flex items-start gap-2.5">
-                    <Tag
-                      className="mt-0.5 h-4 w-4 shrink-0 text-neutral-300"
-                      aria-hidden="true"
-                    />
-                    <span>
-                      Usa{" "}
-                      <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-xs text-white">
-                        BIENVENIDA10
-                      </code>{" "}
-                      para obtener{" "}
-                      <strong className="font-medium text-white">
-                        10% de descuento
-                      </strong>{" "}
-                      en tu pedido.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <Truck
-                      className="mt-0.5 h-4 w-4 shrink-0 text-neutral-300"
-                      aria-hidden="true"
-                    />
-                    <span>
-                      Usa{" "}
-                      <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-xs text-white">
-                        ENVIOGRATIS
-                      </code>{" "}
-                      para envío sin costo en compras superiores a{" "}
-                      <strong className="font-medium text-white">
-                        $100.00 USD
-                      </strong>
-                      .
-                    </span>
-                  </li>
-                </ul>
-              </details>
-
-              <details className="group py-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-white">
                   <span>Envío y garantía de stock</span>
                   <ChevronDown
                     className="h-4 w-4 text-neutral-400 transition-transform duration-200 group-open:rotate-180"
@@ -537,7 +507,10 @@ export function ProductDetailClient({
                       className="h-4 w-4 shrink-0 text-neutral-300"
                       aria-hidden="true"
                     />
-                    <span>Reserva atómica y stock verificado al confirmar.</span>
+                    <span>
+                      Producto original {product.brand.name} con reserva atómica
+                      y stock verificado al confirmar.
+                    </span>
                   </p>
                   <p className="flex items-center gap-2.5">
                     <CheckCircle2

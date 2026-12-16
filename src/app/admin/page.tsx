@@ -17,6 +17,7 @@ export default async function AdminOverviewPage() {
   const [rawProducts, rawOrders] = await Promise.all([
     prisma.producto.findMany({
       include: {
+        marca: true,
         variantes: { orderBy: { id: "asc" } },
         imagenes: { orderBy: { orden: "asc" }, take: 1 },
       },

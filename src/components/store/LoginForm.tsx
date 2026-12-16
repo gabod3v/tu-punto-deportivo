@@ -9,8 +9,6 @@ import {
   Eye,
   EyeOff,
   Loader2,
-  ShieldCheck,
-  User,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
@@ -61,13 +59,6 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
       return "Ingresa tu contraseña.";
     }
     return undefined;
-  };
-
-  const handleFillDemo = (demoEmail: string, demoPassword: string) => {
-    setEmail(demoEmail);
-    setPassword(demoPassword);
-    setErrors({});
-    setServerError(null);
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -178,7 +169,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
               }}
               aria-invalid={Boolean(touched.email && errors.email)}
               aria-describedby={errors.email ? "login-email-error" : undefined}
-              placeholder="cliente@orbita.test"
+              placeholder="tu@correo.com"
               className={`min-h-[48px] w-full rounded-xl border bg-[#181818] px-4 text-base text-white placeholder:text-neutral-500 transition-colors focus:outline-none ${
                 errors.email
                   ? "border-rose-500/70 focus:border-rose-400"
@@ -283,38 +274,6 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
           )}
         </button>
       </form>
-
-      {/* Subtle monochrome demo account fills */}
-      <div className="rounded-2xl border border-white/[0.08] bg-[#141414] p-4">
-        <p className="text-xs font-medium uppercase tracking-[0.14em] text-neutral-400">
-          Acceso rápido de demostración
-        </p>
-        <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={() =>
-              handleFillDemo("cliente@orbita.test", "cliente1234")
-            }
-            className="flex min-h-[42px] items-center justify-center gap-2 rounded-full border border-white/[0.12] bg-[#181818] px-3 py-2 text-xs font-medium text-neutral-200 transition-colors hover:border-white/40 hover:text-white"
-          >
-            <User className="h-3.5 w-3.5 text-neutral-400" aria-hidden="true" />
-            Rellenar Cliente
-          </button>
-          <button
-            type="button"
-            onClick={() => handleFillDemo("admin@orbita.test", "admin1234")}
-            className="flex min-h-[42px] items-center justify-center gap-2 rounded-full border border-white/[0.18] bg-white/[0.06] px-3 py-2 text-xs font-medium text-white transition-colors hover:border-white/50 hover:bg-white/[0.12]"
-          >
-            <ShieldCheck className="h-3.5 w-3.5 text-neutral-300" aria-hidden="true" />
-            Rellenar Admin
-          </button>
-        </div>
-        <p className="mt-2.5 font-mono text-[11px] leading-relaxed text-neutral-500">
-          Cliente: cliente@orbita.test / cliente1234
-          <br />
-          Admin: admin@orbita.test / admin1234
-        </p>
-      </div>
 
       <p className="text-center text-sm text-neutral-400">
         ¿Aún no tienes una cuenta?{" "}

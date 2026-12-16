@@ -25,7 +25,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: product.name,
+    title: `${product.brand.name} ${product.name}`,
     description: product.subtitle || product.description.slice(0, 155),
   };
 }
@@ -38,14 +38,26 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     notFound();
   }
 
-  const sameCategory = await getFilteredProducts({
-    category: product.category,
-    sort: "featured",
-  });
+  const [sameCategory, sameBrand] = await Promise.all([
+    getFilteredProducts({
+      category: product.category,
+      sort: "featured",
+    }),
+    getFilteredProducts({
+      brand: product.brand.slug,
+      sort: "featured",
+    }),
+  ]);
 
-  const relatedProducts = sameCategory
-    .filter((item) => item.id !== product.id)
-    .slice(0, 4);
+  const seenIds = new Set<string>([product.id]);
+  const relatedProducts = [];
+
+  for (const candidate of [...sameCategory, ...sameBrand]) {
+    if (seenIds.has(candidate.id)) continue;
+    seenIds.add(candidate.id);
+    relatedProducts.push(candidate);
+    if (relatedProducts.length >= 4) break;
+  }
 
   return (
     <ProductDetailClient

@@ -41,11 +41,21 @@ export const ORDER_STATUS_META: Record<
   },
 };
 
-export const CATEGORIES = [
-  "Running",
-  "Training",
-  "Outdoor",
-  "Accesorios",
-] as const;
+export const CATEGORY_TREE = {
+  "Partes de arriba": [
+    "Chaquetas",
+    "Sudaderas",
+    "Camisas de compresión",
+    "Suéteres",
+    "Camisetas",
+  ],
+  "Partes de abajo": ["Shorts", "Monos", "Licras"],
+  Calzado: ["Zapatos"],
+  Accesorios: ["Bolsos", "Balones"],
+} as const;
+
+export type CategoryName = keyof typeof CATEGORY_TREE;
+export const CATEGORIES = Object.keys(CATEGORY_TREE) as CategoryName[];
+export const ALL_SUBCATEGORIES = Object.values(CATEGORY_TREE).flat();
 
 export const SIZES = ["XS", "S", "M", "L", "XL", "UNICA"] as const;

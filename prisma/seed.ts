@@ -78,14 +78,83 @@ async function main() {
     },
   });
 
+  // Marcas
+  const marcasSeed = [
+    {
+      slug: "nike",
+      nombre: "Nike",
+      lema: "Innovación de alto rendimiento",
+      destacada: true,
+      orden: 1,
+    },
+    {
+      slug: "adidas",
+      nombre: "Adidas",
+      lema: "Ingeniería deportiva global",
+      destacada: true,
+      orden: 2,
+    },
+    {
+      slug: "puma",
+      nombre: "Puma",
+      lema: "Velocidad y diseño atlético",
+      destacada: true,
+      orden: 3,
+    },
+    {
+      slug: "under-armour",
+      nombre: "Under Armour",
+      lema: "Compresión y control térmico",
+      destacada: true,
+      orden: 4,
+    },
+    {
+      slug: "new-balance",
+      nombre: "New Balance",
+      lema: "Precisión y confort técnico",
+      destacada: true,
+      orden: 5,
+    },
+    {
+      slug: "on-cloud",
+      nombre: "On Cloud",
+      lema: "Amortiguación suiza CloudTec",
+      destacada: true,
+      orden: 6,
+    },
+  ] as const;
+
+  const brandIdBySlug = new Map<string, string>();
+  for (const m of marcasSeed) {
+    const brand = await prisma.marca.upsert({
+      where: { slug: m.slug },
+      update: {
+        nombre: m.nombre,
+        lema: m.lema,
+        destacada: m.destacada,
+        orden: m.orden,
+      },
+      create: {
+        slug: m.slug,
+        nombre: m.nombre,
+        lema: m.lema,
+        destacada: m.destacada,
+        orden: m.orden,
+      },
+    });
+    brandIdBySlug.set(m.slug, brand.id);
+  }
+
   const productosSeed = [
     {
       slug: "chaqueta-aeropulse-pro-shell",
-      nombre: "AeroPulse Pro Shell",
-      subtitulo: "Membrana impermeable 3 capas · Ultraligera 240g",
+      marcaSlug: "nike",
+      nombre: "AeroPulse Storm-FIT Shell",
+      subtitulo: "Membrana Storm-FIT 3 capas · Ultraligera 240g",
       descripcion:
-        "Nuestra prenda insignia diseñada para entrenamientos nocturnos y clima extremo. Tejido ripstop sellado con ventilación láser dorsal, cremallera estanca reflectante y corte ergonómico de alta movilidad.",
-      categoria: "Outdoor",
+        "Chaqueta técnica insignia diseñada para entrenamientos nocturnos y clima extremo. Tejido ripstop sellado con ventilación láser dorsal, cremallera estanca reflectante y corte ergonómico de alta movilidad.",
+      categoria: "Partes de arriba",
+      subcategoria: "Chaquetas",
       precioCentavos: 18900,
       color: "Obsidiana / Volt",
       colorAcento: "#C6FF00",
@@ -93,35 +162,37 @@ async function main() {
       imagenes: [
         {
           url: "/images/hero/aeropulse-volt.jpg",
-          textoAlt: "Chaqueta AeroPulse Pro Shell vista frontal Obsidiana Volt",
+          textoAlt: "AeroPulse Storm-FIT Shell vista frontal Obsidiana Volt",
           orden: 0,
         },
         {
           url: "/images/hero/aeropulse-crimson.jpg",
-          textoAlt: "Chaqueta AeroPulse Pro Shell perfil técnico Carmesí",
+          textoAlt: "AeroPulse Storm-FIT Shell perfil técnico Carmesí",
           orden: 1,
         },
         {
           url: "/images/hero/aeropulse-cobalt.jpg",
-          textoAlt: "Chaqueta AeroPulse Pro Shell vista dorsal Cobalto Glacial",
+          textoAlt: "AeroPulse Storm-FIT Shell vista dorsal Cobalto Glacial",
           orden: 2,
         },
       ],
       variantes: [
-        { talla: "XS", stock: 3, sku: "TPD-AP-XS" },
-        { talla: "S", stock: 7, sku: "TPD-AP-S" },
-        { talla: "M", stock: 12, sku: "TPD-AP-M" },
-        { talla: "L", stock: 5, sku: "TPD-AP-L" },
-        { talla: "XL", stock: 0, sku: "TPD-AP-XL" },
+        { talla: "XS", stock: 3, sku: "TPD-NK-AP-XS" },
+        { talla: "S", stock: 7, sku: "TPD-NK-AP-S" },
+        { talla: "M", stock: 12, sku: "TPD-NK-AP-M" },
+        { talla: "L", stock: 5, sku: "TPD-NK-AP-L" },
+        { talla: "XL", stock: 0, sku: "TPD-NK-AP-XL" },
       ],
     },
     {
-      slug: "zapatillas-carbon-stride",
-      nombre: "Carbon Stride V3",
-      subtitulo: "Placa de carbono integral · Retorno de energía 86%",
+      slug: "zapatillas-on-cloudboom-stride",
+      marcaSlug: "on-cloud",
+      nombre: "On Cloudboom Carbon Stride",
+      subtitulo: "Placa Speedboard de carbono · Amortiguación CloudTec",
       descripcion:
-        "Zapatillas de competición para asfalto con espuma reactiva de doble densidad y placa de fibra de carbono completa. Ajuste tipo calcetín ultraligero para bajar tus marcas en 10K, media y maratón.",
-      categoria: "Running",
+        "Zapatillas de competición para asfalto con geometría suiza CloudTec y placa de fibra de carbono completa. Ajuste tipo calcetín ultraligero para bajar tus marcas en 10K, media y maratón.",
+      categoria: "Calzado",
+      subcategoria: "Zapatos",
       precioCentavos: 21500,
       color: "Carbón / Volt Eléctrico",
       colorAcento: "#C6FF00",
@@ -129,24 +200,26 @@ async function main() {
       imagenes: [
         {
           url: "/images/products/carbon-running-sneakers.jpg",
-          textoAlt: "Zapatillas Carbon Stride V3 vista tres cuartos",
+          textoAlt: "On Cloudboom Carbon Stride vista tres cuartos",
           orden: 0,
         },
       ],
       variantes: [
-        { talla: "S", stock: 4, sku: "TPD-CS-S" },
-        { talla: "M", stock: 9, sku: "TPD-CS-M" },
-        { talla: "L", stock: 6, sku: "TPD-CS-L" },
-        { talla: "XL", stock: 2, sku: "TPD-CS-XL" },
+        { talla: "S", stock: 4, sku: "TPD-ON-CB-S" },
+        { talla: "M", stock: 9, sku: "TPD-ON-CB-M" },
+        { talla: "L", stock: 6, sku: "TPD-ON-CB-L" },
+        { talla: "XL", stock: 2, sku: "TPD-ON-CB-XL" },
       ],
     },
     {
-      slug: "camiseta-compresion-apex",
-      nombre: "Camiseta Compresión Apex",
+      slug: "camisa-compresion-ua-apex",
+      marcaSlug: "under-armour",
+      nombre: "Camisa Compresión HeatGear Apex",
       subtitulo: "Secado ultrarrápido · Malla geométrica transpirable",
       descripcion:
-        "Primera capa de compresión graduada que estabiliza el tren superior durante sesiones intensas de fuerza o HIIT. Paneles microperforados bajo brazos y espalda con costuras planas antirozaduras.",
-      categoria: "Training",
+        "Primera capa de compresión graduada HeatGear que estabiliza el tren superior durante sesiones intensas de fuerza o HIIT. Paneles microperforados bajo brazos y espalda con costuras planas antirozaduras.",
+      categoria: "Partes de arriba",
+      subcategoria: "Camisas de compresión",
       precioCentavos: 5800,
       color: "Grafito / Detalle Volt",
       colorAcento: "#C6FF00",
@@ -154,25 +227,27 @@ async function main() {
       imagenes: [
         {
           url: "/images/products/compression-tshirt.jpg",
-          textoAlt: "Camiseta Compresión Apex en grafito oscuro",
+          textoAlt: "Camisa Compresión HeatGear Apex en grafito oscuro",
           orden: 0,
         },
       ],
       variantes: [
-        { talla: "XS", stock: 6, sku: "TPD-CA-XS" },
-        { talla: "S", stock: 14, sku: "TPD-CA-S" },
-        { talla: "M", stock: 18, sku: "TPD-CA-M" },
-        { talla: "L", stock: 11, sku: "TPD-CA-L" },
-        { talla: "XL", stock: 4, sku: "TPD-CA-XL" },
+        { talla: "XS", stock: 6, sku: "TPD-UA-HG-XS" },
+        { talla: "S", stock: 14, sku: "TPD-UA-HG-S" },
+        { talla: "M", stock: 18, sku: "TPD-UA-HG-M" },
+        { talla: "L", stock: 11, sku: "TPD-UA-HG-L" },
+        { talla: "XL", stock: 4, sku: "TPD-UA-HG-XL" },
       ],
     },
     {
-      slug: "shorts-running-velox",
-      nombre: "Shorts Running Velox 5\"",
+      slug: "shorts-adidas-velox",
+      marcaSlug: "adidas",
+      nombre: 'Shorts Running Adizero Velox 5"',
       subtitulo: "Tejido featherweight · Bolsillo trasero con cremallera",
       descripcion:
         "Shorts técnicos de corte split con forro interior transpirable, ribetes reflectantes 360° y bolsillo posterior seguro para geles o teléfono sin rebote durante el ritmo rápido.",
-      categoria: "Running",
+      categoria: "Partes de abajo",
+      subcategoria: "Shorts",
       precioCentavos: 4900,
       color: "Negro Mate / Plata",
       colorAcento: "#38BDF8",
@@ -180,25 +255,27 @@ async function main() {
       imagenes: [
         {
           url: "/images/products/running-shorts.jpg",
-          textoAlt: "Shorts Running Velox con detalles reflectantes",
+          textoAlt: "Shorts Running Adizero Velox con detalles reflectantes",
           orden: 0,
         },
       ],
       variantes: [
-        { talla: "XS", stock: 5, sku: "TPD-SV-XS" },
-        { talla: "S", stock: 10, sku: "TPD-SV-S" },
-        { talla: "M", stock: 15, sku: "TPD-SV-M" },
-        { talla: "L", stock: 8, sku: "TPD-SV-L" },
-        { talla: "XL", stock: 3, sku: "TPD-SV-XL" },
+        { talla: "XS", stock: 5, sku: "TPD-AD-VL-XS" },
+        { talla: "S", stock: 10, sku: "TPD-AD-VL-S" },
+        { talla: "M", stock: 15, sku: "TPD-AD-VL-M" },
+        { talla: "L", stock: 8, sku: "TPD-AD-VL-L" },
+        { talla: "XL", stock: 3, sku: "TPD-AD-VL-XL" },
       ],
     },
     {
-      slug: "jogger-kinetic-tech",
-      nombre: "Jogger Kinetic Tech Fleece",
+      slug: "mono-puma-kinetic-tech",
+      marcaSlug: "puma",
+      nombre: "Mono Deportivo Kinetic Tech",
       subtitulo: "Rodillas articuladas · Bolsillos termosellados",
       descripcion:
-        "Pantalón técnico cónico con tejido fleece térmico estructurado que conserva el calor sin añadir peso. Ideal para calentamiento en frío, recuperación post-entreno o uso urbano deportivo.",
-      categoria: "Training",
+        "Mono técnico cónico con tejido fleece térmico estructurado que conserva el calor sin añadir peso. Ideal para calentamiento en frío, recuperación post-entreno o uso urbano deportivo.",
+      categoria: "Partes de abajo",
+      subcategoria: "Monos",
       precioCentavos: 9600,
       color: "Obsidiana Mate",
       colorAcento: "#C6FF00",
@@ -206,25 +283,27 @@ async function main() {
       imagenes: [
         {
           url: "/images/products/tech-fleece-joggers.jpg",
-          textoAlt: "Jogger Kinetic Tech Fleece negro mate",
+          textoAlt: "Mono Deportivo Kinetic Tech negro mate",
           orden: 0,
         },
       ],
       variantes: [
-        { talla: "XS", stock: 0, sku: "TPD-JK-XS" },
-        { talla: "S", stock: 8, sku: "TPD-JK-S" },
-        { talla: "M", stock: 13, sku: "TPD-JK-M" },
-        { talla: "L", stock: 9, sku: "TPD-JK-L" },
-        { talla: "XL", stock: 5, sku: "TPD-JK-XL" },
+        { talla: "XS", stock: 0, sku: "TPD-PM-KT-XS" },
+        { talla: "S", stock: 8, sku: "TPD-PM-KT-S" },
+        { talla: "M", stock: 13, sku: "TPD-PM-KT-M" },
+        { talla: "L", stock: 9, sku: "TPD-PM-KT-L" },
+        { talla: "XL", stock: 5, sku: "TPD-PM-KT-XL" },
       ],
     },
     {
-      slug: "hoodie-termico-obsidian",
-      nombre: "Hoodie Térmico Obsidian",
+      slug: "sudadera-adidas-obsidian",
+      marcaSlug: "adidas",
+      nombre: "Sudadera Térmica Obsidian",
       subtitulo: "Algodón técnico 420gsm · Silueta arquitectónica",
       descripcion:
         "Sudadera estructurada de alto gramaje con interior cepillado térmico, capucha de doble capa y bolsillo canguro oculto con cremallera interior para llaves y auriculares.",
-      categoria: "Training",
+      categoria: "Partes de arriba",
+      subcategoria: "Sudaderas",
       precioCentavos: 11800,
       color: "Grafito Profundo",
       colorAcento: "#F43F5E",
@@ -232,24 +311,26 @@ async function main() {
       imagenes: [
         {
           url: "/images/products/thermal-training-hoodie.jpg",
-          textoAlt: "Hoodie Térmico Obsidian grafito oscuro",
+          textoAlt: "Sudadera Térmica Obsidian grafito oscuro",
           orden: 0,
         },
       ],
       variantes: [
-        { talla: "S", stock: 6, sku: "TPD-HO-S" },
-        { talla: "M", stock: 10, sku: "TPD-HO-M" },
-        { talla: "L", stock: 7, sku: "TPD-HO-L" },
-        { talla: "XL", stock: 3, sku: "TPD-HO-XL" },
+        { talla: "S", stock: 6, sku: "TPD-AD-OB-S" },
+        { talla: "M", stock: 10, sku: "TPD-AD-OB-M" },
+        { talla: "L", stock: 7, sku: "TPD-AD-OB-L" },
+        { talla: "XL", stock: 3, sku: "TPD-AD-OB-XL" },
       ],
     },
     {
-      slug: "cortavientos-trail-horizon",
+      slug: "chaqueta-puma-trail-horizon",
+      marcaSlug: "puma",
       nombre: "Cortavientos Trail Horizon",
       subtitulo: "Empacable en su bolsillo · Repelente al agua DWR",
       descripcion:
         "Protección compacta frente a viento y lluvia fina en montaña. Incorpora capucha ajustable compatible con gorra de trail, puños elásticos sellados y ventilación activa en espalda.",
-      categoria: "Outdoor",
+      categoria: "Partes de arriba",
+      subcategoria: "Chaquetas",
       precioCentavos: 14800,
       color: "Oliva Táctico / Negro",
       colorAcento: "#C6FF00",
@@ -262,19 +343,21 @@ async function main() {
         },
       ],
       variantes: [
-        { talla: "S", stock: 5, sku: "TPD-CT-S" },
-        { talla: "M", stock: 9, sku: "TPD-CT-M" },
-        { talla: "L", stock: 4, sku: "TPD-CT-L" },
-        { talla: "XL", stock: 2, sku: "TPD-CT-XL" },
+        { talla: "S", stock: 5, sku: "TPD-PM-TH-S" },
+        { talla: "M", stock: 9, sku: "TPD-PM-TH-M" },
+        { talla: "L", stock: 4, sku: "TPD-PM-TH-L" },
+        { talla: "XL", stock: 2, sku: "TPD-PM-TH-XL" },
       ],
     },
     {
-      slug: "top-seamless-cobalt",
-      nombre: "Top Seamless Cobalt Pro",
+      slug: "camiseta-nike-seamless-cobalt",
+      marcaSlug: "nike",
+      nombre: "Camiseta Seamless Pro Cobalt",
       subtitulo: "Espalda perforada láser · Sin costuras",
       descripcion:
-        "Camiseta sin mangas de tejido circular seamless que elimina cualquier fricción en tiradas largas. Microventilación posterior cortada a láser para máxima evaporación térmica.",
-      categoria: "Running",
+        "Camiseta deportiva de tejido circular seamless que elimina cualquier fricción en tiradas largas. Microventilación posterior cortada a láser para máxima evaporación térmica.",
+      categoria: "Partes de arriba",
+      subcategoria: "Camisetas",
       precioCentavos: 4400,
       color: "Azul Cobalto / Obsidiana",
       colorAcento: "#38BDF8",
@@ -282,24 +365,107 @@ async function main() {
       imagenes: [
         {
           url: "/images/products/seamless-sports-tank.jpg",
-          textoAlt: "Top Seamless Cobalt Pro espalda perforada láser",
+          textoAlt: "Camiseta Seamless Pro Cobalt espalda perforada láser",
           orden: 0,
         },
       ],
       variantes: [
-        { talla: "XS", stock: 9, sku: "TPD-TC-XS" },
-        { talla: "S", stock: 12, sku: "TPD-TC-S" },
-        { talla: "M", stock: 11, sku: "TPD-TC-M" },
-        { talla: "L", stock: 6, sku: "TPD-TC-L" },
+        { talla: "XS", stock: 9, sku: "TPD-NK-SC-XS" },
+        { talla: "S", stock: 12, sku: "TPD-NK-SC-S" },
+        { talla: "M", stock: 11, sku: "TPD-NK-SC-M" },
+        { talla: "L", stock: 6, sku: "TPD-NK-SC-L" },
       ],
     },
     {
-      slug: "mochila-duffel-tactica",
-      nombre: "Duffel Impermeable Apex 38L",
+      slug: "sueter-new-balance-core",
+      marcaSlug: "new-balance",
+      nombre: "Suéter Técnico Athletics Core",
+      subtitulo: "Felpa francesa transpirable · Ajuste atlético limpio",
+      descripcion:
+        "Suéter deportivo de cuello estructurado confeccionado en mezcla técnica de algodón peinado y poliéster reciclado. Regula la temperatura en calentamientos matutinos y desplazamientos diarios.",
+      categoria: "Partes de arriba",
+      subcategoria: "Suéteres",
+      precioCentavos: 9200,
+      color: "Antracita / Plata",
+      colorAcento: "#FFFFFF",
+      destacado: false,
+      imagenes: [
+        {
+          url: "/images/products/thermal-training-hoodie.jpg",
+          textoAlt: "Suéter Técnico Athletics Core en antracita",
+          orden: 0,
+        },
+      ],
+      variantes: [
+        { talla: "S", stock: 7, sku: "TPD-NB-AC-S" },
+        { talla: "M", stock: 11, sku: "TPD-NB-AC-M" },
+        { talla: "L", stock: 8, sku: "TPD-NB-AC-L" },
+        { talla: "XL", stock: 4, sku: "TPD-NB-AC-XL" },
+      ],
+    },
+    {
+      slug: "licras-ua-velocity-pro",
+      marcaSlug: "under-armour",
+      nombre: "Licras de Compresión Velocity Pro",
+      subtitulo: "Tejido 4-Way Stretch · Cintura antideslizante",
+      descripcion:
+        "Licras largas de soporte muscular enfocadas en running de alta cadencia y entrenamiento funcional. Absorben humedad al instante y mantienen ajuste firme sin enrollarse.",
+      categoria: "Partes de abajo",
+      subcategoria: "Licras",
+      precioCentavos: 6400,
+      color: "Negro Carbón",
+      colorAcento: "#38BDF8",
+      destacado: false,
+      imagenes: [
+        {
+          url: "/images/products/tech-fleece-joggers.jpg",
+          textoAlt: "Licras de Compresión Velocity Pro en negro carbón",
+          orden: 0,
+        },
+      ],
+      variantes: [
+        { talla: "XS", stock: 5, sku: "TPD-UA-VP-XS" },
+        { talla: "S", stock: 10, sku: "TPD-UA-VP-S" },
+        { talla: "M", stock: 12, sku: "TPD-UA-VP-M" },
+        { talla: "L", stock: 7, sku: "TPD-UA-VP-L" },
+      ],
+    },
+    {
+      slug: "zapatillas-new-balance-fuelcell",
+      marcaSlug: "new-balance",
+      nombre: "FuelCell Tempo Pro V2",
+      subtitulo: "Espuma FuelCell propulsiva · Upper Hypoknit",
+      descripcion:
+        "Zapatillas ligeras de entrenamiento rápido y ritmo controlado con entresuela FuelCell de alto retorno energético y suela de caucho estratégicamente reforzada para tracción en seco y mojado.",
+      categoria: "Calzado",
+      subcategoria: "Zapatos",
+      precioCentavos: 16800,
+      color: "Obsidiana / Blanco Puro",
+      colorAcento: "#FFFFFF",
+      destacado: true,
+      imagenes: [
+        {
+          url: "/images/products/carbon-running-sneakers.jpg",
+          textoAlt: "FuelCell Tempo Pro V2 vista lateral",
+          orden: 0,
+        },
+      ],
+      variantes: [
+        { talla: "S", stock: 5, sku: "TPD-NB-FC-S" },
+        { talla: "M", stock: 8, sku: "TPD-NB-FC-M" },
+        { talla: "L", stock: 7, sku: "TPD-NB-FC-L" },
+        { talla: "XL", stock: 3, sku: "TPD-NB-FC-XL" },
+      ],
+    },
+    {
+      slug: "bolso-nike-duffel-apex",
+      marcaSlug: "nike",
+      nombre: "Bolso Duffel Impermeable Apex 38L",
       subtitulo: "Nylon balístico 900D · Compartimento ventilado calzado",
       descripcion:
-        "Bolso deportivo convertible a mochila fabricado en nylon balístico TPU resistente al agua. Incluye compartimento independiente para zapatillas, funda acolchada para portátil de 16\" y herrajes metálicos mate.",
+        'Bolso deportivo convertible a mochila fabricado en nylon balístico TPU resistente al agua. Incluye compartimento independiente para zapatillas, funda acolchada para portátil de 16" y herrajes metálicos mate.',
       categoria: "Accesorios",
+      subcategoria: "Bolsos",
       precioCentavos: 8800,
       color: "Negro Balístico",
       colorAcento: "#C6FF00",
@@ -307,15 +473,42 @@ async function main() {
       imagenes: [
         {
           url: "/images/products/waterproof-gym-duffel.jpg",
-          textoAlt: "Duffel Impermeable Apex 38L negro balístico",
+          textoAlt: "Bolso Duffel Impermeable Apex 38L negro balístico",
           orden: 0,
         },
       ],
-      variantes: [{ talla: "UNICA", stock: 14, sku: "TPD-DF-UNICA" }],
+      variantes: [{ talla: "UNICA", stock: 14, sku: "TPD-NK-DF-UNICA" }],
+    },
+    {
+      slug: "balon-adidas-pro-match",
+      marcaSlug: "adidas",
+      nombre: "Balón Oficial Pro Match Night",
+      subtitulo: "Paneles termosellados sin costuras · Talla 5 reglamentaria",
+      descripcion:
+        "Balón de partido con superficie microtexturizada para control preciso bajo lluvia y cámara de butilo de alta retención de aire. Gráfica de alto contraste para partidos nocturnos.",
+      categoria: "Accesorios",
+      subcategoria: "Balones",
+      precioCentavos: 5400,
+      color: "Obsidiana / Blanco Reflectante",
+      colorAcento: "#FFFFFF",
+      destacado: false,
+      imagenes: [
+        {
+          url: "/images/products/pro-match-ball.svg",
+          textoAlt: "Balón Oficial Pro Match Night de paneles termosellados",
+          orden: 0,
+        },
+      ],
+      variantes: [{ talla: "UNICA", stock: 20, sku: "TPD-AD-BM-UNICA" }],
     },
   ];
 
   for (const p of productosSeed) {
+    const marcaId = brandIdBySlug.get(p.marcaSlug);
+    if (!marcaId) {
+      throw new Error(`Marca no encontrada para slug: ${p.marcaSlug}`);
+    }
+
     const existing = await prisma.producto.findUnique({
       where: { slug: p.slug },
     });
@@ -324,10 +517,12 @@ async function main() {
       await prisma.producto.create({
         data: {
           slug: p.slug,
+          marcaId,
           nombre: p.nombre,
           subtitulo: p.subtitulo,
           descripcion: p.descripcion,
           categoria: p.categoria,
+          subcategoria: p.subcategoria,
           precioCentavos: p.precioCentavos,
           color: p.color,
           colorAcento: p.colorAcento,
@@ -348,11 +543,11 @@ async function main() {
       include: { variantes: true, imagenes: true },
     });
     const apexShirt = await prisma.producto.findUnique({
-      where: { slug: "camiseta-compresion-apex" },
+      where: { slug: "camisa-compresion-ua-apex" },
       include: { variantes: true, imagenes: true },
     });
     const shortsProduct = await prisma.producto.findUnique({
-      where: { slug: "shorts-running-velox" },
+      where: { slug: "shorts-adidas-velox" },
       include: { variantes: true, imagenes: true },
     });
 
@@ -443,7 +638,7 @@ async function main() {
     }
   }
 
-  console.log("[seed] Datos iniciales listos.");
+  console.log("[seed] Datos iniciales listos (6 marcas, 13 productos, 2 pedidos).");
 }
 
 main()

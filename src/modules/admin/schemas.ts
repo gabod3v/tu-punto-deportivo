@@ -28,7 +28,9 @@ export const createProductSchema = z.object({
     .optional(),
   subtitle: z.string().trim().max(180).optional().default(""),
   description: z.string().trim().min(10, "Descripción mínima de 10 caracteres.").max(2000),
-  category: z.enum(["Running", "Training", "Outdoor", "Accesorios"]),
+  brandId: z.string().trim().min(1, "Marca requerida."),
+  category: z.enum(["Partes de arriba", "Partes de abajo", "Calzado", "Accesorios"]),
+  subcategory: z.string().trim().min(2, "Subcategoría requerida.").max(60),
   priceCents: z.number().int().min(100, "El precio mínimo es $1.00 USD."),
   colorway: z.string().trim().min(2, "Indica el color.").max(80),
   accentHex: z

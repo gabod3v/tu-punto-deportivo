@@ -9,12 +9,21 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import { CATEGORIES, SIZES } from "@/lib/format";
+import {
+  ALL_SUBCATEGORIES,
+  CATEGORIES,
+  CATEGORY_TREE,
+  SIZES,
+  type CategoryName,
+} from "@/lib/format";
+import type { MappedBrand } from "@/modules/db/mappers";
 import { ProductCard, type StoreProduct } from "@/components/store/ProductCard";
 
 export interface CatalogInitialFilters {
   q: string;
+  brand: string;
   category: string;
+  subcategory: string;
   size: string;
   minPrice: string;
   maxPrice: string;
@@ -23,6 +32,7 @@ export interface CatalogInitialFilters {
 
 interface CatalogClientProps {
   initialProducts: StoreProduct[];
+  initialBrands: MappedBrand[];
   initialFilters: CatalogInitialFilters;
 }
 
@@ -40,11 +50,21 @@ const SORT_OPTIONS = [
   { value: "newest", label: "Más recientes" },
 ] as const;
 
+function isCategoryName(value: string): value is CategoryName {
+  return value in CATEGORY_TREE;
+}
+
 function buildQueryParams(filters: CatalogInitialFilters): URLSearchParams {
   const params = new URLSearchParams();
   if (filters.q.trim()) params.set("q", filters.q.trim());
+  if (filters.brand && filters.brand !== "Todas") {
+    params.set("brand", filters.brand);
+  }
   if (filters.category && filters.category !== "Todas") {
     params.set("category", filters.category);
+  }
+  if (filters.subcategory && filters.subcategory !== "Todas") {
+    params.set("subcategory", filters.subcategory);
   }
   if (filters.size && filters.size !== "Todas") {
     params.set("size", filters.size);
@@ -59,11 +79,16 @@ function buildQueryParams(filters: CatalogInitialFilters): URLSearchParams {
 
 export function CatalogClient({
   initialProducts,
+  initialBrands,
   initialFilters,
 }: CatalogClientProps) {
   const [products, setProducts] = useState<StoreProduct[]>(initialProducts);
   const [q, setQ] = useState(initialFilters.q);
+  const [brand, setBrand] = useState(initialFilters.brand || "Todas");
   const [category, setCategory] = useState(initialFilters.category || "Todas");
+  const [subcategory, setSubcategory] = useState(
+    initialFilters.subcategory || "Todas"
+  );
   const [size, setSize] = useState(initialFilters.size || "Todas");
   const [minPrice, setMinPrice] = useState(initialFilters.minPrice);
   const [maxPrice, setMaxPrice] = useState(initialFilters.maxPrice);
@@ -74,23 +99,78 @@ export function CatalogClient({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const isFirstRenderRef = useRef(true);
+  const skipNextFetchRef = useRef(false);
   const abortControllerRef = useRef<AbortController | null>(null);
 
+  const initialFiltersKey = JSON.stringify(initialFilters);
+  const prevInitialFiltersKeyRef = useRef(initialFiltersKey);
+
+  // Sync local filter state when navigating via Navbar/Footer links while already on /tienda
+  useEffect(() => {
+    if (prevInitialFiltersKeyRef.current === initialFiltersKey) return;
+    prevInitialFiltersKeyRef.current = initialFiltersKey;
+    skipNextFetchRef.current = true;
+
+    setProducts(initialProducts);
+    setQ(initialFilters.q);
+    setBrand(initialFilters.brand || "Todas");
+    setCategory(initialFilters.category || "Todas");
+    setSubcategory(initialFilters.subcategory || "Todas");
+    setSize(initialFilters.size || "Todas");
+    setMinPrice(initialFilters.minPrice);
+    setMaxPrice(initialFilters.maxPrice);
+    setSort(initialFilters.sort || "featured");
+    setErrorMessage(null);
+    setLoading(false);
+  }, [initialFiltersKey, initialFilters, initialProducts]);
+
+  const availableSubcategories = useMemo<readonly string[]>(() => {
+    if (category !== "Todas" && isCategoryName(category)) {
+      return CATEGORY_TREE[category];
+    }
+    return ALL_SUBCATEGORIES;
+  }, [category]);
+
+  const activeBrandRecord = useMemo(
+    () => initialBrands.find((b) => b.slug === brand) ?? null,
+    [initialBrands, brand]
+  );
+
   const activeFilters = useMemo<CatalogInitialFilters>(
-    () => ({ q, category, size, minPrice, maxPrice, sort }),
-    [q, category, size, minPrice, maxPrice, sort]
+    () => ({ q, brand, category, subcategory, size, minPrice, maxPrice, sort }),
+    [q, brand, category, subcategory, size, minPrice, maxPrice, sort]
   );
 
   const activeFilterCount = useMemo(() => {
     let count = 0;
     if (q.trim()) count += 1;
+    if (brand !== "Todas") count += 1;
     if (category !== "Todas") count += 1;
+    if (subcategory !== "Todas") count += 1;
     if (size !== "Todas") count += 1;
     if (minPrice.trim() || maxPrice.trim()) count += 1;
     return count;
-  }, [q, category, size, minPrice, maxPrice]);
+  }, [q, brand, category, subcategory, size, minPrice, maxPrice]);
 
-  const hasActiveFilters = Boolean(activeFilterCount > 0 || sort !== "featured");
+  const hasActiveFilters = Boolean(
+    activeFilterCount > 0 || sort !== "featured"
+  );
+
+  const dynamicHeading = useMemo(() => {
+    const parts: string[] = [];
+    if (activeBrandRecord) {
+      parts.push(activeBrandRecord.name);
+    } else if (brand !== "Todas") {
+      parts.push(brand);
+    }
+    if (category !== "Todas") {
+      parts.push(category);
+    }
+    if (subcategory !== "Todas") {
+      parts.push(subcategory);
+    }
+    return parts.length > 0 ? parts.join(" · ") : "Catálogo";
+  }, [activeBrandRecord, brand, category, subcategory]);
 
   const fetchCatalog = useCallback(async (filters: CatalogInitialFilters) => {
     if (abortControllerRef.current) {
@@ -118,7 +198,9 @@ export function CatalogClient({
         cache: "no-store",
       });
       if (!response.ok) {
-        throw new Error("No pudimos actualizar el catálogo. Intenta nuevamente.");
+        throw new Error(
+          "No pudimos actualizar el catálogo. Intenta nuevamente."
+        );
       }
       const data = (await response.json()) as { products?: StoreProduct[] };
       if (!controller.signal.aborted) {
@@ -145,6 +227,11 @@ export function CatalogClient({
       return;
     }
 
+    if (skipNextFetchRef.current) {
+      skipNextFetchRef.current = false;
+      return;
+    }
+
     const timer = setTimeout(() => {
       void fetchCatalog(activeFilters);
     }, 220);
@@ -160,9 +247,22 @@ export function CatalogClient({
     };
   }, []);
 
+  const handleCategoryChange = (nextCategory: string) => {
+    setCategory(nextCategory);
+    if (nextCategory === "Todas") return;
+    if (subcategory !== "Todas" && isCategoryName(nextCategory)) {
+      const validSubs: readonly string[] = CATEGORY_TREE[nextCategory];
+      if (!validSubs.includes(subcategory)) {
+        setSubcategory("Todas");
+      }
+    }
+  };
+
   const handleClearFilters = () => {
     setQ("");
+    setBrand("Todas");
     setCategory("Todas");
+    setSubcategory("Todas");
     setSize("Todas");
     setMinPrice("");
     setMaxPrice("");
@@ -175,10 +275,10 @@ export function CatalogClient({
       <header className="flex flex-col gap-4 border-b border-white/[0.08] pb-6 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-neutral-500">
-            Colección técnica · Stock en tiempo real
+            Tienda multimarca · Stock en tiempo real
           </p>
-          <h1 className="mt-1.5 flex items-baseline gap-2.5 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-            <span>{category === "Todas" ? "Catálogo" : category}</span>
+          <h1 className="mt-1.5 flex flex-wrap items-baseline gap-2.5 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+            <span>{dynamicHeading}</span>
             <span
               aria-live="polite"
               className="text-xl font-normal tabular-nums text-neutral-500 sm:text-2xl"
@@ -216,7 +316,7 @@ export function CatalogClient({
           <div className="flex items-center gap-2.5">
             <label
               htmlFor="catalog-sort"
-              className="text-sm text-neutral-400 whitespace-nowrap"
+              className="whitespace-nowrap text-sm text-neutral-400"
             >
               Ordenar por
             </label>
@@ -286,7 +386,7 @@ export function CatalogClient({
                     spellCheck={false}
                     value={q}
                     onChange={(e) => setQ(e.target.value)}
-                    placeholder="Prenda, color..."
+                    placeholder="Marca, prenda, color..."
                     className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] pl-10 pr-9 text-base text-white placeholder:text-neutral-500 transition-colors focus:border-white focus:outline-none"
                   />
                   {q ? (
@@ -302,6 +402,61 @@ export function CatalogClient({
                 </div>
               </div>
 
+              {/* Brand section */}
+              {initialBrands.length > 0 ? (
+                <fieldset className="border-t border-white/[0.08] py-6">
+                  <legend className="mb-3 text-sm font-medium text-white">
+                    Marca
+                  </legend>
+                  <div className="flex flex-col gap-1">
+                    <button
+                      type="button"
+                      aria-pressed={brand === "Todas"}
+                      onClick={() => setBrand("Todas")}
+                      className={`flex min-h-[38px] w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-sm transition-colors ${
+                        brand === "Todas"
+                          ? "bg-white/[0.08] font-medium text-white"
+                          : "text-neutral-400 hover:bg-white/[0.04] hover:text-white"
+                      }`}
+                    >
+                      <span>Todas las marcas</span>
+                      {brand === "Todas" ? (
+                        <span
+                          className="h-1.5 w-1.5 rounded-full bg-white"
+                          aria-hidden="true"
+                        />
+                      ) : null}
+                    </button>
+
+                    {initialBrands.map((item) => {
+                      const active = brand === item.slug;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setBrand(item.slug)}
+                          className={`flex min-h-[38px] w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-sm transition-colors ${
+                            active
+                              ? "bg-white/[0.08] font-medium text-white"
+                              : "text-neutral-400 hover:bg-white/[0.04] hover:text-white"
+                          }`}
+                        >
+                          <span>{item.name}</span>
+                          <span
+                            className={`text-xs tabular-nums ${
+                              active ? "text-white" : "text-neutral-500"
+                            }`}
+                          >
+                            {item.productCount ?? 0}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              ) : null}
+
               {/* Category section */}
               <fieldset className="border-t border-white/[0.08] py-6">
                 <legend className="mb-3 text-sm font-medium text-white">
@@ -315,7 +470,7 @@ export function CatalogClient({
                         key={item}
                         type="button"
                         aria-pressed={active}
-                        onClick={() => setCategory(item)}
+                        onClick={() => handleCategoryChange(item)}
                         className={`flex min-h-[38px] w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-sm transition-colors ${
                           active
                             ? "bg-white/[0.08] font-medium text-white"
@@ -329,6 +484,46 @@ export function CatalogClient({
                             aria-hidden="true"
                           />
                         ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              {/* Subcategory section */}
+              <fieldset className="border-t border-white/[0.08] py-6">
+                <legend className="mb-3 text-sm font-medium text-white">
+                  Subcategoría
+                </legend>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    aria-pressed={subcategory === "Todas"}
+                    onClick={() => setSubcategory("Todas")}
+                    className={`min-h-[34px] rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                      subcategory === "Todas"
+                        ? "border-white bg-white text-[#080808]"
+                        : "border-white/[0.12] bg-[#141414] text-neutral-300 hover:border-white/35 hover:text-white"
+                    }`}
+                  >
+                    Todas
+                  </button>
+
+                  {availableSubcategories.map((sub) => {
+                    const active = subcategory === sub;
+                    return (
+                      <button
+                        key={sub}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setSubcategory(sub)}
+                        className={`min-h-[34px] rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                          active
+                            ? "border-white bg-white text-[#080808]"
+                            : "border-white/[0.12] bg-[#141414] text-neutral-300 hover:border-white/35 hover:text-white"
+                        }`}
+                      >
+                        {sub}
                       </button>
                     );
                   })}
@@ -461,13 +656,33 @@ export function CatalogClient({
           {activeFilterCount > 0 ? (
             <div className="mb-6 flex flex-wrap items-center gap-2 text-xs">
               <span className="text-neutral-500">Activos:</span>
+              {brand !== "Todas" ? (
+                <button
+                  type="button"
+                  onClick={() => setBrand("Todas")}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-3 py-1 text-neutral-200 transition-colors hover:border-white/40"
+                >
+                  <span>Marca: {activeBrandRecord?.name ?? brand}</span>
+                  <X className="h-3 w-3" aria-hidden="true" />
+                </button>
+              ) : null}
               {category !== "Todas" ? (
                 <button
                   type="button"
-                  onClick={() => setCategory("Todas")}
+                  onClick={() => handleCategoryChange("Todas")}
                   className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-3 py-1 text-neutral-200 transition-colors hover:border-white/40"
                 >
                   <span>{category}</span>
+                  <X className="h-3 w-3" aria-hidden="true" />
+                </button>
+              ) : null}
+              {subcategory !== "Todas" ? (
+                <button
+                  type="button"
+                  onClick={() => setSubcategory("Todas")}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-3 py-1 text-neutral-200 transition-colors hover:border-white/40"
+                >
+                  <span>{subcategory}</span>
                   <X className="h-3 w-3" aria-hidden="true" />
                 </button>
               ) : null}
@@ -491,7 +706,8 @@ export function CatalogClient({
                   className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-3 py-1 text-neutral-200 transition-colors hover:border-white/40"
                 >
                   <span>
-                    Precio: ${minPrice || "0"} – {maxPrice ? `$${maxPrice}` : "∞"}
+                    Precio: ${minPrice || "0"} –{" "}
+                    {maxPrice ? `$${maxPrice}` : "∞"}
                   </span>
                   <X className="h-3 w-3" aria-hidden="true" />
                 </button>
@@ -526,10 +742,11 @@ export function CatalogClient({
                 <Search className="h-5 w-5 text-neutral-400" aria-hidden="true" />
               </div>
               <h2 className="mt-5 text-2xl font-medium tracking-tight text-white">
-                No encontramos prendas con esos filtros
+                No encontramos productos con esos filtros
               </h2>
               <p className="mt-2 max-w-md text-sm text-neutral-400">
-                Prueba ampliando el rango de precio, seleccionando otra talla o limpiando tu búsqueda para ver toda la colección disponible.
+                Prueba cambiando la marca, categoría o rango de precio para ver
+                toda la colección multimarca disponible.
               </p>
               <button
                 type="button"

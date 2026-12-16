@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" fill="none">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#1E2026"/>
+      <stop offset="65%" stop-color="#0E0F12"/>
+      <stop offset="100%" stop-color="#0B0D12"/>
+    </radialGradient>
+    <radialGradient id="ballShade" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#3E424D"/>
+      <stop offset="35%" stop-color="#1D2027"/>
+      <stop offset="78%" stop-color="#0E1015"/>
+      <stop offset="100%" stop-color="#050608"/>
+    </radialGradient>
+    <radialGradient id="rimLight" cx="28%" cy="22%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.88"/>
+      <stop offset="65%" stop-color="#000000" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="sphereClip">
+      <circle cx="400" cy="385" r="228"/>
+    </clipPath>
+  </defs>
+
+  <rect width="800" height="800" fill="url(#bgGlow)"/>
+  <ellipse cx="400" cy="645" rx="190" ry="30" fill="url(#floorShadow)"/>
+
+  <g clip-path="url(#sphereClip)">
+    <circle cx="400" cy="385" r="228" fill="url(#ballShade)"/>
+
+    <!-- Geometric match ball panels -->
+    <polygon points="400,295 466,343 441,420 359,420 334,343" fill="#0B0C10" stroke="#5B6170" stroke-width="2.5"/>
+    <polygon points="400,152 465,186 466,262 400,295 334,262 335,186" fill="#171A21" stroke="#4D5361" stroke-width="2.2"/>
+    <polygon points="466,343 546,315 588,382 544,458 441,420" fill="#181B22" stroke="#4D5361" stroke-width="2.2"/>
+    <polygon points="334,343 254,315 212,382 256,458 359,420" fill="#15181F" stroke="#4D5361" stroke-width="2.2"/>
+    <polygon points="441,420 518,488 476,568 400,545 359,420" fill="#13161C" stroke="#474D5A" stroke-width="2.2"/>
+    <polygon points="359,420 282,488 324,568 400,545" fill="#111419" stroke="#474D5A" stroke-width="2.2"/>
+    <polygon points="546,315 612,258 638,342 588,382" fill="#0B0C10" stroke="#525866" stroke-width="2.2"/>
+    <polygon points="254,315 188,258 162,342 212,382" fill="#0B0C10" stroke="#525866" stroke-width="2.2"/>
+    <polygon points="466,262 550,232 546,315 466,343" fill="#232730" stroke="#5B6170" stroke-width="2.2"/>
+    <polygon points="334,262 250,232 254,315 334,343" fill="#232730" stroke="#5B6170" stroke-width="2.2"/>
+    <polygon points="400,545 476,568 430,625 370,625 324,568" fill="#0B0C10" stroke="#484E5C" stroke-width="2.2"/>
+
+    <!-- Subtle metallic seam highlights -->
+    <path d="M334 343 L400 295 L466 343" stroke="#E5E7EB" stroke-opacity="0.35" stroke-width="2"/>
+    <path d="M254 315 L334 262 L400 295 L466 262 L546 315" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.6"/>
+    <circle cx="400" cy="385" r="228" fill="url(#rimLight)"/>
+  </g>
+
+  <circle cx="400" cy="385" r="228" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2"/>
+</svg>

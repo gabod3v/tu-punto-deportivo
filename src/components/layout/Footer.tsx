@@ -3,33 +3,38 @@ import { Globe } from "lucide-react";
 
 const FOOTER_COLUMNS = [
   {
-    title: "Recursos",
+    title: "Categorías",
     links: [
-      { href: "/tienda", label: "Catálogo completo" },
-      { href: "/tienda?sort=newest", label: "Novedades" },
       {
-        href: "/producto/chaqueta-aeropulse-pro-shell",
-        label: "AeroPulse Pro Shell",
+        href: "/tienda?category=Partes+de+arriba",
+        label: "Partes de arriba",
       },
-      { href: "/carrito", label: "Bolsa de compras" },
-    ],
-  },
-  {
-    title: "Tienda",
-    links: [
-      { href: "/tienda?category=Running", label: "Running" },
-      { href: "/tienda?category=Training", label: "Training" },
-      { href: "/tienda?category=Outdoor", label: "Outdoor" },
+      {
+        href: "/tienda?category=Partes+de+abajo",
+        label: "Partes de abajo",
+      },
+      { href: "/tienda?category=Calzado", label: "Calzado" },
       { href: "/tienda?category=Accesorios", label: "Accesorios" },
     ],
   },
   {
-    title: "Cuenta y Soporte",
+    title: "Marcas",
+    links: [
+      { href: "/tienda?brand=nike", label: "Nike" },
+      { href: "/tienda?brand=adidas", label: "Adidas" },
+      { href: "/tienda?brand=puma", label: "Puma" },
+      { href: "/tienda?brand=under-armour", label: "Under Armour" },
+      { href: "/tienda?brand=new-balance", label: "New Balance" },
+      { href: "/tienda?brand=on-cloud", label: "On Cloud" },
+    ],
+  },
+  {
+    title: "Cuenta",
     links: [
       { href: "/cuenta", label: "Mi cuenta" },
       { href: "/login", label: "Iniciar sesión" },
-      { href: "/registro", label: "Únete a Tu Punto" },
-      { href: "/checkout", label: "Finalizar compra" },
+      { href: "/registro", label: "Crear cuenta" },
+      { href: "/carrito", label: "Bolsa de compras" },
     ],
   },
 ];
@@ -58,28 +63,18 @@ export function Footer() {
             </div>
           ))}
 
-          {/* 4th Column: Beneficios + Region */}
+          {/* 4th Column: Multi-Brand Positioning + Region */}
           <div className="flex flex-col justify-between gap-8 lg:col-span-3">
             <div>
-              <h2 className="text-sm font-medium text-white">Beneficios</h2>
-              <ul className="mt-5 space-y-3.5 text-sm">
-                <li>
-                  <p className="font-mono text-xs font-medium tracking-wider text-white">
-                    BIENVENIDA10
-                  </p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-neutral-400">
-                    10 % de descuento directo sobre el subtotal de tu pedido.
-                  </p>
-                </li>
-                <li>
-                  <p className="font-mono text-xs font-medium tracking-wider text-white">
-                    ENVIOGRATIS
-                  </p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-neutral-400">
-                    Envío estándar sin costo en pedidos superiores a $100 USD.
-                  </p>
-                </li>
-              </ul>
+              <h2 className="text-sm font-medium text-white">
+                Tu Punto Deportivo
+              </h2>
+              <p className="mt-5 text-sm leading-relaxed text-neutral-400">
+                Tienda multimarca de alto rendimiento con curaduría oficial de
+                Nike, Adidas, Puma, Under Armour, New Balance y On Cloud.
+                Indumentaria técnica, calzado y equipamiento con stock real por
+                talla.
+              </p>
             </div>
 
             <div className="inline-flex items-center gap-2 text-xs font-medium text-neutral-300">
@@ -89,23 +84,12 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Compact Demo Credentials Note */}
-        <div className="mt-14 flex flex-col justify-between gap-4 border-t border-white/[0.08] pt-6 text-xs text-neutral-500 md:flex-row md:items-center">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-            <span className="font-medium text-neutral-400">Acceso demo:</span>
-            <span className="font-mono">
-              Cliente: cliente@orbita.test · cliente1234
-            </span>
-            <span aria-hidden="true" className="hidden text-white/15 sm:inline">
-              |
-            </span>
-            <span className="font-mono">
-              Admin: admin@orbita.test · admin1234
-            </span>
-          </div>
-
+        {/* Clean Bottom Legal Bar */}
+        <div className="mt-14 flex flex-col justify-between gap-4 border-t border-white/[0.08] pt-6 text-xs text-neutral-500 sm:flex-row sm:items-center">
+          <p>Distribuidora deportiva multimarca · Envíos en USD</p>
           <p className="shrink-0 text-neutral-500">
-            © {new Date().getFullYear()} Tu Punto Deportivo. Todos los derechos reservados.
+            © {new Date().getFullYear()} Tu Punto Deportivo. Todos los derechos
+            reservados.
           </p>
         </div>
       </div>

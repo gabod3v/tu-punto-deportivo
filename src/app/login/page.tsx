@@ -23,14 +23,14 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <div className="rounded-3xl border border-white/[0.08] bg-[#111111] p-7 sm:p-9">
           <div className="mb-7">
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-neutral-500">
-              Tu Punto Deportivo · Member
+              Tu Punto Deportivo · Miembro
             </p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">
               Iniciar sesión
             </h1>
             <p className="mt-2 text-sm text-neutral-400">
-              Ingresa con tu correo para ver tu historial de pedidos o
-              administrar el catálogo.
+              Ingresa con tu correo para consultar tu historial de pedidos y
+              acceder a tus beneficios.
             </p>
           </div>
 

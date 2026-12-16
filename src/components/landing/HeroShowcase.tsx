@@ -48,13 +48,13 @@ export function HeroShowcase() {
   return (
     <section
       ref={sectionRef}
-      aria-label="Campaña principal AeroPulse"
+      aria-label="Campaña principal Tu Punto Deportivo Multimarca"
       className="relative flex min-h-[86svh] w-full items-end overflow-hidden bg-[#080808]"
     >
       {/* Full-bleed campaign photography */}
       <img
         src="/images/campaigns/hero-main.jpg"
-        alt="Atleta vistiendo la chaqueta técnica AeroPulse Pro Shell en concreto brutalista nocturno"
+        alt="Atleta con indumentaria técnica deportiva en entorno nocturno arquitectónico"
         fetchPriority="high"
         className="hero-bg-img absolute inset-0 h-full w-full object-cover object-center will-change-transform"
       />
@@ -62,42 +62,43 @@ export function HeroShowcase() {
       {/* Cinematic dark editorial vignette for WCAG AAA copy legibility */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080808] via-[#080808]/40 to-transparent"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080808] via-[#080808]/45 to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#080808]/85 via-[#080808]/30 to-transparent"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#080808]/88 via-[#080808]/35 to-transparent"
       />
 
       {/* Bottom-left editorial typography block */}
       <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 pb-14 pt-32 sm:px-6 sm:pb-16 lg:px-10 lg:pb-20">
-        <div className="max-w-2xl">
+        <div className="max-w-3xl">
           <p className="hero-stagger text-xs font-medium uppercase tracking-[0.22em] text-neutral-300">
-            COLECCIÓN NOCTURNA · AEROPULSE
+            DISTRIBUIDORA MULTIMARCA · COLECCIÓN OFICIAL
           </p>
 
-          <h1 className="hero-stagger mt-3 font-display text-6xl font-extrabold uppercase leading-[0.88] tracking-[-0.02em] text-white sm:text-8xl lg:text-[7.25rem]">
-            DOMINA LA NOCHE.
+          <h1 className="hero-stagger mt-3 font-display text-6xl font-extrabold uppercase leading-[0.88] tracking-[-0.02em] text-white sm:text-8xl lg:text-[7rem]">
+            LAS MEJORES MARCAS. UN SOLO PUNTO.
           </h1>
 
-          <p className="hero-stagger mt-4 max-w-lg text-base leading-relaxed text-neutral-200 sm:text-lg">
-            Ingeniería impermeable ultraligera diseñada para moverse sin límites.
+          <p className="hero-stagger mt-4 max-w-xl text-base leading-relaxed text-neutral-200 sm:text-lg">
+            Curaduría deportiva de Nike, Adidas, On Cloud, Puma, Under Armour y
+            New Balance.
           </p>
 
           <div className="hero-stagger mt-7 flex flex-wrap items-center gap-3">
             <Link
-              href="/producto/chaqueta-aeropulse-pro-shell"
+              href="/tienda"
               className="btn-nike inline-flex items-center justify-center px-7 py-3 text-[15px]"
             >
-              Comprar AeroPulse
+              Explorar catálogo
             </Link>
 
-            <Link
-              href="/tienda"
+            <a
+              href="#marcas"
               className="inline-flex items-center justify-center rounded-full border border-white/30 bg-[#080808]/55 px-7 py-3 text-[15px] font-medium text-white backdrop-blur-md transition-all hover:border-white hover:bg-white/15 active:scale-[0.98]"
             >
-              Explorar tienda
-            </Link>
+              Ver marcas
+            </a>
           </div>
         </div>
       </div>
