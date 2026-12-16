@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     }
 
     const { email, password } = parsed.data;
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await prisma.usuario.findUnique({ where: { correo: email } });
 
     if (!user) {
       return NextResponse.json(
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const valid = await verifyPassword(password, user.passwordHash);
+    const valid = await verifyPassword(password, user.claveHash);
     if (!valid) {
       return NextResponse.json(
         { error: "Correo o contraseña incorrectos." },
@@ -37,20 +37,20 @@ export async function POST(request: Request) {
       );
     }
 
-    const role: UserRole = user.role === "ADMIN" ? "ADMIN" : "CUSTOMER";
+    const role: UserRole = user.rol === "ADMIN" ? "ADMIN" : "CUSTOMER";
 
     await setSessionCookie({
       userId: user.id,
-      email: user.email,
-      name: user.name,
+      email: user.correo,
+      name: user.nombre,
       role,
     });
 
     return NextResponse.json({
       user: {
         id: user.id,
-        name: user.name,
-        email: user.email,
+        name: user.nombre,
+        email: user.correo,
         role,
       },
     });

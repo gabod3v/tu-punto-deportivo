@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { mapOrder } from "@/modules/db/mappers";
 import {
   formatOrderDate,
   formatUSD,
@@ -34,27 +35,36 @@ export default async function AccountPage() {
     redirect("/login?redirect=/cuenta");
   }
 
-  const [user, orders] = await Promise.all([
-    prisma.user.findUnique({
+  const [rawUser, rawOrders] = await Promise.all([
+    prisma.usuario.findUnique({
       where: { id: session.userId },
       select: {
         id: true,
-        name: true,
-        email: true,
-        role: true,
-        createdAt: true,
+        nombre: true,
+        correo: true,
+        rol: true,
+        creadoEn: true,
       },
     }),
-    prisma.order.findMany({
-      where: { userId: session.userId },
+    prisma.pedido.findMany({
+      where: { usuarioId: session.userId },
       include: { items: true },
-      orderBy: { createdAt: "desc" },
+      orderBy: { creadoEn: "desc" },
     }),
   ]);
 
-  if (!user) {
+  if (!rawUser) {
     redirect("/login?redirect=/cuenta");
   }
+
+  const user = {
+    id: rawUser.id,
+    name: rawUser.nombre,
+    email: rawUser.correo,
+    role: rawUser.rol,
+    createdAt: rawUser.creadoEn,
+  };
+  const orders = rawOrders.map(mapOrder);
 
   const isAdmin = user.role === "ADMIN";
   const totalSpentCents = orders.reduce((sum, o) => sum + o.totalCents, 0);

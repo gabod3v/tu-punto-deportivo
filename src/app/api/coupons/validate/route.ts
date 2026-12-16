@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { evaluateCoupon, normalizeCouponCode } from "@/modules/coupons/rules";
+import { mapCoupon } from "@/modules/db/mappers";
 import { z } from "zod";
 
 const validateSchema = z.object({
@@ -22,10 +23,14 @@ export async function POST(request: Request) {
 
     const code = normalizeCouponCode(parsed.data.code);
     const coupon = code
-      ? await prisma.coupon.findUnique({ where: { code } })
+      ? await prisma.cupon.findUnique({ where: { codigo: code } })
       : null;
 
-    const result = evaluateCoupon(coupon, code, parsed.data.subtotalCents);
+    const result = evaluateCoupon(
+      coupon ? mapCoupon(coupon) : null,
+      code,
+      parsed.data.subtotalCents
+    );
     return NextResponse.json(result, { status: result.valid ? 200 : 400 });
   } catch (error) {
     console.error("[api/coupons/validate POST]", error);

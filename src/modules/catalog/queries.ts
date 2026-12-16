@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { mapProduct, type MappedProduct } from "@/modules/db/mappers";
 import { Prisma } from "@prisma/client";
 
 export interface CatalogFilters {
@@ -11,66 +12,48 @@ export interface CatalogFilters {
   featured?: boolean;
 }
 
-export async function getFilteredProducts(filters: CatalogFilters = {}) {
-  const where: Prisma.ProductWhereInput = {
-    active: true,
+export async function getFilteredProducts(
+  filters: CatalogFilters = {}
+): Promise<MappedProduct[]> {
+  const where: Prisma.ProductoWhereInput = {
+    activo: true,
   };
 
   if (filters.category && filters.category !== "Todas") {
-    where.category = filters.category;
+    where.categoria = filters.category;
   }
 
   if (filters.featured) {
-    where.featured = true;
+    where.destacado = true;
   }
 
   if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
-    where.priceCents = {};
+    where.precioCentavos = {};
     if (filters.minPrice !== undefined && !Number.isNaN(filters.minPrice)) {
-      where.priceCents.gte = Math.round(filters.minPrice * 100);
+      where.precioCentavos.gte = Math.round(filters.minPrice * 100);
     }
     if (filters.maxPrice !== undefined && !Number.isNaN(filters.maxPrice)) {
-      where.priceCents.lte = Math.round(filters.maxPrice * 100);
+      where.precioCentavos.lte = Math.round(filters.maxPrice * 100);
     }
   }
 
   if (filters.size && filters.size !== "Todas") {
-    where.variants = {
+    where.variantes = {
       some: {
-        size: filters.size,
+        talla: filters.size,
         stock: { gt: 0 },
       },
     };
   }
 
-  if (filters.q && filters.q.trim().length > 0) {
-    const term = filters.q.trim();
-    where.OR = [
-      { name: { contains: term } },
-      { subtitle: { contains: term } },
-      { description: { contains: term } },
-      { category: { contains: term } },
-      { colorway: { contains: term } },
-    ];
-  }
-
-  let orderBy: Prisma.ProductOrderByWithRelationInput = { createdAt: "desc" };
+  let orderBy: Prisma.ProductoOrderByWithRelationInput = { creadoEn: "desc" };
   if (filters.sort === "price-asc") {
-    orderBy = { priceCents: "asc" };
+    orderBy = { precioCentavos: "asc" };
   } else if (filters.sort === "price-desc") {
-    orderBy = { priceCents: "desc" };
+    orderBy = { precioCentavos: "desc" };
   } else if (filters.sort === "featured") {
-    orderBy = { featured: "desc" };
+    orderBy = { destacado: "desc" };
   }
-
-  const products = await prisma.product.findMany({
-    where,
-    include: {
-      images: { orderBy: { sortOrder: "asc" } },
-      variants: { orderBy: { id: "asc" } },
-    },
-    orderBy,
-  });
 
   // Case-insensitive refinement in JS for SQLite unicode/accent friendliness if q was provided
   if (filters.q && filters.q.trim().length > 0) {
@@ -79,35 +62,48 @@ export async function getFilteredProducts(filters: CatalogFilters = {}) {
       .toLowerCase()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "");
-    const allMatching = await prisma.product.findMany({
-      where: {
-        ...where,
-        OR: undefined,
-      },
+    const allMatching = await prisma.producto.findMany({
+      where,
       include: {
-        images: { orderBy: { sortOrder: "asc" } },
-        variants: { orderBy: { id: "asc" } },
+        imagenes: { orderBy: { orden: "asc" } },
+        variantes: { orderBy: { id: "asc" } },
       },
       orderBy,
     });
-    return allMatching.filter((p) => {
-      const hay = `${p.name} ${p.subtitle} ${p.description} ${p.category} ${p.colorway}`
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "");
-      return hay.includes(needle);
-    });
+    return allMatching
+      .filter((p) => {
+        const hay =
+          `${p.nombre} ${p.subtitulo} ${p.descripcion} ${p.categoria} ${p.color}`
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+        return hay.includes(needle);
+      })
+      .map(mapProduct);
   }
 
-  return products;
+  const products = await prisma.producto.findMany({
+    where,
+    include: {
+      imagenes: { orderBy: { orden: "asc" } },
+      variantes: { orderBy: { id: "asc" } },
+    },
+    orderBy,
+  });
+
+  return products.map(mapProduct);
 }
 
-export async function getProductBySlug(slug: string) {
-  return prisma.product.findUnique({
+export async function getProductBySlug(
+  slug: string
+): Promise<MappedProduct | null> {
+  const product = await prisma.producto.findUnique({
     where: { slug },
     include: {
-      images: { orderBy: { sortOrder: "asc" } },
-      variants: { orderBy: { id: "asc" } },
+      imagenes: { orderBy: { orden: "asc" } },
+      variantes: { orderBy: { id: "asc" } },
     },
   });
+
+  return product ? mapProduct(product) : null;
 }

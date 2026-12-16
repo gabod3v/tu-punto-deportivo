@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { mapOrder } from "@/modules/db/mappers";
 import { updateOrderStatusSchema } from "@/modules/orders/schemas";
 
 export async function PATCH(
@@ -33,7 +34,7 @@ export async function PATCH(
       );
     }
 
-    const existing = await prisma.order.findUnique({ where: { id } });
+    const existing = await prisma.pedido.findUnique({ where: { id } });
     if (!existing) {
       return NextResponse.json(
         { error: "Pedido no encontrado." },
@@ -41,13 +42,13 @@ export async function PATCH(
       );
     }
 
-    const order = await prisma.order.update({
+    const order = await prisma.pedido.update({
       where: { id },
-      data: { status: parsed.data.status },
+      data: { estado: parsed.data.status },
       include: { items: true },
     });
 
-    return NextResponse.json({ order });
+    return NextResponse.json({ order: mapOrder(order) });
   } catch (error) {
     console.error("[api/admin/orders/[id] PATCH]", error);
     return NextResponse.json(

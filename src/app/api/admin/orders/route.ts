@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { mapOrder } from "@/modules/db/mappers";
 
 export async function GET() {
   const session = await getSession();
@@ -17,13 +18,13 @@ export async function GET() {
     );
   }
 
-  const orders = await prisma.order.findMany({
+  const orders = await prisma.pedido.findMany({
     include: {
       items: true,
-      user: { select: { id: true, name: true, email: true } },
+      usuario: { select: { id: true, nombre: true, correo: true } },
     },
-    orderBy: { createdAt: "desc" },
+    orderBy: { creadoEn: "desc" },
   });
 
-  return NextResponse.json({ orders });
+  return NextResponse.json({ orders: orders.map(mapOrder) });
 }

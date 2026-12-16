@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { mapProduct } from "@/modules/db/mappers";
 import { updateProductSchema } from "@/modules/admin/schemas";
 
 async function requireAdmin() {
@@ -42,9 +43,9 @@ export async function PATCH(
       );
     }
 
-    const existing = await prisma.product.findUnique({
+    const existing = await prisma.producto.findUnique({
       where: { id },
-      include: { variants: true, images: true },
+      include: { variantes: true, imagenes: true },
     });
 
     if (!existing) {
@@ -57,18 +58,18 @@ export async function PATCH(
     const data = parsed.data;
 
     const updated = await prisma.$transaction(async (tx) => {
-      await tx.product.update({
+      await tx.producto.update({
         where: { id },
         data: {
-          name: data.name ?? existing.name,
-          subtitle: data.subtitle ?? existing.subtitle,
-          description: data.description ?? existing.description,
-          category: data.category ?? existing.category,
-          priceCents: data.priceCents ?? existing.priceCents,
-          colorway: data.colorway ?? existing.colorway,
-          accentHex: data.accentHex ?? existing.accentHex,
-          featured: data.featured ?? existing.featured,
-          active: data.active ?? existing.active,
+          nombre: data.name ?? existing.nombre,
+          subtitulo: data.subtitle ?? existing.subtitulo,
+          descripcion: data.description ?? existing.descripcion,
+          categoria: data.category ?? existing.categoria,
+          precioCentavos: data.priceCents ?? existing.precioCentavos,
+          color: data.colorway ?? existing.color,
+          colorAcento: data.accentHex ?? existing.colorAcento,
+          destacado: data.featured ?? existing.destacado,
+          activo: data.active ?? existing.activo,
         },
       });
 
@@ -78,9 +79,9 @@ export async function PATCH(
         );
 
         // Delete removed sizes
-        for (const oldVariant of existing.variants) {
-          if (!incomingSizes.has(oldVariant.size.toUpperCase())) {
-            await tx.productVariant.delete({ where: { id: oldVariant.id } });
+        for (const oldVariant of existing.variantes) {
+          if (!incomingSizes.has(oldVariant.talla.toUpperCase())) {
+            await tx.varianteProducto.delete({ where: { id: oldVariant.id } });
           }
         }
 
@@ -89,22 +90,22 @@ export async function PATCH(
           .toUpperCase()
           .slice(0, 6);
 
-        // Upsert variants by (productId, size)
+        // Upsert variants by (productoId, talla)
         for (const v of data.variants) {
           const normalizedSize = v.size.toUpperCase();
-          await tx.productVariant.upsert({
+          await tx.varianteProducto.upsert({
             where: {
-              productId_size: {
-                productId: id,
-                size: normalizedSize,
+              productoId_talla: {
+                productoId: id,
+                talla: normalizedSize,
               },
             },
             update: {
               stock: v.stock,
             },
             create: {
-              productId: id,
-              size: normalizedSize,
+              productoId: id,
+              talla: normalizedSize,
               stock: v.stock,
               sku:
                 v.sku ||
@@ -117,27 +118,29 @@ export async function PATCH(
       }
 
       if (data.images) {
-        await tx.productImage.deleteMany({ where: { productId: id } });
-        await tx.productImage.createMany({
+        await tx.imagenProducto.deleteMany({ where: { productoId: id } });
+        await tx.imagenProducto.createMany({
           data: data.images.map((img, index) => ({
-            productId: id,
+            productoId: id,
             url: img.url,
-            alt: img.alt,
-            sortOrder: img.sortOrder ?? index,
+            textoAlt: img.alt,
+            orden: img.sortOrder ?? index,
           })),
         });
       }
 
-      return tx.product.findUnique({
+      return tx.producto.findUnique({
         where: { id },
         include: {
-          images: { orderBy: { sortOrder: "asc" } },
-          variants: { orderBy: { id: "asc" } },
+          imagenes: { orderBy: { orden: "asc" } },
+          variantes: { orderBy: { id: "asc" } },
         },
       });
     });
 
-    return NextResponse.json({ product: updated });
+    return NextResponse.json({
+      product: updated ? mapProduct(updated) : null,
+    });
   } catch (error) {
     console.error("[api/admin/products/[id] PATCH]", error);
     return NextResponse.json(
@@ -156,7 +159,7 @@ export async function DELETE(
 
   try {
     const { id } = await context.params;
-    const existing = await prisma.product.findUnique({ where: { id } });
+    const existing = await prisma.producto.findUnique({ where: { id } });
     if (!existing) {
       return NextResponse.json(
         { error: "Producto no encontrado." },
@@ -164,7 +167,7 @@ export async function DELETE(
       );
     }
 
-    await prisma.product.delete({ where: { id } });
+    await prisma.producto.delete({ where: { id } });
     return NextResponse.json({ deleted: true, id });
   } catch (error) {
     console.error("[api/admin/products/[id] DELETE]", error);

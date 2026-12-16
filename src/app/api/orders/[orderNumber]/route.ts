@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { mapOrder } from "@/modules/db/mappers";
 
 export async function GET(
   _request: Request,
@@ -7,8 +8,8 @@ export async function GET(
 ) {
   try {
     const { orderNumber } = await context.params;
-    const order = await prisma.order.findUnique({
-      where: { orderNumber },
+    const order = await prisma.pedido.findUnique({
+      where: { numeroPedido: orderNumber },
       include: { items: true },
     });
 
@@ -19,7 +20,7 @@ export async function GET(
       );
     }
 
-    return NextResponse.json({ order });
+    return NextResponse.json({ order: mapOrder(order) });
   } catch (error) {
     console.error("[api/orders/[orderNumber] GET]", error);
     return NextResponse.json(

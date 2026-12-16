@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { STANDARD_SHIPPING_CENTS } from "@/lib/format";
 import { evaluateCoupon, normalizeCouponCode } from "@/modules/coupons/rules";
+import { mapCoupon, mapOrder, type MappedOrder } from "@/modules/db/mappers";
 import { z } from "zod";
 import { createOrderSchema } from "./schemas";
 
@@ -23,7 +24,7 @@ function generateOrderNumber(): string {
 export async function createAtomicOrder(
   input: CreateOrderInput,
   userId: string | null
-) {
+): Promise<MappedOrder> {
   // Merge duplicate variantIds in case client sent duplicates
   const quantityByVariant = new Map<string, number>();
   for (const item of input.items) {
@@ -38,12 +39,12 @@ export async function createAtomicOrder(
 
   return prisma.$transaction(async (tx) => {
     const variantIds = normalizedItems.map((i) => i.variantId);
-    const variants = await tx.productVariant.findMany({
+    const variants = await tx.varianteProducto.findMany({
       where: { id: { in: variantIds } },
       include: {
-        product: {
+        producto: {
           include: {
-            images: { orderBy: { sortOrder: "asc" }, take: 1 },
+            imagenes: { orderBy: { orden: "asc" }, take: 1 },
           },
         },
       },
@@ -51,21 +52,21 @@ export async function createAtomicOrder(
 
     const variantMap = new Map(variants.map((v) => [v.id, v]));
 
-    let subtotalCents = 0;
+    let subtotalCentavos = 0;
     const orderItemsData: Array<{
-      productId: string;
-      variantId: string;
-      productName: string;
-      productSlug: string;
-      productImage: string;
-      size: string;
-      unitPriceCents: number;
-      quantity: number;
+      productoId: string;
+      varianteId: string;
+      nombreProducto: string;
+      slugProducto: string;
+      imagenProducto: string;
+      talla: string;
+      precioUnitarioCentavos: number;
+      cantidad: number;
     }> = [];
 
     for (const reqItem of normalizedItems) {
       const variant = variantMap.get(reqItem.variantId);
-      if (!variant || !variant.product || !variant.product.active) {
+      if (!variant || !variant.producto || !variant.producto.activo) {
         throw new OrderDomainError(
           "Uno de los productos del carrito ya no está disponible.",
           404
@@ -74,13 +75,13 @@ export async function createAtomicOrder(
 
       if (variant.stock < reqItem.quantity) {
         throw new OrderDomainError(
-          `Stock insuficiente para "${variant.product.name}" (talla ${variant.size}). Disponible: ${variant.stock}.`,
+          `Stock insuficiente para "${variant.producto.nombre}" (talla ${variant.talla}). Disponible: ${variant.stock}.`,
           409
         );
       }
 
       // Atomic conditional decrement to guarantee no overselling under concurrency
-      const updated = await tx.productVariant.updateMany({
+      const updated = await tx.varianteProducto.updateMany({
         where: {
           id: variant.id,
           stock: { gte: reqItem.quantity },
@@ -92,67 +93,71 @@ export async function createAtomicOrder(
 
       if (updated.count === 0) {
         throw new OrderDomainError(
-          `El stock de "${variant.product.name}" (talla ${variant.size}) cambió mientras procesábamos tu pedido. Verifica las cantidades disponibles.`,
+          `El stock de "${variant.producto.nombre}" (talla ${variant.talla}) cambió mientras procesábamos tu pedido. Verifica las cantidades disponibles.`,
           409
         );
       }
 
-      subtotalCents += variant.product.priceCents * reqItem.quantity;
+      subtotalCentavos += variant.producto.precioCentavos * reqItem.quantity;
       orderItemsData.push({
-        productId: variant.product.id,
-        variantId: variant.id,
-        productName: variant.product.name,
-        productSlug: variant.product.slug,
-        productImage: variant.product.images[0]?.url ?? "",
-        size: variant.size,
-        unitPriceCents: variant.product.priceCents,
-        quantity: reqItem.quantity,
+        productoId: variant.producto.id,
+        varianteId: variant.id,
+        nombreProducto: variant.producto.nombre,
+        slugProducto: variant.producto.slug,
+        imagenProducto: variant.producto.imagenes[0]?.url ?? "",
+        talla: variant.talla,
+        precioUnitarioCentavos: variant.producto.precioCentavos,
+        cantidad: reqItem.quantity,
       });
     }
 
-    let discountCents = 0;
-    let shippingCents = STANDARD_SHIPPING_CENTS;
-    let totalCents = subtotalCents + shippingCents;
-    let appliedCouponCode: string | null = null;
+    let descuentoCentavos = 0;
+    let envioCentavos = STANDARD_SHIPPING_CENTS;
+    let totalCentavos = subtotalCentavos + envioCentavos;
+    let codigoCuponAplicado: string | null = null;
 
     const cleanCoupon = normalizeCouponCode(input.couponCode ?? "");
     if (cleanCoupon) {
-      const coupon = await tx.coupon.findUnique({
-        where: { code: cleanCoupon },
+      const coupon = await tx.cupon.findUnique({
+        where: { codigo: cleanCoupon },
       });
-      const evaluation = evaluateCoupon(coupon, cleanCoupon, subtotalCents);
+      const evaluation = evaluateCoupon(
+        coupon ? mapCoupon(coupon) : null,
+        cleanCoupon,
+        subtotalCentavos
+      );
       if (!evaluation.valid) {
         throw new OrderDomainError(
           evaluation.error ?? "Cupón inválido.",
           400
         );
       }
-      discountCents = evaluation.discountCents;
-      shippingCents = evaluation.shippingCents;
-      totalCents = evaluation.totalCents;
-      appliedCouponCode = evaluation.code;
+      descuentoCentavos = evaluation.discountCents;
+      envioCentavos = evaluation.shippingCents;
+      totalCentavos = evaluation.totalCents;
+      codigoCuponAplicado = evaluation.code;
     }
 
-    const orderNumber = generateOrderNumber();
+    const numeroPedido = generateOrderNumber();
 
-    const order = await tx.order.create({
+    const order = await tx.pedido.create({
       data: {
-        orderNumber,
-        userId,
-        status: "pendiente",
-        subtotalCents,
-        discountCents,
-        shippingCents,
-        totalCents,
-        couponCode: appliedCouponCode,
-        customerName: input.customerName,
-        customerEmail: input.customerEmail,
-        customerPhone: input.customerPhone,
-        shippingAddress: input.shippingAddress,
-        shippingCity: input.shippingCity,
-        shippingPostal: input.shippingPostal ?? "",
-        shippingCountry: input.shippingCountry,
-        notes: input.notes ?? "",
+        numeroPedido,
+        usuarioId: userId,
+        estado: "pendiente",
+        subtotalCentavos,
+        descuentoCentavos,
+        envioCentavos,
+        totalCentavos,
+        codigoCupon: codigoCuponAplicado,
+        nombreCliente: input.customerName,
+        correoCliente: input.customerEmail,
+        telefonoCliente: input.customerPhone,
+        direccionEnvio: input.shippingAddress,
+        ciudadEnvio: input.shippingCity,
+        codigoPostalEnvio: input.shippingPostal ?? "",
+        paisEnvio: input.shippingCountry,
+        notas: input.notes ?? "",
         items: {
           create: orderItemsData,
         },
@@ -162,6 +167,6 @@ export async function createAtomicOrder(
       },
     });
 
-    return order;
+    return mapOrder(order);
   });
 }
