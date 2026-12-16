@@ -22,6 +22,10 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { CATEGORIES, CATEGORY_TREE, type CategoryName } from "@/lib/format";
+import {
+  DEFAULT_STORE_CONFIG,
+  type MappedStoreConfig,
+} from "@/modules/settings/types";
 
 interface NavBrand {
   slug: string;
@@ -49,7 +53,7 @@ function buildCategoryHref(category: string, subcategory?: string): string {
   return `/tienda?${params.toString()}`;
 }
 
-function BrandEmblem({ className }: { className?: string }) {
+export function BrandEmblem({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 36 22"
@@ -71,7 +75,12 @@ function BrandEmblem({ className }: { className?: string }) {
   );
 }
 
-export function Navbar() {
+export function Navbar({
+  storeConfig,
+}: {
+  storeConfig?: MappedStoreConfig;
+}) {
+  const config = storeConfig ?? DEFAULT_STORE_CONFIG;
   const pathname = usePathname();
   const router = useRouter();
   const { user, loading } = useAuth();
@@ -216,7 +225,7 @@ export function Navbar() {
       <div className="hidden h-9 items-center border-b border-white/[0.06] bg-[#111111] text-[12px] text-neutral-300 md:flex">
         <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-6 lg:px-10">
           <p className="font-medium tracking-[0.04em] text-neutral-400">
-            Tu Punto Deportivo · Tienda Multimarca
+            {config.storeName} · {config.tagline}
           </p>
 
           <div className="flex items-center gap-3 font-medium">
@@ -290,16 +299,24 @@ export function Navbar() {
       {/* 2. Sticky Main Navigation Bar */}
       <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#080808]/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
-          {/* Left: Custom Geometric Athletic Emblem + TU PUNTO */}
+          {/* Left: Custom Logo or Geometric Athletic Emblem + Short Name */}
           <Link
             href="/"
-            aria-label="Tu Punto Deportivo - Inicio"
+            aria-label={`${config.storeName} - Inicio`}
             aria-current={pathname === "/" ? "page" : undefined}
             className="group inline-flex shrink-0 items-center gap-2.5 text-white focus-visible:rounded-sm"
           >
-            <BrandEmblem className="h-5 w-8 text-white transition-opacity duration-200 group-hover:opacity-75" />
+            {config.logoUrl ? (
+              <img
+                src={config.logoUrl}
+                alt={config.storeName}
+                className="h-7 w-auto max-w-[140px] object-contain"
+              />
+            ) : (
+              <BrandEmblem className="h-5 w-8 text-white transition-opacity duration-200 group-hover:opacity-75" />
+            )}
             <span className="font-display text-xl font-extrabold uppercase tracking-[0.12em] text-white sm:text-[1.35rem]">
-              TU PUNTO
+              {config.shortName}
             </span>
           </Link>
 
@@ -487,7 +504,7 @@ export function Navbar() {
               aria-label={
                 user
                   ? `Mi cuenta (${user.name})`
-                  : "Iniciar sesión en Tu Punto Deportivo"
+                  : `Iniciar sesión en ${config.storeName}`
               }
               className="inline-flex h-10 w-10 items-center justify-center rounded-full text-neutral-200 transition-colors hover:bg-white/10 hover:text-white"
             >
@@ -507,7 +524,13 @@ export function Navbar() {
                 aria-hidden="true"
               />
               {itemCount > 0 ? (
-                <span className="absolute right-0.5 top-0.5 inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-white px-1 text-[10px] font-bold leading-none tabular-nums text-[#080808]">
+                <span
+                  className="absolute right-0.5 top-0.5 inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full px-1 text-[10px] font-bold leading-none tabular-nums"
+                  style={{
+                    backgroundColor: "var(--brand-accent)",
+                    color: "var(--brand-accent-fg)",
+                  }}
+                >
                   {itemCount}
                 </span>
               ) : null}

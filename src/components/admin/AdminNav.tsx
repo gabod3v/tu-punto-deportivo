@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   LayoutDashboard,
   Package,
+  Palette,
   ShoppingBag,
 } from "lucide-react";
 
@@ -26,6 +27,12 @@ const ADMIN_TABS = [
     href: "/admin/pedidos",
     label: "Pedidos",
     icon: ShoppingBag,
+    exact: false,
+  },
+  {
+    href: "/admin/apariencia",
+    label: "Apariencia y marca",
+    icon: Palette,
     exact: false,
   },
 ] as const;

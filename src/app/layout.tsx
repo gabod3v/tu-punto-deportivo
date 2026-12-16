@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Barlow_Condensed, Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/layout/Providers";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { getStoreConfig } from "@/modules/settings/service";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -20,26 +21,43 @@ const barlowCondensed = Barlow_Condensed({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Tu Punto Deportivo | Indumentaria Técnica de Alto Rendimiento",
-    template: "%s | Tu Punto Deportivo",
-  },
-  description:
-    "Tienda online de indumentaria deportiva técnica para running, training y outdoor. Materiales ultraligeros, stock en tiempo real y envíos rápidos.",
-};
+export const dynamic = "force-dynamic";
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export async function generateMetadata(): Promise<Metadata> {
+  const storeConfig = await getStoreConfig();
+  return {
+    title: {
+      default: `${storeConfig.storeName} | ${storeConfig.tagline}`,
+      template: `%s | ${storeConfig.storeName}`,
+    },
+    description: storeConfig.footerDescription,
+  };
+}
+
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const storeConfig = await getStoreConfig();
+
   return (
     <html
       lang="es"
       className={`dark ${inter.variable} ${barlowCondensed.variable}`}
+      style={
+        {
+          "--brand-accent": storeConfig.tokens.accent,
+          "--brand-accent-fg": storeConfig.tokens.accentFg,
+          "--brand-accent-hover": storeConfig.tokens.accentHover,
+        } as CSSProperties
+      }
     >
       <body className="min-h-screen bg-[#080808] font-sans text-white antialiased selection:bg-white selection:text-[#080808]">
         <Providers>
-          <Navbar />
+          <Navbar storeConfig={storeConfig} />
           <main className="min-h-[calc(100svh-4rem)]">{children}</main>
-          <Footer />
+          <Footer storeConfig={storeConfig} />
         </Providers>
       </body>
     </html>

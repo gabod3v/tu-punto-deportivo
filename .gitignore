@@ -24,3 +24,7 @@ npm-debug.log*
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts
+
+# Uploaded client brand assets
+/public/uploads/*
+!/public/uploads/.gitkeep

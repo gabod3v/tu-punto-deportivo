@@ -137,3 +137,23 @@ model ItemPedido {
 
   @@map("items_pedido")
 }
+
+model ConfiguracionTienda {
+  id               String   @id @default("principal")
+  nombreTienda     String   @default("Tu Punto Deportivo") @map("nombre_tienda")
+  nombreCorto      String   @default("TU PUNTO") @map("nombre_corto")
+  eslogan          String   @default("Tienda Multimarca")
+  descripcionPie   String   @default("Curaduría multimarca de indumentaria, calzado y equipamiento técnico para entrenamiento y competición.") @map("descripcion_pie")
+  logoUrl          String   @default("") @map("logo_url")
+  colorAcento      String   @default("#FFFFFF") @map("color_acento")
+  heroEtiqueta     String   @default("DISTRIBUIDORA MULTIMARCA · COLECCIÓN OFICIAL") @map("hero_etiqueta")
+  heroTitulo       String   @default("LAS MEJORES MARCAS. UN SOLO PUNTO.") @map("hero_titulo")
+  heroSubtitulo    String   @default("Curaduría deportiva de Nike, Adidas, On Cloud, Puma, Under Armour y New Balance.") @map("hero_subtitulo")
+  heroImagenUrl    String   @default("/images/campaigns/hero-main.jpg") @map("hero_imagen_url")
+  whatsappContacto String   @default("") @map("whatsapp_contacto")
+  instagramUrl     String   @default("") @map("instagram_url")
+  correoSoporte    String   @default("soporte@tupuntodeportivo.test") @map("correo_soporte")
+  actualizadoEn    DateTime @updatedAt @map("actualizado_en")
+
+  @@map("configuracion_tienda")
+}
