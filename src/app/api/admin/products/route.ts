@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { mapProduct } from "@/modules/db/mappers";
 import { createProductSchema, slugify } from "@/modules/admin/schemas";
 
 async function requireAdmin() {
@@ -24,15 +25,15 @@ export async function GET() {
   const denied = await requireAdmin();
   if (denied) return denied;
 
-  const products = await prisma.product.findMany({
+  const products = await prisma.producto.findMany({
     include: {
-      images: { orderBy: { sortOrder: "asc" } },
-      variants: { orderBy: { id: "asc" } },
+      imagenes: { orderBy: { orden: "asc" } },
+      variantes: { orderBy: { id: "asc" } },
     },
-    orderBy: { createdAt: "desc" },
+    orderBy: { creadoEn: "desc" },
   });
 
-  return NextResponse.json({ products });
+  return NextResponse.json({ products: products.map(mapProduct) });
 }
 
 export async function POST(request: Request) {
@@ -57,7 +58,7 @@ export async function POST(request: Request) {
     const baseSlug = data.slug ? slugify(data.slug) : slugify(data.name);
     let finalSlug = baseSlug || `producto-${Date.now()}`;
 
-    const slugConflict = await prisma.product.findUnique({
+    const slugConflict = await prisma.producto.findUnique({
       where: { slug: finalSlug },
     });
     if (slugConflict) {
@@ -69,28 +70,28 @@ export async function POST(request: Request) {
       .toUpperCase()
       .slice(0, 6);
 
-    const product = await prisma.product.create({
+    const product = await prisma.producto.create({
       data: {
-        name: data.name,
+        nombre: data.name,
         slug: finalSlug,
-        subtitle: data.subtitle,
-        description: data.description,
-        category: data.category,
-        priceCents: data.priceCents,
-        colorway: data.colorway,
-        accentHex: data.accentHex,
-        featured: data.featured,
-        active: data.active,
-        images: {
+        subtitulo: data.subtitle,
+        descripcion: data.description,
+        categoria: data.category,
+        precioCentavos: data.priceCents,
+        color: data.colorway,
+        colorAcento: data.accentHex,
+        destacado: data.featured,
+        activo: data.active,
+        imagenes: {
           create: data.images.map((img, index) => ({
             url: img.url,
-            alt: img.alt,
-            sortOrder: img.sortOrder ?? index,
+            textoAlt: img.alt,
+            orden: img.sortOrder ?? index,
           })),
         },
-        variants: {
+        variantes: {
           create: data.variants.map((v) => ({
-            size: v.size.toUpperCase(),
+            talla: v.size.toUpperCase(),
             stock: v.stock,
             sku:
               v.sku ||
@@ -101,12 +102,12 @@ export async function POST(request: Request) {
         },
       },
       include: {
-        images: { orderBy: { sortOrder: "asc" } },
-        variants: { orderBy: { id: "asc" } },
+        imagenes: { orderBy: { orden: "asc" } },
+        variantes: { orderBy: { id: "asc" } },
       },
     });
 
-    return NextResponse.json({ product }, { status: 201 });
+    return NextResponse.json({ product: mapProduct(product) }, { status: 201 });
   } catch (error) {
     console.error("[api/admin/products POST]", error);
     return NextResponse.json(

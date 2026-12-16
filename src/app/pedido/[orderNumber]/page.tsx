@@ -10,6 +10,7 @@ import {
   User,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { mapOrder } from "@/modules/db/mappers";
 import {
   formatOrderDate,
   formatUSD,
@@ -37,14 +38,16 @@ export default async function OrderConfirmationPage({
 }: OrderConfirmationPageProps) {
   const { orderNumber } = await params;
 
-  const order = await prisma.order.findUnique({
-    where: { orderNumber },
+  const rawOrder = await prisma.pedido.findUnique({
+    where: { numeroPedido: orderNumber },
     include: { items: true },
   });
 
-  if (!order) {
+  if (!rawOrder) {
     notFound();
   }
+
+  const order = mapOrder(rawOrder);
 
   const statusMeta = ORDER_STATUS_META[order.status] ?? {
     label: order.status,

@@ -14,12 +14,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ variants: {} }, { status: 400 });
     }
 
-    const variants = await prisma.productVariant.findMany({
+    const variants = await prisma.varianteProducto.findMany({
       where: { id: { in: parsed.data.variantIds } },
       include: {
-        product: {
+        producto: {
           include: {
-            images: { orderBy: { sortOrder: "asc" }, take: 1 },
+            imagenes: { orderBy: { orden: "asc" }, take: 1 },
           },
         },
       },
@@ -41,12 +41,12 @@ export async function POST(request: Request) {
     for (const v of variants) {
       map[v.id] = {
         stock: v.stock,
-        priceCents: v.product.priceCents,
-        active: v.product.active,
-        productName: v.product.name,
-        productSlug: v.product.slug,
-        imageUrl: v.product.images[0]?.url ?? "",
-        size: v.size,
+        priceCents: v.producto.precioCentavos,
+        active: v.producto.activo,
+        productName: v.producto.nombre,
+        productSlug: v.producto.slug,
+        imageUrl: v.producto.imagenes[0]?.url ?? "",
+        size: v.talla,
       };
     }
 

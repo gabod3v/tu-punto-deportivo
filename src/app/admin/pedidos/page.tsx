@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { mapOrder } from "@/modules/db/mappers";
 import {
   OrderManager,
   type AdminOrder,
@@ -7,15 +8,15 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function AdminOrdersPage() {
-  const orders = await prisma.order.findMany({
+  const rawOrders = await prisma.pedido.findMany({
     include: {
       items: true,
-      user: { select: { id: true, name: true, email: true } },
+      usuario: { select: { id: true, nombre: true, correo: true } },
     },
-    orderBy: { createdAt: "desc" },
+    orderBy: { creadoEn: "desc" },
   });
 
-  const serializedOrders: AdminOrder[] = orders.map((order) => ({
+  const serializedOrders: AdminOrder[] = rawOrders.map(mapOrder).map((order) => ({
     id: order.id,
     orderNumber: order.orderNumber,
     status: order.status,
@@ -34,13 +35,7 @@ export default async function AdminOrdersPage() {
     notes: order.notes,
     createdAt: order.createdAt.toISOString(),
     updatedAt: order.updatedAt.toISOString(),
-    user: order.user
-      ? {
-          id: order.user.id,
-          name: order.user.name,
-          email: order.user.email,
-        }
-      : null,
+    user: order.user ?? null,
     items: order.items.map((item) => ({
       id: item.id,
       productName: item.productName,

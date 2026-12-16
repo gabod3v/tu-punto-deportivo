@@ -8,26 +8,30 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { mapOrder, mapProduct } from "@/modules/db/mappers";
 import { formatOrderDate, formatUSD, ORDER_STATUS_META } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminOverviewPage() {
-  const [products, orders] = await Promise.all([
-    prisma.product.findMany({
+  const [rawProducts, rawOrders] = await Promise.all([
+    prisma.producto.findMany({
       include: {
-        variants: { orderBy: { id: "asc" } },
-        images: { orderBy: { sortOrder: "asc" }, take: 1 },
+        variantes: { orderBy: { id: "asc" } },
+        imagenes: { orderBy: { orden: "asc" }, take: 1 },
       },
-      orderBy: { createdAt: "desc" },
+      orderBy: { creadoEn: "desc" },
     }),
-    prisma.order.findMany({
+    prisma.pedido.findMany({
       include: {
         items: true,
       },
-      orderBy: { createdAt: "desc" },
+      orderBy: { creadoEn: "desc" },
     }),
   ]);
+
+  const products = rawProducts.map(mapProduct);
+  const orders = rawOrders.map(mapOrder);
 
   const activeProductsCount = products.filter((p) => p.active).length;
   const totalProductsCount = products.length;

@@ -19,7 +19,9 @@ export async function POST(request: Request) {
     }
 
     const { name, email, password } = parsed.data;
-    const existing = await prisma.user.findUnique({ where: { email } });
+    const existing = await prisma.usuario.findUnique({
+      where: { correo: email },
+    });
     if (existing) {
       return NextResponse.json(
         { error: "Ya existe una cuenta registrada con ese correo electrónico." },
@@ -27,20 +29,20 @@ export async function POST(request: Request) {
       );
     }
 
-    const passwordHash = await hashPassword(password);
-    const user = await prisma.user.create({
+    const claveHash = await hashPassword(password);
+    const user = await prisma.usuario.create({
       data: {
-        name,
-        email,
-        passwordHash,
-        role: "CUSTOMER",
+        nombre: name,
+        correo: email,
+        claveHash,
+        rol: "CLIENTE",
       },
     });
 
     await setSessionCookie({
       userId: user.id,
-      email: user.email,
-      name: user.name,
+      email: user.correo,
+      name: user.nombre,
       role: "CUSTOMER",
     });
 
@@ -48,9 +50,9 @@ export async function POST(request: Request) {
       {
         user: {
           id: user.id,
-          name: user.name,
-          email: user.email,
-          role: user.role,
+          name: user.nombre,
+          email: user.correo,
+          role: "CUSTOMER",
         },
       },
       { status: 201 }
