@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+
+  --color-obsidian: #07080B;
+  --color-surface: #101218;
+  --color-card: #141720;
+  --color-volt: #C6FF00;
+  --color-crimson: #F43F5E;
+  --color-glacial: #38BDF8;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: #07080B;
+    color: #F5F7FA;
+  }
+
+  body {
+    background-color: #07080B;
+    color: #F5F7FA;
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid #C6FF00;
+    outline-offset: 2px;
+  }
+}
+
+/* Sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #07080B;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(198, 255, 0, 0.55);
+}
+
+/* Native <dialog> cart drawer baseline (never set unconditional display on dialog) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(7, 8, 11, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.cart-dialog {
+  margin: 0;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  width: min(100vw, 28rem);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: visible;
+}
+
+.cart-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes cart-drawer-slide-in {
+  from {
+    opacity: 0;
+    transform: translate3d(2.5rem, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cart-backdrop-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cart-dialog[open] {
+    animation: cart-drawer-slide-in 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .cart-dialog[open]::backdrop {
+    animation: cart-backdrop-fade-in 220ms ease-out forwards;
+  }
+}
+
+/* Tactile microinteraction utilities */
+.btn-volt {
+  background-color: #C6FF00;
+  color: #07080B;
+  font-weight: 700;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    box-shadow 220ms ease;
+}
+
+.btn-volt:hover:not(:disabled) {
+  background-color: #d6ff47;
+  box-shadow: 0 0 28px rgba(198, 255, 0, 0.32);
+  transform: translateY(-1px);
+}
+
+.btn-volt:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+.btn-volt:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.card-lift {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 260ms ease;
+}
+
+.card-lift:hover {
+  transform: translateY(-4px);
+  border-color: rgba(198, 255, 0, 0.35);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-volt,
+  .card-lift {
+    transition: none;
+  }
+
+  .btn-volt:hover:not(:disabled),
+  .btn-volt:active:not(:disabled),
+  .card-lift:hover {
+    transform: none;
+  }
+}
+
+/* Technical grid backdrop pattern */
+.bg-tech-grid {
+  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Hide scrollbars cleanly for horizontal touch carousels */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
