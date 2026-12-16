@@ -37,7 +37,7 @@ export const ORDER_STATUS_META: Record<
   entregado: {
     label: "Entregado",
     badgeClass:
-      "bg-lime-400/15 text-lime-300 border border-lime-400/35",
+      "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30",
   },
 };
 

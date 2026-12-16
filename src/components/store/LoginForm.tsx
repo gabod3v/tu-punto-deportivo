@@ -35,9 +35,10 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const [touched, setTouched] = useState<{ email?: boolean; password?: boolean }>(
-    {}
-  );
+  const [touched, setTouched] = useState<{
+    email?: boolean;
+    password?: boolean;
+  }>({});
   const [errors, setErrors] = useState<{ email?: string; password?: string }>(
     {}
   );
@@ -133,7 +134,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
       {serverError ? (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-xl border border-rose-500/45 bg-rose-500/12 p-4 text-sm text-rose-100"
+          className="flex items-start gap-3 rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-100"
         >
           <AlertTriangle
             className="mt-0.5 h-4.5 w-4.5 shrink-0 text-rose-400"
@@ -150,7 +151,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
           <div>
             <label
               htmlFor="login-email"
-              className="mb-1.5 block text-sm font-medium text-white/85"
+              className="mb-1.5 block text-sm font-medium text-neutral-300"
             >
               Correo electrónico
             </label>
@@ -167,7 +168,8 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
-                if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                if (errors.email)
+                  setErrors((prev) => ({ ...prev, email: undefined }));
                 if (serverError) setServerError(null);
               }}
               onBlur={() => {
@@ -177,10 +179,10 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
               aria-invalid={Boolean(touched.email && errors.email)}
               aria-describedby={errors.email ? "login-email-error" : undefined}
               placeholder="cliente@orbita.test"
-              className={`min-h-[48px] w-full rounded-xl border bg-[#141720] px-4 text-base text-white placeholder:text-white/35 transition-colors focus:outline-none ${
+              className={`min-h-[48px] w-full rounded-xl border bg-[#181818] px-4 text-base text-white placeholder:text-neutral-500 transition-colors focus:outline-none ${
                 errors.email
                   ? "border-rose-500/70 focus:border-rose-400"
-                  : "border-white/12 focus:border-[#C6FF00]/65"
+                  : "border-white/[0.12] focus:border-white"
               }`}
             />
             {errors.email ? (
@@ -197,7 +199,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
           <div>
             <label
               htmlFor="login-password"
-              className="mb-1.5 block text-sm font-medium text-white/85"
+              className="mb-1.5 block text-sm font-medium text-neutral-300"
             >
               Contraseña
             </label>
@@ -229,10 +231,10 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
                   errors.password ? "login-password-error" : undefined
                 }
                 placeholder="Ingresa tu contraseña"
-                className={`min-h-[48px] w-full rounded-xl border bg-[#141720] pl-4 pr-12 text-base text-white placeholder:text-white/35 transition-colors focus:outline-none ${
+                className={`min-h-[48px] w-full rounded-xl border bg-[#181818] pl-4 pr-12 text-base text-white placeholder:text-neutral-500 transition-colors focus:outline-none ${
                   errors.password
                     ? "border-rose-500/70 focus:border-rose-400"
-                    : "border-white/12 focus:border-[#C6FF00]/65"
+                    : "border-white/[0.12] focus:border-white"
                 }`}
               />
               <button
@@ -242,7 +244,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
                   showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
                 }
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-2 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-white/55 transition-colors hover:bg-white/10 hover:text-white"
+                className="absolute right-2 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-white/10 hover:text-white"
               >
                 {showPassword ? (
                   <EyeOff className="h-4.5 w-4.5" aria-hidden="true" />
@@ -266,7 +268,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
         <button
           type="submit"
           disabled={submitting}
-          className="btn-volt flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm uppercase tracking-wider"
+          className="btn-nike flex min-h-[52px] w-full items-center justify-center gap-2 px-6 py-3.5 text-sm font-medium"
         >
           {submitting ? (
             <>
@@ -282,9 +284,9 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
         </button>
       </form>
 
-      {/* Quick demo account fills */}
-      <div className="rounded-2xl border border-white/10 bg-[#141720] p-4">
-        <p className="text-xs font-bold uppercase tracking-wider text-white/60">
+      {/* Subtle monochrome demo account fills */}
+      <div className="rounded-2xl border border-white/[0.08] bg-[#141414] p-4">
+        <p className="text-xs font-medium uppercase tracking-[0.14em] text-neutral-400">
           Acceso rápido de demostración
         </p>
         <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
@@ -293,32 +295,32 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
             onClick={() =>
               handleFillDemo("cliente@orbita.test", "cliente1234")
             }
-            className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/12 bg-[#101218] px-3 py-2 text-xs font-semibold text-white/85 transition-colors hover:border-[#C6FF00]/50 hover:text-[#C6FF00]"
+            className="flex min-h-[42px] items-center justify-center gap-2 rounded-full border border-white/[0.12] bg-[#181818] px-3 py-2 text-xs font-medium text-neutral-200 transition-colors hover:border-white/40 hover:text-white"
           >
-            <User className="h-3.5 w-3.5 text-[#C6FF00]" aria-hidden="true" />
+            <User className="h-3.5 w-3.5 text-neutral-400" aria-hidden="true" />
             Rellenar Cliente
           </button>
           <button
             type="button"
             onClick={() => handleFillDemo("admin@orbita.test", "admin1234")}
-            className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#C6FF00]/25 bg-[#C6FF00]/10 px-3 py-2 text-xs font-semibold text-[#C6FF00] transition-colors hover:border-[#C6FF00]/60 hover:bg-[#C6FF00]/20"
+            className="flex min-h-[42px] items-center justify-center gap-2 rounded-full border border-white/[0.18] bg-white/[0.06] px-3 py-2 text-xs font-medium text-white transition-colors hover:border-white/50 hover:bg-white/[0.12]"
           >
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            <ShieldCheck className="h-3.5 w-3.5 text-neutral-300" aria-hidden="true" />
             Rellenar Admin
           </button>
         </div>
-        <p className="mt-2.5 font-mono text-[11px] leading-relaxed text-white/45">
+        <p className="mt-2.5 font-mono text-[11px] leading-relaxed text-neutral-500">
           Cliente: cliente@orbita.test / cliente1234
           <br />
           Admin: admin@orbita.test / admin1234
         </p>
       </div>
 
-      <p className="text-center text-sm text-white/65">
+      <p className="text-center text-sm text-neutral-400">
         ¿Aún no tienes una cuenta?{" "}
         <Link
           href="/registro"
-          className="font-semibold text-[#C6FF00] transition-colors hover:text-[#d6ff47]"
+          className="font-medium text-white underline underline-offset-4 transition-colors hover:text-neutral-300"
         >
           Regístrate aquí
         </Link>

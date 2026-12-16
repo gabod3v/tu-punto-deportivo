@@ -77,39 +77,45 @@ export default async function AdminOverviewPage() {
 
   return (
     <div className="space-y-8">
-      {/* KPI Grid */}
+      {/* Monochrome KPI Grid */}
       <section aria-label="Indicadores clave">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-white/10 bg-[#141720] p-6">
+          <div className="rounded-2xl border border-white/[0.08] bg-[#111111] p-6">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-wider text-white/60">
+              <p className="text-xs font-medium uppercase tracking-[0.14em] text-neutral-400">
                 Productos activos
               </p>
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#C6FF00]/15 text-[#C6FF00]">
-                <Package className="h-4.5 w-4.5" aria-hidden="true" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#181818] text-neutral-300">
+                <Package className="h-4 w-4" aria-hidden="true" />
               </span>
             </div>
-            <p className="mt-4 font-display text-4xl font-extrabold text-white">
+            <p className="mt-4 text-3xl font-semibold tabular-nums text-white">
               {activeProductsCount}
             </p>
-            <p className="mt-1 text-xs text-white/55">
+            <p className="mt-1 text-xs text-neutral-500">
               de {totalProductsCount} en catálogo total
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-[#141720] p-6">
+          <div className="rounded-2xl border border-white/[0.08] bg-[#111111] p-6">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-wider text-white/60">
+              <p className="text-xs font-medium uppercase tracking-[0.14em] text-neutral-400">
                 Unidades en stock
               </p>
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
-                <Boxes className="h-4.5 w-4.5" aria-hidden="true" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#181818] text-neutral-300">
+                <Boxes className="h-4 w-4" aria-hidden="true" />
               </span>
             </div>
-            <p className="mt-4 font-display text-4xl font-extrabold text-white">
+            <p className="mt-4 text-3xl font-semibold tabular-nums text-white">
               {totalStockUnits}
             </p>
-            <p className="mt-1 text-xs text-amber-300">
+            <p
+              className={`mt-1 text-xs ${
+                lowStockAlerts.length > 0
+                  ? "text-amber-300"
+                  : "text-neutral-500"
+              }`}
+            >
               {lowStockAlerts.length === 0
                 ? "Sin variantes en stock bajo"
                 : `${lowStockAlerts.length} ${
@@ -120,20 +126,20 @@ export default async function AdminOverviewPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-[#141720] p-6">
+          <div className="rounded-2xl border border-white/[0.08] bg-[#111111] p-6">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-wider text-white/60">
+              <p className="text-xs font-medium uppercase tracking-[0.14em] text-neutral-400">
                 Pedidos totales
               </p>
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500/15 text-amber-300">
-                <ShoppingBag className="h-4.5 w-4.5" aria-hidden="true" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#181818] text-neutral-300">
+                <ShoppingBag className="h-4 w-4" aria-hidden="true" />
               </span>
             </div>
-            <p className="mt-4 font-display text-4xl font-extrabold text-white">
+            <p className="mt-4 text-3xl font-semibold tabular-nums text-white">
               {totalOrdersCount}
             </p>
-            <p className="mt-1 text-xs text-white/60">
-              <span className="font-semibold text-amber-300">
+            <p className="mt-1 text-xs text-neutral-400">
+              <span className="font-medium text-amber-300">
                 {pendingOrdersCount}
               </span>{" "}
               {pendingOrdersCount === 1
@@ -142,19 +148,19 @@ export default async function AdminOverviewPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-[#141720] p-6">
+          <div className="rounded-2xl border border-white/[0.08] bg-[#111111] p-6">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-wider text-white/60">
+              <p className="text-xs font-medium uppercase tracking-[0.14em] text-neutral-400">
                 Ingresos totales
               </p>
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-lime-400/15 text-[#C6FF00]">
-                <DollarSign className="h-4.5 w-4.5" aria-hidden="true" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#181818] text-emerald-400">
+                <DollarSign className="h-4 w-4" aria-hidden="true" />
               </span>
             </div>
-            <p className="mt-4 font-display text-4xl font-extrabold text-[#C6FF00]">
+            <p className="mt-4 text-3xl font-semibold tabular-nums text-white">
               {formatUSD(totalRevenueCents)}
             </p>
-            <p className="mt-1 text-xs text-white/55">
+            <p className="mt-1 text-xs text-neutral-500">
               Facturación acumulada en USD
             </p>
           </div>
@@ -166,21 +172,21 @@ export default async function AdminOverviewPage() {
         {/* Low-stock alerts */}
         <section
           aria-labelledby="low-stock-heading"
-          className="flex flex-col rounded-2xl border border-white/10 bg-[#141720] p-6"
+          className="flex flex-col rounded-2xl border border-white/[0.08] bg-[#111111] p-6"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15 text-amber-300">
+          <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-500/15 text-amber-300">
                 <AlertTriangle className="h-4 w-4" aria-hidden="true" />
               </span>
               <div>
                 <h2
                   id="low-stock-heading"
-                  className="font-display text-2xl font-bold uppercase tracking-wide text-white"
+                  className="text-lg font-medium tracking-tight text-white"
                 >
                   Alertas de stock bajo
                 </h2>
-                <p className="text-xs text-white/55">
+                <p className="text-xs text-neutral-500">
                   Tallas con 3 o menos unidades disponibles
                 </p>
               </div>
@@ -188,7 +194,7 @@ export default async function AdminOverviewPage() {
 
             <Link
               href="/admin/productos"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#C6FF00] transition-opacity hover:opacity-80"
+              className="inline-flex items-center gap-1 text-xs font-medium text-neutral-300 transition-colors hover:text-white"
             >
               <span>Gestionar stock</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -197,22 +203,22 @@ export default async function AdminOverviewPage() {
 
           {lowStockAlerts.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center py-10 text-center">
-              <p className="text-sm font-medium text-white/80">
+              <p className="text-sm font-medium text-neutral-200">
                 Todo el inventario tiene niveles saludables.
               </p>
-              <p className="mt-1 text-xs text-white/50">
+              <p className="mt-1 text-xs text-neutral-500">
                 No existen tallas con 3 o menos unidades en este momento.
               </p>
             </div>
           ) : (
-            <ul className="divide-y divide-white/10">
+            <ul className="divide-y divide-white/[0.08]">
               {lowStockAlerts.slice(0, 8).map((item) => (
                 <li
                   key={item.variantId}
                   className="flex items-center justify-between gap-4 py-3.5"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-[#101218]">
+                    <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-[#161616]">
                       {item.imageUrl ? (
                         <img
                           src={item.imageUrl}
@@ -222,12 +228,12 @@ export default async function AdminOverviewPage() {
                       ) : null}
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-white">
+                      <p className="truncate text-sm font-medium text-white">
                         {item.productName}
                       </p>
-                      <p className="text-xs text-white/55">
+                      <p className="text-xs text-neutral-500">
                         Talla{" "}
-                        <span className="font-semibold text-white/85">
+                        <span className="font-medium text-neutral-300">
                           {item.size}
                         </span>{" "}
                         · {item.sku}
@@ -236,10 +242,10 @@ export default async function AdminOverviewPage() {
                   </div>
 
                   <span
-                    className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-bold ${
+                    className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium ${
                       item.stock === 0
-                        ? "border-rose-500/40 bg-rose-500/15 text-rose-300"
-                        : "border-amber-500/35 bg-amber-500/15 text-amber-300"
+                        ? "border-rose-500/35 bg-rose-500/15 text-rose-300"
+                        : "border-amber-500/30 bg-amber-500/15 text-amber-300"
                     }`}
                   >
                     {item.stock === 0
@@ -252,10 +258,10 @@ export default async function AdminOverviewPage() {
           )}
 
           {lowStockAlerts.length > 8 ? (
-            <div className="mt-4 border-t border-white/10 pt-3 text-right">
+            <div className="mt-4 border-t border-white/[0.08] pt-3 text-right">
               <Link
                 href="/admin/productos"
-                className="text-xs font-semibold text-[#C6FF00] hover:underline"
+                className="text-xs font-medium text-white underline-offset-4 hover:underline"
               >
                 Ver las {lowStockAlerts.length} alertas en Productos →
               </Link>
@@ -266,21 +272,21 @@ export default async function AdminOverviewPage() {
         {/* Latest 5 orders */}
         <section
           aria-labelledby="latest-orders-heading"
-          className="flex flex-col rounded-2xl border border-white/10 bg-[#141720] p-6"
+          className="flex flex-col rounded-2xl border border-white/[0.08] bg-[#111111] p-6"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#C6FF00]/15 text-[#C6FF00]">
+          <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#181818] text-neutral-300">
                 <ShoppingBag className="h-4 w-4" aria-hidden="true" />
               </span>
               <div>
                 <h2
                   id="latest-orders-heading"
-                  className="font-display text-2xl font-bold uppercase tracking-wide text-white"
+                  className="text-lg font-medium tracking-tight text-white"
                 >
                   Últimos pedidos
                 </h2>
-                <p className="text-xs text-white/55">
+                <p className="text-xs text-neutral-500">
                   Actividad reciente de compras en tienda
                 </p>
               </div>
@@ -288,7 +294,7 @@ export default async function AdminOverviewPage() {
 
             <Link
               href="/admin/pedidos"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#C6FF00] transition-opacity hover:opacity-80"
+              className="inline-flex items-center gap-1 text-xs font-medium text-neutral-300 transition-colors hover:text-white"
             >
               <span>Ver todos</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -297,15 +303,15 @@ export default async function AdminOverviewPage() {
 
           {latestOrders.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center py-10 text-center">
-              <p className="text-sm font-medium text-white/80">
+              <p className="text-sm font-medium text-neutral-200">
                 Aún no se registran pedidos.
               </p>
-              <p className="mt-1 text-xs text-white/50">
+              <p className="mt-1 text-xs text-neutral-500">
                 Los pedidos confirmados aparecerán aquí en tiempo real.
               </p>
             </div>
           ) : (
-            <ul className="divide-y divide-white/10">
+            <ul className="divide-y divide-white/[0.08]">
               {latestOrders.map((order) => {
                 const statusMeta =
                   ORDER_STATUS_META[order.status] ??
@@ -322,16 +328,16 @@ export default async function AdminOverviewPage() {
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-sm font-bold text-white">
+                        <span className="font-mono text-sm font-semibold text-white">
                           {order.orderNumber}
                         </span>
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusMeta.badgeClass}`}
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${statusMeta.badgeClass}`}
                         >
                           {statusMeta.label}
                         </span>
                       </div>
-                      <p className="mt-1 truncate text-xs text-white/60">
+                      <p className="mt-1 truncate text-xs text-neutral-500">
                         {order.customerName} · {totalUnits}{" "}
                         {totalUnits === 1 ? "artículo" : "artículos"} ·{" "}
                         {formatOrderDate(order.createdAt)}
@@ -339,7 +345,7 @@ export default async function AdminOverviewPage() {
                     </div>
 
                     <div className="text-right">
-                      <p className="text-sm font-bold text-[#C6FF00]">
+                      <p className="text-sm font-medium tabular-nums text-white">
                         {formatUSD(order.totalCents)}
                       </p>
                     </div>
@@ -349,10 +355,10 @@ export default async function AdminOverviewPage() {
             </ul>
           )}
 
-          <div className="mt-auto border-t border-white/10 pt-4">
+          <div className="mt-auto border-t border-white/[0.08] pt-4">
             <Link
               href="/admin/pedidos"
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-[#C6FF00]/40 hover:bg-white/[0.08] hover:text-[#C6FF00]"
+              className="btn-nike-outline inline-flex min-h-[44px] w-full items-center justify-center gap-2 px-4 py-2 text-sm"
             >
               <span>Administrar estados de pedidos</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

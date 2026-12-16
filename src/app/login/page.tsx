@@ -18,21 +18,24 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     : sp.redirect;
 
   return (
-    <div className="mx-auto flex min-h-[calc(100svh-12rem)] max-w-md flex-col justify-center px-4 py-14 sm:px-6">
-      <div className="rounded-3xl border border-white/10 bg-[#101218] p-7 shadow-2xl sm:p-9">
-        <div className="mb-7">
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#C6FF00]">
-            Tu Punto Deportivo
-          </p>
-          <h1 className="mt-1.5 font-display text-4xl font-extrabold uppercase tracking-wide text-white">
-            Iniciar sesión
-          </h1>
-          <p className="mt-2 text-sm text-white/65">
-            Ingresa con tu correo para ver tu historial de pedidos o administrar el catálogo.
-          </p>
-        </div>
+    <div className="min-h-[calc(100svh-8rem)] bg-[#080808]">
+      <div className="mx-auto flex min-h-[calc(100svh-10rem)] max-w-md flex-col justify-center px-4 py-14 sm:px-6">
+        <div className="rounded-3xl border border-white/[0.08] bg-[#111111] p-7 sm:p-9">
+          <div className="mb-7">
+            <p className="text-xs font-medium uppercase tracking-[0.2em] text-neutral-500">
+              Tu Punto Deportivo · Member
+            </p>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">
+              Iniciar sesión
+            </h1>
+            <p className="mt-2 text-sm text-neutral-400">
+              Ingresa con tu correo para ver tu historial de pedidos o
+              administrar el catálogo.
+            </p>
+          </div>
 
-        <LoginForm redirectTo={redirectParam} />
+          <LoginForm redirectTo={redirectParam} />
+        </div>
       </div>
     </div>
   );
