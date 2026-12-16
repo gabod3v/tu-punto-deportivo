@@ -147,8 +147,11 @@ export function CartDrawer() {
           </div>
           <div className="mt-2.5 h-[3px] w-full overflow-hidden rounded-full bg-white/10">
             <div
-              className="h-full rounded-full bg-white transition-[width] duration-300"
-              style={{ width: `${freeShippingProgress}%` }}
+              className="h-full rounded-full transition-[width] duration-300"
+              style={{
+                width: `${freeShippingProgress}%`,
+                backgroundColor: "var(--brand-accent)",
+              }}
             />
           </div>
         </div>

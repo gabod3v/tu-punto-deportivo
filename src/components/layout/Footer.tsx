@@ -1,5 +1,9 @@
 import Link from "next/link";
-import { Globe } from "lucide-react";
+import { ExternalLink, Globe, Mail, MessageCircle } from "lucide-react";
+import {
+  DEFAULT_STORE_CONFIG,
+  type MappedStoreConfig,
+} from "@/modules/settings/types";
 
 const FOOTER_COLUMNS = [
   {
@@ -39,7 +43,43 @@ const FOOTER_COLUMNS = [
   },
 ];
 
-export function Footer() {
+function resolveWhatsappLink(raw: string): { href: string; label: string } | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (/^https?:\/\//i.test(trimmed)) {
+    return { href: trimmed, label: "WhatsApp" };
+  }
+  const digits = trimmed.replace(/\D/g, "");
+  if (digits.length >= 6) {
+    return { href: `https://wa.me/${digits}`, label: `WhatsApp · ${trimmed}` };
+  }
+  return { href: `tel:${trimmed}`, label: trimmed };
+}
+
+function resolveInstagramLink(raw: string): { href: string; label: string } | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (/^https?:\/\//i.test(trimmed)) {
+    return { href: trimmed, label: "Instagram" };
+  }
+  const handle = trimmed.replace(/^@/, "");
+  return {
+    href: `https://instagram.com/${handle}`,
+    label: `Instagram · @${handle}`,
+  };
+}
+
+export function Footer({
+  storeConfig,
+}: {
+  storeConfig?: MappedStoreConfig;
+}) {
+  const config = storeConfig ?? DEFAULT_STORE_CONFIG;
+  const whatsappLink = resolveWhatsappLink(config.whatsapp);
+  const instagramLink = resolveInstagramLink(config.instagram);
+  const supportEmail = config.supportEmail.trim();
+  const hasContactLinks = Boolean(whatsappLink || instagramLink || supportEmail);
+
   return (
     <footer className="border-t border-white/[0.08] bg-[#111111] text-neutral-400">
       <div className="mx-auto max-w-[1440px] px-4 pb-10 pt-16 sm:px-6 lg:px-10">
@@ -63,18 +103,68 @@ export function Footer() {
             </div>
           ))}
 
-          {/* 4th Column: Multi-Brand Positioning + Region */}
-          <div className="flex flex-col justify-between gap-8 lg:col-span-3">
+          {/* 4th Column: Store Identity, Contact Links & Region */}
+          <div className="flex flex-col justify-between gap-6 lg:col-span-3">
             <div>
               <h2 className="text-sm font-medium text-white">
-                Tu Punto Deportivo
+                {config.storeName}
               </h2>
               <p className="mt-5 text-sm leading-relaxed text-neutral-400">
-                Tienda multimarca de alto rendimiento con curaduría oficial de
-                Nike, Adidas, Puma, Under Armour, New Balance y On Cloud.
-                Indumentaria técnica, calzado y equipamiento con stock real por
-                talla.
+                {config.footerDescription}
               </p>
+
+              {hasContactLinks ? (
+                <ul className="mt-5 space-y-2.5 text-xs">
+                  {whatsappLink ? (
+                    <li>
+                      <a
+                        href={whatsappLink.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 text-neutral-300 transition-colors hover:text-white"
+                      >
+                        <MessageCircle
+                          className="h-3.5 w-3.5 shrink-0 text-neutral-400"
+                          aria-hidden="true"
+                        />
+                        <span>{whatsappLink.label}</span>
+                      </a>
+                    </li>
+                  ) : null}
+
+                  {instagramLink ? (
+                    <li>
+                      <a
+                        href={instagramLink.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 text-neutral-300 transition-colors hover:text-white"
+                      >
+                        <ExternalLink
+                          className="h-3.5 w-3.5 shrink-0 text-neutral-400"
+                          aria-hidden="true"
+                        />
+                        <span>{instagramLink.label}</span>
+                      </a>
+                    </li>
+                  ) : null}
+
+                  {supportEmail ? (
+                    <li>
+                      <a
+                        href={`mailto:${supportEmail}`}
+                        className="inline-flex items-center gap-2 text-neutral-300 transition-colors hover:text-white"
+                      >
+                        <Mail
+                          className="h-3.5 w-3.5 shrink-0 text-neutral-400"
+                          aria-hidden="true"
+                        />
+                        <span className="break-all">{supportEmail}</span>
+                      </a>
+                    </li>
+                  ) : null}
+                </ul>
+              ) : null}
             </div>
 
             <div className="inline-flex items-center gap-2 text-xs font-medium text-neutral-300">
@@ -86,9 +176,9 @@ export function Footer() {
 
         {/* Clean Bottom Legal Bar */}
         <div className="mt-14 flex flex-col justify-between gap-4 border-t border-white/[0.08] pt-6 text-xs text-neutral-500 sm:flex-row sm:items-center">
-          <p>Distribuidora deportiva multimarca · Envíos en USD</p>
+          <p>{config.tagline} · Envíos en USD</p>
           <p className="shrink-0 text-neutral-500">
-            © {new Date().getFullYear()} Tu Punto Deportivo. Todos los derechos
+            © {new Date().getFullYear()} {config.storeName}. Todos los derechos
             reservados.
           </p>
         </div>

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { ShieldAlert, ShieldCheck, Store, User } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { AdminNav } from "@/components/admin/AdminNav";
+import { getStoreConfig } from "@/modules/settings/service";
 
 export const metadata: Metadata = {
   title: "Administración",
@@ -17,7 +18,10 @@ export default async function AdminLayout({
 }: {
   children: ReactNode;
 }) {
-  const session = await getSession();
+  const [session, storeConfig] = await Promise.all([
+    getSession(),
+    getStoreConfig(),
+  ]);
 
   if (!session) {
     redirect("/login?redirect=/admin");
@@ -71,11 +75,14 @@ export default async function AdminLayout({
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-xs font-medium uppercase tracking-[0.2em] text-neutral-500">
-                Centro de control
+                Centro de control · {storeConfig.storeName}
               </p>
               <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
                 Panel de administración
               </h1>
+              <p className="mt-1 text-xs text-neutral-400">
+                {storeConfig.storeName} · {storeConfig.tagline}
+              </p>
             </div>
 
             <div className="inline-flex items-center gap-3 self-start rounded-full border border-white/[0.1] bg-[#161616] py-2 pl-2.5 pr-5 sm:self-auto">

@@ -6,6 +6,45 @@ const prisma = new PrismaClient();
 async function main() {
   console.log("[seed] Iniciando carga de datos de Tu Punto Deportivo...");
 
+  await prisma.configuracionTienda.upsert({
+    where: { id: "principal" },
+    update: {
+      nombreTienda: "Tu Punto Deportivo",
+      nombreCorto: "TU PUNTO",
+      eslogan: "Tienda Multimarca",
+      descripcionPie:
+        "Curaduría multimarca de indumentaria, calzado y equipamiento técnico para entrenamiento y competición.",
+      logoUrl: "",
+      colorAcento: "#FFFFFF",
+      heroEtiqueta: "DISTRIBUIDORA MULTIMARCA · COLECCIÓN OFICIAL",
+      heroTitulo: "LAS MEJORES MARCAS. UN SOLO PUNTO.",
+      heroSubtitulo:
+        "Curaduría deportiva de Nike, Adidas, On Cloud, Puma, Under Armour y New Balance.",
+      heroImagenUrl: "/images/campaigns/hero-main.jpg",
+      whatsappContacto: "",
+      instagramUrl: "",
+      correoSoporte: "soporte@tupuntodeportivo.test",
+    },
+    create: {
+      id: "principal",
+      nombreTienda: "Tu Punto Deportivo",
+      nombreCorto: "TU PUNTO",
+      eslogan: "Tienda Multimarca",
+      descripcionPie:
+        "Curaduría multimarca de indumentaria, calzado y equipamiento técnico para entrenamiento y competición.",
+      logoUrl: "",
+      colorAcento: "#FFFFFF",
+      heroEtiqueta: "DISTRIBUIDORA MULTIMARCA · COLECCIÓN OFICIAL",
+      heroTitulo: "LAS MEJORES MARCAS. UN SOLO PUNTO.",
+      heroSubtitulo:
+        "Curaduría deportiva de Nike, Adidas, On Cloud, Puma, Under Armour y New Balance.",
+      heroImagenUrl: "/images/campaigns/hero-main.jpg",
+      whatsappContacto: "",
+      instagramUrl: "",
+      correoSoporte: "soporte@tupuntodeportivo.test",
+    },
+  });
+
   const clientHash = await bcrypt.hash("cliente1234", 10);
   const adminHash = await bcrypt.hash("admin1234", 10);
 

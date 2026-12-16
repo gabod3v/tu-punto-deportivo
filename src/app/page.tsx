@@ -2,6 +2,7 @@ import {
   getAllBrandsWithCount,
   getFilteredProducts,
 } from "@/modules/catalog/queries";
+import { getStoreConfig } from "@/modules/settings/service";
 import { HeroShowcase } from "@/components/landing/HeroShowcase";
 import { BrandStrip } from "@/components/landing/BrandStrip";
 import {
@@ -17,9 +18,10 @@ import { PinnedGarmentStage } from "@/components/landing/PinnedGarmentStage";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [allProducts, brands] = await Promise.all([
+  const [allProducts, brands, storeConfig] = await Promise.all([
     getFilteredProducts({ sort: "featured" }),
     getAllBrandsWithCount(),
+    getStoreConfig(),
   ]);
 
   const featuredProducts = allProducts.filter((product) => product.featured);
@@ -53,7 +55,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <HeroShowcase />
+      <HeroShowcase config={storeConfig} />
       <BrandStrip brands={brands} />
       <FeaturedCampaignGrid />
       <HorizontalGallery products={galleryProducts} />

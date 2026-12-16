@@ -5,16 +5,18 @@ import {
   Boxes,
   DollarSign,
   Package,
+  Palette,
   ShoppingBag,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { mapOrder, mapProduct } from "@/modules/db/mappers";
 import { formatOrderDate, formatUSD, ORDER_STATUS_META } from "@/lib/format";
+import { getStoreConfig } from "@/modules/settings/service";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminOverviewPage() {
-  const [rawProducts, rawOrders] = await Promise.all([
+  const [rawProducts, rawOrders, storeConfig] = await Promise.all([
     prisma.producto.findMany({
       include: {
         marca: true,
@@ -29,6 +31,7 @@ export default async function AdminOverviewPage() {
       },
       orderBy: { creadoEn: "desc" },
     }),
+    getStoreConfig(),
   ]);
 
   const products = rawProducts.map(mapProduct);
@@ -165,6 +168,51 @@ export default async function AdminOverviewPage() {
               Facturación acumulada en USD
             </p>
           </div>
+        </div>
+      </section>
+
+      {/* White-Label Appearance Quick Card */}
+      <section aria-label="Personalización de apariencia y marca">
+        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#111111] p-6 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/[0.1] bg-[#181818] text-white">
+              <Palette className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h2 className="text-base font-medium text-white">
+                  Apariencia y marca blanca
+                </h2>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-[#181818] px-2.5 py-0.5 text-xs text-neutral-300">
+                  <span
+                    aria-hidden="true"
+                    className="h-2.5 w-2.5 rounded-full border border-white/25"
+                    style={{
+                      backgroundColor: storeConfig.tokens.accent,
+                      forcedColorAdjust: "none",
+                    }}
+                  />
+                  <span className="font-mono">{storeConfig.tokens.accent}</span>
+                </span>
+              </div>
+              <p className="mt-1 text-sm text-neutral-400">
+                Marca activa:{" "}
+                <strong className="font-medium text-white">
+                  {storeConfig.storeName}
+                </strong>{" "}
+                ({storeConfig.shortName}) · Configura identidad, logo, color de
+                acento con validación WCAG y portada principal.
+              </p>
+            </div>
+          </div>
+
+          <Link
+            href="/admin/apariencia"
+            className="btn-nike-outline inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 px-5 py-2.5 text-sm"
+          >
+            <span>Personalizar marca</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
       </section>
 
