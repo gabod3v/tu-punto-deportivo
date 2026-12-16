@@ -82,13 +82,13 @@ Cualquier código inexistente o que no cumpla la condición muestra un mensaje d
 - **Resumen (`/admin`)**: métricas de catálogo, alertas de stock bajo, pedidos totales/pendientes e ingresos.
 - **Productos y Stock (`/admin/productos`)**: crear, editar y eliminar productos, y actualizar el stock por talla al instante.
 - **Pedidos (`/admin/pedidos`)**: consultar pedidos con detalle de ítems y cambiar el estado (`pendiente`, `enviado`, `entregado`).
-- **Apariencia y Marca (`/admin/apariencia`)**: personalización white-label en vivo con vista previa instantánea (nombre comercial, nombre corto, eslogan, logotipo propio o isotipo geométrico, color de acento con validación WCAG ≥ 4.5:1 sobre `#080808`, titulares/fotografía del Hero y enlaces de contacto).
+- **Apariencia y Marca (`/admin/apariencia`)**: motor de temas white-label en vivo con selector de **Modo Oscuro** o **Modo Claro**, 8 paletas completas curadas (4 oscuras + 4 claras), personalización granular de **5 roles de color** (`fondo`, `superficie`, `primario`, `secundario`, `barra superior`) con validación de luminancia y contraste WCAG en tiempo real, logotipo propio o isotipo geométrico, titulares/fotografía del Hero y enlaces de contacto.
 
 ---
 
 ## Modo White-Label: Configurar para un Nuevo Cliente
 
-Este repositorio está diseñado como **plantilla de e-commerce deportivo white-label**. La base oscura editorial (`#080808` / `#111111` / `#141414`), la tipografía, las grillas y la moneda en **USD** permanecen bloqueadas por arquitectura para garantizar que ningún cliente rompa el contraste ni la estética *Nike Editorial Oscuro*.
+Este repositorio está diseñado como **plantilla de e-commerce deportivo white-label**. Permite elegir entre **Modo Oscuro** (*Nike Editorial Oscuro*) y **Modo Claro** (*Nike Clásico Blanco*) con 5 roles cromáticos personalizables protegidos por guardarraíles automáticos de luminancia y contraste WCAG, manteniendo intactas la tipografía, las grillas editoriales y la moneda en **USD**.
 
 ### 1. Crear una instancia por cliente
 Usa el botón **"Use this template"** en GitHub o clona el repositorio para el nuevo cliente:
@@ -106,25 +106,27 @@ Para entregar la tienda sin los 13 productos ni los 2 pedidos de demostración �
 npm run client:init
 ```
 
-También soporta ejecución no interactiva por flags para automatización o despliegues rápidos:
+También soporta ejecución no interactiva por flags (`--tema="oscuro|claro"` aplica por defecto `Nike Editorial Oscuro` o `Nike Clásico Blanco`, y puedes sobrescribir opcionalmente `--fondo`, `--superficie`, `--acento`, `--secundario` y `--barra`):
 
 ```bash
 npm run client:init -- --yes \
   --nombre="Zona Sport Pro" \
   --corto="ZONA SPORT" \
   --eslogan="Multimarca Oficial" \
-  --acento="#38BDF8" \
+  --tema="claro" \
+  --acento="#111111" \
+  --secundario="#E11D48" \
   --admin-email="admin@zonasport.test" \
   --admin-pass="zona12345"
 ```
 
-El comando valida que el color de acento cumpla contraste **WCAG AA ≥ 4.5:1** contra `#080808`, limpia el catálogo demo, elimina las cuentas de prueba `@orbita.test` y deja la tienda lista para cargar inventario real en `/admin/productos`.
+El comando valida luminancia según el modo elegido y contraste **WCAG ≥ 3.2:1** del color primario sobre el fondo, limpia el catálogo demo, elimina las cuentas de prueba `@orbita.test` y deja la tienda lista para cargar inventario real en `/admin/productos`.
 
 ### 3. Personalizar en vivo desde `/admin/apariencia`
 Con el servidor iniciado (`npm run dev`), ingresa con la cuenta de administrador y abre **`http://localhost:3000/admin/apariencia`** para:
-- Subir el logotipo del cliente (`PNG`, `JPG`, `WEBP` o `SVG` sanitizado hasta 2 MB) o alternar al isotipo geométrico original.
-- Elegir entre los 6 presets curados (*Blanco Editorial*, *Volt Atlético*, *Rojo Racing*, *Azul Eléctrico*, *Esmeralda Pro*, *Ámbar Oro*) o definir un hexadecimal propio validado en tiempo real, inyectado vía SSR como `--brand-accent`, `--brand-accent-fg` y `--brand-accent-hover`.
-- Editar la campaña principal (etiqueta, título, subtítulo y fotografía de portada) y los canales de contacto (WhatsApp, Instagram y correo de soporte).
+- Alternar entre **Modo Oscuro** y **Modo Claro** o aplicar con un clic cualquiera de las **8 paletas completas** (*Nike Editorial Oscuro*, *Noche Volt Pro*, *Obsidiana Carmesí*, *Azul Medianoche*, *Nike Clásico Blanco*, *Marfil & Club Verde*, *Hielo & Azul Royal*, *Arena & Rojo Track*).
+- Ajustar los **5 slots de color** (`fondo principal`, `superficies y tarjetas`, `primario de botones`, `secundario de detalles/barras` y `barra superior`) inyectados vía SSR como tokens semánticos CSS (`--tpd-bg`, `--tpd-surface`, `--brand-accent`, `--brand-secondary`, `--tpd-topbar-bg`, etc.).
+- Subir el logotipo del cliente (`PNG`, `JPG`, `WEBP` o `SVG` sanitizado hasta 2 MB), editar la campaña principal del Hero y configurar los canales de contacto (WhatsApp, Instagram y correo de soporte).
 
 ### 4. Volver al showroom de demostración en cualquier momento
 Si deseas restaurar el catálogo completo de demostración (**Tu Punto Deportivo** con 13 productos, stock por talla, 2 pedidos y cuentas demo):

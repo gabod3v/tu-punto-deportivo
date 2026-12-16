@@ -6,18 +6,30 @@ import { stdin as input, stdout as output } from "node:process";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import {
-  ACCENT_PRESETS,
-  DARK_BASE_HEX,
-  getContrastWithDarkBase,
-  MIN_DARK_CONTRAST,
+  DARK_MAX_BG_LUMINANCE,
+  DARK_MAX_SURFACE_LUMINANCE,
+  DEFAULT_DARK_THEME_PRESET,
+  DEFAULT_LIGHT_THEME_PRESET,
+  getContrastRatio,
+  getRelativeLuminance,
+  LIGHT_MIN_BG_LUMINANCE,
+  LIGHT_MIN_SURFACE_LUMINANCE,
+  MIN_PRIMARY_CONTRAST,
   parseHexRgb,
+  THEME_PRESETS,
+  type ThemeMode,
 } from "../src/modules/settings/accents";
 
 interface CliFlags {
   nombre?: string;
   corto?: string;
   eslogan?: string;
+  tema?: string;
+  fondo?: string;
+  superficie?: string;
   acento?: string;
+  secundario?: string;
+  barra?: string;
   "correo-soporte"?: string;
   "admin-email"?: string;
   "admin-pass"?: string;
@@ -106,7 +118,12 @@ function parseArgs(argv: string[]): CliFlags {
       key === "nombre" ||
       key === "corto" ||
       key === "eslogan" ||
+      key === "tema" ||
+      key === "fondo" ||
+      key === "superficie" ||
       key === "acento" ||
+      key === "secundario" ||
+      key === "barra" ||
       key === "correo-soporte" ||
       key === "admin-email" ||
       key === "admin-pass" ||
@@ -117,6 +134,15 @@ function parseArgs(argv: string[]): CliFlags {
   }
 
   return flags;
+}
+
+function parseThemeMode(raw: string | undefined): ThemeMode | null {
+  if (!raw) return "oscuro";
+  const normalized = raw.trim().toLowerCase();
+  if (normalized === "oscuro" || normalized === "claro") {
+    return normalized;
+  }
+  return null;
 }
 
 function deriveShortName(storeName: string): string {
@@ -174,39 +200,62 @@ async function main() {
   const flags = parseArgs(process.argv.slice(2));
   const nonInteractive = Boolean(flags.yes || flags.nombre);
 
+  const initialMode = parseThemeMode(flags.tema);
+  if (!initialMode) {
+    console.error(
+      `[client:init] Error: El valor --tema="${flags.tema}" no es válido. Usa "oscuro" o "claro".`
+    );
+    process.exit(1);
+  }
+
   let storeName: string;
   let shortName: string;
   let tagline: string;
+  let themeMode: ThemeMode = initialMode;
+  let backgroundColor: string;
+  let surfaceColor: string;
   let accentColor: string;
+  let secondaryColor: string;
+  let topBarColor: string;
   let adminEmail: string;
   let adminPass: string;
   let adminName: string;
   let supportEmail: string;
 
   if (nonInteractive) {
+    const basePreset =
+      themeMode === "claro"
+        ? DEFAULT_LIGHT_THEME_PRESET
+        : DEFAULT_DARK_THEME_PRESET;
+
     storeName = (flags.nombre || "Nueva Tienda Deportiva").trim();
     shortName = (flags.corto || deriveShortName(storeName))
       .trim()
       .slice(0, 24);
     tagline = (flags.eslogan || "Tienda Multimarca").trim();
-    accentColor = (flags.acento || "#FFFFFF").trim().toUpperCase();
+
+    backgroundColor = (flags.fondo || basePreset.backgroundColor)
+      .trim()
+      .toUpperCase();
+    surfaceColor = (flags.superficie || basePreset.surfaceColor)
+      .trim()
+      .toUpperCase();
+    accentColor = (flags.acento || basePreset.accentColor).trim().toUpperCase();
+    secondaryColor = (flags.secundario || basePreset.secondaryColor)
+      .trim()
+      .toUpperCase();
+    topBarColor = (flags.barra || basePreset.topBarColor).trim().toUpperCase();
 
     const domainSlug = slugifyDomain(storeName);
-    adminEmail = (
-      flags["admin-email"] || `admin@${domainSlug}.test`
-    )
+    adminEmail = (flags["admin-email"] || `admin@${domainSlug}.test`)
       .trim()
       .toLowerCase();
     const emailDomain = adminEmail.split("@")[1] || `${domainSlug}.test`;
-    supportEmail = (
-      flags["correo-soporte"] || `soporte@${emailDomain}`
-    )
+    supportEmail = (flags["correo-soporte"] || `soporte@${emailDomain}`)
       .trim()
       .toLowerCase();
     adminPass = (flags["admin-pass"] || "admin12345").trim();
-    adminName = (
-      flags["admin-nombre"] || `Admin ${storeName}`
-    ).trim();
+    adminName = (flags["admin-nombre"] || `Admin ${storeName}`).trim();
   } else {
     const rl = createInterface({ input, output });
     try {
@@ -214,7 +263,7 @@ async function main() {
         "\n=== Asistente White-Label · Inicialización de Nuevo Cliente ==="
       );
       console.log(
-        "Base oscura bloqueada (#080808 / #111111) · Moneda USD · Catálogo limpio\n"
+        "Temas Claro u Oscuro · Paleta de 5 colores con WCAG · Moneda USD · Catálogo limpio\n"
       );
 
       storeName = await askWithDefault(
@@ -235,12 +284,51 @@ async function main() {
         flags.eslogan || "Multimarca Oficial"
       );
 
-      console.log("\nPresets de color de acento aprobados (WCAG ≥ 4.5:1):");
-      for (const preset of ACCENT_PRESETS) {
+      while (true) {
+        const modeAnswer = await askWithDefault(
+          rl,
+          "4. Modo de tema base (oscuro / claro)",
+          flags.tema || "oscuro"
+        );
+        const parsedMode = parseThemeMode(modeAnswer);
+        if (!parsedMode) {
+          console.log('   [!] Ingresa "oscuro" o "claro".');
+          continue;
+        }
+        themeMode = parsedMode;
+        break;
+      }
+
+      const basePreset =
+        themeMode === "claro"
+          ? DEFAULT_LIGHT_THEME_PRESET
+          : DEFAULT_DARK_THEME_PRESET;
+
+      backgroundColor = (flags.fondo || basePreset.backgroundColor)
+        .trim()
+        .toUpperCase();
+      surfaceColor = (flags.superficie || basePreset.surfaceColor)
+        .trim()
+        .toUpperCase();
+      secondaryColor = (flags.secundario || basePreset.secondaryColor)
+        .trim()
+        .toUpperCase();
+      topBarColor = (flags.barra || basePreset.topBarColor)
+        .trim()
+        .toUpperCase();
+
+      const modePresets = THEME_PRESETS.filter(
+        (p) => p.themeMode === themeMode
+      );
+      console.log(
+        `\nPaletas sugeridas para modo ${themeMode} (Fondo ${backgroundColor}):`
+      );
+      for (const preset of modePresets) {
+        const ratio = getContrastRatio(preset.accentColor, backgroundColor);
         console.log(
-          `  • ${preset.hex} — ${preset.name} (${getContrastWithDarkBase(
-            preset.hex
-          ).toFixed(2)}:1)`
+          `  • Primario ${preset.accentColor} (Secundario ${
+            preset.secondaryColor
+          }) — ${preset.name} (${ratio.toFixed(2)}:1)`
         );
       }
 
@@ -248,8 +336,8 @@ async function main() {
         const candidate = (
           await askWithDefault(
             rl,
-            "4. Color de acento hexadecimal (#RRGGBB)",
-            flags.acento || "#FFFFFF"
+            "5. Color primario de botones (#RRGGBB)",
+            flags.acento || basePreset.accentColor
           )
         ).toUpperCase();
 
@@ -259,12 +347,12 @@ async function main() {
           );
           continue;
         }
-        const ratio = getContrastWithDarkBase(candidate);
-        if (ratio < MIN_DARK_CONTRAST) {
+        const ratio = getContrastRatio(candidate, backgroundColor);
+        if (ratio < MIN_PRIMARY_CONTRAST) {
           console.log(
             `   [!] Contraste insuficiente (${ratio.toFixed(
               2
-            )}:1 sobre ${DARK_BASE_HEX}). El mínimo requerido es 4.5:1.`
+            )}:1 sobre ${backgroundColor}). El mínimo requerido es ${MIN_PRIMARY_CONTRAST}:1.`
           );
           continue;
         }
@@ -276,7 +364,7 @@ async function main() {
       adminEmail = (
         await askWithDefault(
           rl,
-          "5. Correo del administrador",
+          "6. Correo del administrador",
           flags["admin-email"] || `admin@${domainSlug}.test`
         )
       ).toLowerCase();
@@ -284,18 +372,18 @@ async function main() {
       const emailDomain = adminEmail.split("@")[1] || `${domainSlug}.test`;
       adminPass = await askWithDefault(
         rl,
-        "6. Contraseña del administrador (mín. 6 caracteres)",
+        "7. Contraseña del administrador (mín. 6 caracteres)",
         flags["admin-pass"] || "admin12345"
       );
       adminName = await askWithDefault(
         rl,
-        "7. Nombre del administrador",
+        "8. Nombre del administrador",
         flags["admin-nombre"] || `Admin ${storeName}`
       );
       supportEmail = (
         await askWithDefault(
           rl,
-          "8. Correo público de soporte",
+          "9. Correo público de soporte",
           flags["correo-soporte"] || `soporte@${emailDomain}`
         )
       ).toLowerCase();
@@ -305,24 +393,49 @@ async function main() {
   }
 
   // Strict validation (for non-interactive & interactive alike)
-  if (!parseHexRgb(accentColor)) {
+  const colorEntries: Array<[string, string]> = [
+    ["fondo", backgroundColor],
+    ["superficie", surfaceColor],
+    ["acento", accentColor],
+    ["secundario", secondaryColor],
+    ["barra", topBarColor],
+  ];
+
+  for (const [label, value] of colorEntries) {
+    if (!parseHexRgb(value)) {
+      console.error(
+        `[client:init] Error: El color --${label}="${value}" no es un código hexadecimal válido (#RRGGBB).`
+      );
+      process.exit(1);
+    }
+  }
+
+  if (themeMode === "oscuro") {
+    if (
+      getRelativeLuminance(backgroundColor) > DARK_MAX_BG_LUMINANCE ||
+      getRelativeLuminance(surfaceColor) > DARK_MAX_SURFACE_LUMINANCE
+    ) {
+      console.error(
+        '[client:init] Error: En modo oscuro, el fondo y las superficies deben ser tonos oscuros para mantener el texto legible. Usa --tema="claro" si buscas fondo blanco.'
+      );
+      process.exit(1);
+    }
+  } else if (
+    getRelativeLuminance(backgroundColor) < LIGHT_MIN_BG_LUMINANCE ||
+    getRelativeLuminance(surfaceColor) < LIGHT_MIN_SURFACE_LUMINANCE
+  ) {
     console.error(
-      `[client:init] Error: El color "${accentColor}" no es un código hexadecimal válido (#RRGGBB).`
+      '[client:init] Error: En modo claro, el fondo y las superficies deben ser tonos claros para mantener el texto oscuro legible. Usa --tema="oscuro" si buscas fondo negro.'
     );
     process.exit(1);
   }
 
-  const contrastRatio = getContrastWithDarkBase(accentColor);
-  if (contrastRatio < MIN_DARK_CONTRAST) {
+  const contrastRatio = getContrastRatio(accentColor, backgroundColor);
+  if (contrastRatio < MIN_PRIMARY_CONTRAST) {
     console.error(
-      `[client:init] Error: El color ${accentColor} tiene contraste ${contrastRatio.toFixed(
+      `[client:init] Error: El color primario ${accentColor} tiene poco contraste (${contrastRatio.toFixed(
         2
-      )}:1 sobre ${DARK_BASE_HEX} (mínimo obligatorio 4.5:1).`
-    );
-    console.error(
-      `Presets sugeridos: ${ACCENT_PRESETS.map(
-        (p) => `${p.name} (${p.hex})`
-      ).join(", ")}`
+      )}:1) contra el fondo ${backgroundColor} (mínimo ${MIN_PRIMARY_CONTRAST}:1).`
     );
     process.exit(1);
   }
@@ -416,48 +529,41 @@ async function main() {
 
     // 4. Guardar configuración white-label de la tienda
     const footerDescription = `${storeName} — ${tagline}. Curaduría oficial de indumentaria técnica, calzado y equipamiento deportivo con stock real por talla.`;
-    const heroEyebrow = `${shortName.toUpperCase()} · ${tagline.toUpperCase()}`.slice(
-      0,
-      90
-    );
+    const heroEyebrow =
+      `${shortName.toUpperCase()} · ${tagline.toUpperCase()}`.slice(0, 90);
     const heroTitle = `${storeName.toUpperCase()}. RENDIMIENTO OFICIAL.`.slice(
       0,
       120
     );
     const heroSubtitle = `Colección deportiva multimarca en ${storeName}: Nike, Adidas, On Cloud, Puma, Under Armour y New Balance.`;
 
+    const configData = {
+      nombreTienda: storeName,
+      nombreCorto: shortName,
+      eslogan: tagline,
+      descripcionPie: footerDescription,
+      logoUrl: "",
+      modoTema: themeMode,
+      colorFondo: backgroundColor,
+      colorSuperficie: surfaceColor,
+      colorAcento: accentColor,
+      colorSecundario: secondaryColor,
+      colorBarraSuperior: topBarColor,
+      heroEtiqueta: heroEyebrow,
+      heroTitulo: heroTitle,
+      heroSubtitulo: heroSubtitle,
+      heroImagenUrl: "/images/campaigns/hero-main.jpg",
+      whatsappContacto: "",
+      instagramUrl: "",
+      correoSoporte: supportEmail,
+    };
+
     await prisma.configuracionTienda.upsert({
       where: { id: "principal" },
-      update: {
-        nombreTienda: storeName,
-        nombreCorto: shortName,
-        eslogan: tagline,
-        descripcionPie: footerDescription,
-        logoUrl: "",
-        colorAcento: accentColor,
-        heroEtiqueta: heroEyebrow,
-        heroTitulo: heroTitle,
-        heroSubtitulo: heroSubtitle,
-        heroImagenUrl: "/images/campaigns/hero-main.jpg",
-        whatsappContacto: "",
-        instagramUrl: "",
-        correoSoporte: supportEmail,
-      },
+      update: configData,
       create: {
         id: "principal",
-        nombreTienda: storeName,
-        nombreCorto: shortName,
-        eslogan: tagline,
-        descripcionPie: footerDescription,
-        logoUrl: "",
-        colorAcento: accentColor,
-        heroEtiqueta: heroEyebrow,
-        heroTitulo: heroTitle,
-        heroSubtitulo: heroSubtitle,
-        heroImagenUrl: "/images/campaigns/hero-main.jpg",
-        whatsappContacto: "",
-        instagramUrl: "",
-        correoSoporte: supportEmail,
+        ...configData,
       },
     });
 
@@ -498,18 +604,30 @@ async function main() {
     console.log(`  Tienda          : ${storeName} (${shortName})`);
     console.log(`  Eslogan         : ${tagline}`);
     console.log(
-      `  Color de acento : ${accentColor} (Contraste ${contrastRatio.toFixed(
+      `  Tema base       : ${
+        themeMode === "claro" ? "Claro (Fondo luminoso)" : "Oscuro (Fondo negro)"
+      }`
+    );
+    console.log(
+      `  Paleta activa   : Fondo ${backgroundColor} · Superficie ${surfaceColor} · Barra ${topBarColor}`
+    );
+    console.log(
+      `  Acentos         : Primario ${accentColor} (${contrastRatio.toFixed(
         2
-      )}:1 sobre ${DARK_BASE_HEX} · WCAG AA)`
+      )}:1 WCAG) · Secundario ${secondaryColor}`
     );
     console.log(
       `  Estado inicial  : ${productsCount} productos · ${ordersCount} pedidos · ${brandsCount} marcas listas`
     );
-    console.log("──────────────────────────────────────────────────────────────────");
+    console.log(
+      "──────────────────────────────────────────────────────────────────"
+    );
     console.log("  Tienda pública  : http://localhost:3000");
     console.log("  Panel Apariencia: http://localhost:3000/admin/apariencia");
     console.log("  Panel Productos : http://localhost:3000/admin/productos");
-    console.log("──────────────────────────────────────────────────────────────────");
+    console.log(
+      "──────────────────────────────────────────────────────────────────"
+    );
     console.log(`  Admin Correo    : ${adminEmail}`);
     console.log(`  Admin Clave     : ${adminPass}`);
     console.log(`${divider}\n`);

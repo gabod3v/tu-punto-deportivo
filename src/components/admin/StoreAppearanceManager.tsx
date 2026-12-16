@@ -9,26 +9,42 @@ import {
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
   Eye,
   ImageIcon,
-  Lock,
   Mail,
   MessageCircle,
+  Moon,
+  Palette,
   RotateCcw,
   ShoppingBag,
   Sparkles,
+  Sun,
   Upload,
 } from "lucide-react";
 import { BrandEmblem } from "@/components/layout/Navbar";
 import {
-  ACCENT_PRESETS,
-  DARK_BASE_HEX,
-  getContrastWithDarkBase,
-  MIN_DARK_CONTRAST,
+  DARK_MAX_BG_LUMINANCE,
+  DARK_MAX_SURFACE_LUMINANCE,
+  DEFAULT_DARK_THEME_PRESET,
+  DEFAULT_LIGHT_THEME_PRESET,
+  getContrastRatio,
+  getRelativeLuminance,
+  LIGHT_MIN_BG_LUMINANCE,
+  LIGHT_MIN_SURFACE_LUMINANCE,
+  MIN_PRIMARY_CONTRAST,
   parseHexRgb,
-  resolveAccentTokens,
+  resolveThemeTokens,
+  THEME_PRESETS,
+  type ThemeMode,
+  type ThemePreset,
 } from "@/modules/settings/accents";
+import {
+  DARK_MODE_LUMINANCE_ERROR,
+  LIGHT_MODE_LUMINANCE_ERROR,
+  PRIMARY_CONTRAST_ERROR,
+} from "@/modules/settings/schemas";
 import type {
   MappedStoreConfig,
   StoreConfigValues,
@@ -50,6 +66,21 @@ type FeedbackBanner = {
   message: string;
 } | null;
 
+type ColorFieldKey =
+  | "backgroundColor"
+  | "surfaceColor"
+  | "accentColor"
+  | "secondaryColor"
+  | "topBarColor";
+
+const COLOR_FIELDS: readonly ColorFieldKey[] = [
+  "backgroundColor",
+  "surfaceColor",
+  "accentColor",
+  "secondaryColor",
+  "topBarColor",
+] as const;
+
 function toFormValues(config: MappedStoreConfig): StoreConfigValues {
   return {
     storeName: config.storeName,
@@ -57,7 +88,12 @@ function toFormValues(config: MappedStoreConfig): StoreConfigValues {
     tagline: config.tagline,
     footerDescription: config.footerDescription,
     logoUrl: config.logoUrl,
+    themeMode: config.themeMode,
+    backgroundColor: config.backgroundColor,
+    surfaceColor: config.surfaceColor,
     accentColor: config.accentColor,
+    secondaryColor: config.secondaryColor,
+    topBarColor: config.topBarColor,
     heroEyebrow: config.heroEyebrow,
     heroTitle: config.heroTitle,
     heroSubtitle: config.heroSubtitle,
@@ -66,6 +102,21 @@ function toFormValues(config: MappedStoreConfig): StoreConfigValues {
     instagram: config.instagram,
     supportEmail: config.supportEmail,
   };
+}
+
+function isPresetActive(form: StoreConfigValues, preset: ThemePreset): boolean {
+  return (
+    form.themeMode === preset.themeMode &&
+    form.backgroundColor.trim().toUpperCase() ===
+      preset.backgroundColor.toUpperCase() &&
+    form.surfaceColor.trim().toUpperCase() ===
+      preset.surfaceColor.toUpperCase() &&
+    form.accentColor.trim().toUpperCase() ===
+      preset.accentColor.toUpperCase() &&
+    form.secondaryColor.trim().toUpperCase() ===
+      preset.secondaryColor.toUpperCase() &&
+    form.topBarColor.trim().toUpperCase() === preset.topBarColor.toUpperCase()
+  );
 }
 
 export function StoreAppearanceManager({
@@ -89,19 +140,86 @@ export function StoreAppearanceManager({
   const heroFileInputRef = useRef<HTMLInputElement | null>(null);
   const accentHexInputRef = useRef<HTMLInputElement | null>(null);
 
-  const trimmedHex = form.accentColor.trim();
-  const isHexFormatValid = parseHexRgb(trimmedHex) !== null;
-  const currentContrast = isHexFormatValid
-    ? getContrastWithDarkBase(trimmedHex)
+  const isAdminSurfaceLight = initialConfig.tokens.isLight;
+  const successTextClass = isAdminSurfaceLight
+    ? "text-emerald-800"
+    : "text-emerald-200";
+  const successIconClass = isAdminSurfaceLight
+    ? "text-emerald-600"
+    : "text-emerald-400";
+  const errorTextClass = isAdminSurfaceLight
+    ? "text-rose-800"
+    : "text-rose-200";
+  const errorInlineClass = isAdminSurfaceLight
+    ? "text-rose-600"
+    : "text-rose-400";
+
+  // Live format & WCAG validations
+  const bgTrim = form.backgroundColor.trim();
+  const surfaceTrim = form.surfaceColor.trim();
+  const accentTrim = form.accentColor.trim();
+  const secondaryTrim = form.secondaryColor.trim();
+  const topBarTrim = form.topBarColor.trim();
+
+  const isBgHexValid = parseHexRgb(bgTrim) !== null;
+  const isSurfaceHexValid = parseHexRgb(surfaceTrim) !== null;
+  const isAccentHexValid = parseHexRgb(accentTrim) !== null;
+  const isSecondaryHexValid = parseHexRgb(secondaryTrim) !== null;
+  const isTopBarHexValid = parseHexRgb(topBarTrim) !== null;
+
+  const bgLuminance = isBgHexValid ? getRelativeLuminance(bgTrim) : 0;
+  const surfaceLuminance = isSurfaceHexValid
+    ? getRelativeLuminance(surfaceTrim)
     : 0;
-  const isContrastPassing =
-    isHexFormatValid && currentContrast >= MIN_DARK_CONTRAST;
-  const previewTokens = resolveAccentTokens(
-    isContrastPassing ? trimmedHex : initialConfig.accentColor
-  );
-  const liveSwatchTokens = resolveAccentTokens(
-    isHexFormatValid ? trimmedHex : "#FFFFFF"
-  );
+
+  const isBgLuminanceValid =
+    isBgHexValid &&
+    (form.themeMode === "oscuro"
+      ? bgLuminance <= DARK_MAX_BG_LUMINANCE
+      : bgLuminance >= LIGHT_MIN_BG_LUMINANCE);
+
+  const isSurfaceLuminanceValid =
+    isSurfaceHexValid &&
+    (form.themeMode === "oscuro"
+      ? surfaceLuminance <= DARK_MAX_SURFACE_LUMINANCE
+      : surfaceLuminance >= LIGHT_MIN_SURFACE_LUMINANCE);
+
+  const primaryContrast =
+    isAccentHexValid && isBgHexValid
+      ? Math.round(getContrastRatio(accentTrim, bgTrim) * 100) / 100
+      : 0;
+  const isPrimaryContrastValid =
+    isAccentHexValid &&
+    isBgHexValid &&
+    primaryContrast >= MIN_PRIMARY_CONTRAST;
+
+  const secondaryContrastOnBg =
+    isSecondaryHexValid && isBgHexValid
+      ? Math.round(getContrastRatio(secondaryTrim, bgTrim) * 100) / 100
+      : 0;
+
+  const liveTokens = resolveThemeTokens({
+    themeMode: form.themeMode,
+    backgroundColor: bgTrim,
+    surfaceColor: surfaceTrim,
+    accentColor: accentTrim,
+    secondaryColor: secondaryTrim,
+    topBarColor: topBarTrim,
+  });
+
+  const darkPresets = THEME_PRESETS.filter((p) => p.themeMode === "oscuro");
+  const lightPresets = THEME_PRESETS.filter((p) => p.themeMode === "claro");
+
+  function clearColorErrors() {
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      delete next.themeMode;
+      for (const key of COLOR_FIELDS) {
+        delete next[key];
+      }
+      return next;
+    });
+  }
 
   function updateField<K extends keyof StoreConfigValues>(
     key: K,
@@ -115,6 +233,72 @@ export function StoreAppearanceManager({
         return next;
       });
     }
+  }
+
+  function handleSelectThemeMode(nextMode: ThemeMode) {
+    setForm((prev) => {
+      const bgValid = parseHexRgb(prev.backgroundColor) !== null;
+      const surfValid = parseHexRgb(prev.surfaceColor) !== null;
+      const curBgLum = bgValid ? getRelativeLuminance(prev.backgroundColor) : -1;
+      const curSurfLum = surfValid
+        ? getRelativeLuminance(prev.surfaceColor)
+        : -1;
+
+      if (nextMode === "claro") {
+        const needsLightDefaults =
+          !bgValid ||
+          !surfValid ||
+          curBgLum < LIGHT_MIN_BG_LUMINANCE ||
+          curSurfLum < LIGHT_MIN_SURFACE_LUMINANCE;
+
+        if (needsLightDefaults) {
+          return {
+            ...prev,
+            themeMode: "claro",
+            backgroundColor: DEFAULT_LIGHT_THEME_PRESET.backgroundColor,
+            surfaceColor: DEFAULT_LIGHT_THEME_PRESET.surfaceColor,
+            accentColor: DEFAULT_LIGHT_THEME_PRESET.accentColor,
+            secondaryColor: DEFAULT_LIGHT_THEME_PRESET.secondaryColor,
+            topBarColor: DEFAULT_LIGHT_THEME_PRESET.topBarColor,
+          };
+        }
+        return { ...prev, themeMode: "claro" };
+      }
+
+      const needsDarkDefaults =
+        !bgValid ||
+        !surfValid ||
+        curBgLum > DARK_MAX_BG_LUMINANCE ||
+        curSurfLum > DARK_MAX_SURFACE_LUMINANCE;
+
+      if (needsDarkDefaults) {
+        return {
+          ...prev,
+          themeMode: "oscuro",
+          backgroundColor: DEFAULT_DARK_THEME_PRESET.backgroundColor,
+          surfaceColor: DEFAULT_DARK_THEME_PRESET.surfaceColor,
+          accentColor: DEFAULT_DARK_THEME_PRESET.accentColor,
+          secondaryColor: DEFAULT_DARK_THEME_PRESET.secondaryColor,
+          topBarColor: DEFAULT_DARK_THEME_PRESET.topBarColor,
+        };
+      }
+      return { ...prev, themeMode: "oscuro" };
+    });
+
+    clearColorErrors();
+  }
+
+  function applyThemePreset(preset: ThemePreset) {
+    setForm((prev) => ({
+      ...prev,
+      themeMode: preset.themeMode,
+      backgroundColor: preset.backgroundColor,
+      surfaceColor: preset.surfaceColor,
+      accentColor: preset.accentColor,
+      secondaryColor: preset.secondaryColor,
+      topBarColor: preset.topBarColor,
+    }));
+    clearColorErrors();
   }
 
   async function handleFileUpload(
@@ -179,21 +363,55 @@ export function StoreAppearanceManager({
     event.preventDefault();
     setFeedback(null);
 
-    if (!isHexFormatValid || !isContrastPassing) {
-      setFieldErrors((prev) => ({
-        ...prev,
-        accentColor: [
-          !isHexFormatValid
-            ? "Ingresa un color hexadecimal válido en formato #RRGGBB."
-            : "El color elegido es demasiado oscuro para la base negra (contraste mínimo 4.5:1). Elige un tono más luminoso o uno de los presets.",
-        ],
-      }));
+    const localErrors: Record<string, string[]> = {};
+    const hexChecks: Array<[ColorFieldKey, boolean]> = [
+      ["backgroundColor", isBgHexValid],
+      ["surfaceColor", isSurfaceHexValid],
+      ["accentColor", isAccentHexValid],
+      ["secondaryColor", isSecondaryHexValid],
+      ["topBarColor", isTopBarHexValid],
+    ];
+
+    for (const [key, ok] of hexChecks) {
+      if (!ok) {
+        localErrors[key] = [
+          "Ingresa un color hexadecimal válido en formato #RRGGBB.",
+        ];
+      }
+    }
+
+    if (isBgHexValid && !isBgLuminanceValid) {
+      localErrors.backgroundColor = [
+        form.themeMode === "oscuro"
+          ? DARK_MODE_LUMINANCE_ERROR
+          : LIGHT_MODE_LUMINANCE_ERROR,
+      ];
+    }
+
+    if (isSurfaceHexValid && !isSurfaceLuminanceValid) {
+      localErrors.surfaceColor = [
+        form.themeMode === "oscuro"
+          ? DARK_MODE_LUMINANCE_ERROR
+          : LIGHT_MODE_LUMINANCE_ERROR,
+      ];
+    }
+
+    if (isAccentHexValid && isBgHexValid && !isPrimaryContrastValid) {
+      localErrors.accentColor = [PRIMARY_CONTRAST_ERROR];
+    }
+
+    if (Object.keys(localErrors).length > 0) {
+      setFieldErrors((prev) => ({ ...prev, ...localErrors }));
+      const firstMessage =
+        Object.values(localErrors)[0]?.[0] ??
+        "Revisa la paleta de colores antes de guardar.";
       setFeedback({
         type: "error",
-        message:
-          "Revisa el color de acento: debe cumplir un contraste mínimo de 4.5:1 sobre #080808.",
+        message: firstMessage,
       });
-      accentHexInputRef.current?.focus();
+      if (localErrors.accentColor) {
+        accentHexInputRef.current?.focus();
+      }
       return;
     }
 
@@ -229,7 +447,7 @@ export function StoreAppearanceManager({
       setFeedback({
         type: "success",
         message:
-          "Configuración guardada y aplicada en toda la tienda en tiempo real.",
+          "Tema y configuración guardados y aplicados en toda la tienda en tiempo real.",
       });
       router.refresh();
     } catch {
@@ -273,7 +491,7 @@ export function StoreAppearanceManager({
       setFeedback({
         type: "success",
         message:
-          "Valores originales del template Tu Punto Deportivo restaurados.",
+          "Valores originales del template Tu Punto Deportivo (Nike Editorial Oscuro) restaurados.",
       });
       router.refresh();
     } catch {
@@ -302,32 +520,98 @@ export function StoreAppearanceManager({
   const previewHeroImage =
     form.heroImageUrl.trim() || "/images/campaigns/hero-main.jpg";
 
+  function renderPresetCard(preset: ThemePreset) {
+    const active = isPresetActive(form, preset);
+    const swatches = [
+      { label: "Fondo", hex: preset.backgroundColor },
+      { label: "Superficie", hex: preset.surfaceColor },
+      { label: "Primario", hex: preset.accentColor },
+      { label: "Secundario", hex: preset.secondaryColor },
+      { label: "Barra superior", hex: preset.topBarColor },
+    ];
+
+    return (
+      <button
+        key={preset.id}
+        type="button"
+        aria-pressed={active}
+        onClick={() => applyThemePreset(preset)}
+        className={`flex flex-col justify-between gap-3 rounded-xl border p-3.5 text-left transition-all ${
+          active
+            ? "border-[var(--brand-accent)] bg-[var(--tpd-tile)] ring-1 ring-[var(--brand-accent)]"
+            : "border-[var(--tpd-border)] bg-[var(--tpd-input)] hover:border-[var(--tpd-border-strong)]"
+        }`}
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <span className="block truncate text-xs font-semibold text-[var(--tpd-text)]">
+              {preset.name}
+            </span>
+            <span className="mt-0.5 block text-[11px] text-[var(--tpd-text-muted)]">
+              {preset.themeMode === "claro" ? "Base clara" : "Base oscura"}
+            </span>
+          </div>
+
+          {active ? (
+            <span
+              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
+              style={{
+                backgroundColor: liveTokens.accent,
+                color: liveTokens.accentFg,
+                forcedColorAdjust: "none",
+              }}
+            >
+              <Check className="h-3 w-3" aria-hidden="true" />
+            </span>
+          ) : null}
+        </div>
+
+        <div
+          className="flex items-center gap-1.5"
+          aria-label="Muestra de 5 colores de la paleta"
+        >
+          {swatches.map((swatch) => (
+            <span
+              key={`${preset.id}-${swatch.label}`}
+              title={`${swatch.label}: ${swatch.hex}`}
+              aria-label={`${swatch.label}: ${swatch.hex}`}
+              className="h-6 w-6 rounded-full border border-neutral-500/35 shadow-inner"
+              style={{
+                backgroundColor: swatch.hex,
+                forcedColorAdjust: "none",
+              }}
+            />
+          ))}
+        </div>
+      </button>
+    );
+  }
+
   return (
     <div className="space-y-6">
-      {/* Architectural Guardrail Callout */}
-      <div className="rounded-2xl border border-white/[0.1] bg-[#111111] p-5">
+      {/* Architectural Theme Engine Callout */}
+      <div className="rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3.5">
-            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/[0.12] bg-[#181818] text-white">
-              <Lock className="h-4 w-4" aria-hidden="true" />
+            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--tpd-border-strong)] bg-[var(--tpd-tile)] text-[var(--tpd-text)]">
+              <Palette className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-sm font-medium text-white">
-                Base oscura bloqueada (#080808 / #111111) — garantiza contraste
-                y estética editorial en cualquier cliente.
+              <p className="text-sm font-medium text-[var(--tpd-text)]">
+                Motor de Temas Claro / Oscuro + Paleta de 5 Colores con
+                Guardarraíles WCAG
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-neutral-400">
-                La arquitectura visual Nike Editorial Oscuro, las grillas, la
-                tipografía y la moneda en USD permanecen protegidas. Personaliza
-                libremente la identidad comercial, logotipo, acento validado por
-                WCAG y campaña principal.
+              <p className="mt-1 text-xs leading-relaxed text-[var(--tpd-text-muted)]">
+                Alterna entre base oscura editorial o base blanca luminosa,
+                aplica cualquiera de las 8 paletas curadas en un clic o ajusta
+                cada superficie con cálculo automático de texto legible.
               </p>
             </div>
           </div>
 
-          <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-white/[0.1] bg-[#080808] px-3 py-1.5 text-xs font-medium text-neutral-300 sm:self-center">
-            <Sparkles className="h-3.5 w-3.5 text-neutral-400" aria-hidden="true" />
-            <span>White-Label Ready</span>
+          <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-[var(--tpd-border)] bg-[var(--tpd-bg)] px-3 py-1.5 text-xs font-medium text-[var(--tpd-text-muted)] sm:self-center">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>White-Label Engine v2</span>
           </span>
         </div>
       </div>
@@ -338,18 +622,18 @@ export function StoreAppearanceManager({
           <div
             className={`flex items-start gap-3 rounded-2xl border p-4 text-sm ${
               feedback.type === "success"
-                ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-200"
-                : "border-rose-500/35 bg-rose-500/10 text-rose-200"
+                ? `border-emerald-500/40 bg-emerald-500/12 ${successTextClass}`
+                : `border-rose-500/40 bg-rose-500/12 ${errorTextClass}`
             }`}
           >
             {feedback.type === "success" ? (
               <CheckCircle2
-                className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400"
+                className={`mt-0.5 h-4 w-4 shrink-0 ${successIconClass}`}
                 aria-hidden="true"
               />
             ) : (
               <AlertCircle
-                className="mt-0.5 h-4 w-4 shrink-0 text-rose-400"
+                className={`mt-0.5 h-4 w-4 shrink-0 ${errorInlineClass}`}
                 aria-hidden="true"
               />
             )}
@@ -362,16 +646,563 @@ export function StoreAppearanceManager({
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         <form
           onSubmit={handleSubmit}
-          aria-label="Configuración de apariencia y marca"
+          aria-label="Configuración de apariencia, tema y marca"
           className="space-y-6 lg:col-span-7"
           noValidate
         >
-          {/* Section 1: Identidad de marca */}
-          <fieldset className="rounded-2xl border border-white/[0.08] bg-[#111111] p-6">
-            <legend className="px-1 text-base font-semibold tracking-tight text-white">
-              1. Identidad de marca
+          {/* Section 1: Tema Base & Paleta de 5 Colores */}
+          <fieldset className="rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-6">
+            <legend className="px-1 text-base font-semibold tracking-tight text-[var(--tpd-text)]">
+              1. Tema base y paleta de colores
             </legend>
-            <p className="mt-1 text-xs text-neutral-400">
+            <p className="mt-1 text-xs text-[var(--tpd-text-muted)]">
+              Selecciona primero la atmósfera base de la tienda (oscura o clara),
+              aplica un preset completo o personaliza los 5 roles cromáticos.
+            </p>
+
+            {/* 1A: Modo de Tema Base (2 Prominent Selector Cards) */}
+            <div className="mt-5">
+              <p className="mb-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--tpd-text-muted)]">
+                Modo de tema base
+              </p>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  aria-pressed={form.themeMode === "oscuro"}
+                  onClick={() => handleSelectThemeMode("oscuro")}
+                  className={`flex items-start gap-3.5 rounded-2xl border p-4 text-left transition-all ${
+                    form.themeMode === "oscuro"
+                      ? "border-[var(--brand-accent)] bg-[var(--tpd-tile)] ring-1 ring-[var(--brand-accent)]"
+                      : "border-[var(--tpd-border)] bg-[var(--tpd-input)] hover:border-[var(--tpd-border-strong)]"
+                  }`}
+                >
+                  <span
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-[#080808] text-white"
+                    style={{ forcedColorAdjust: "none" }}
+                  >
+                    <Moon className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-semibold text-[var(--tpd-text)]">
+                        Modo Oscuro (Fondo Negro)
+                      </span>
+                      {form.themeMode === "oscuro" ? (
+                        <CheckCircle2
+                          className={`h-4 w-4 shrink-0 ${successIconClass}`}
+                          aria-hidden="true"
+                        />
+                      ) : null}
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--tpd-text-muted)]">
+                      Estética nocturna de alto impacto con texto blanco nítido
+                      y tarjetas grafito.
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  aria-pressed={form.themeMode === "claro"}
+                  onClick={() => handleSelectThemeMode("claro")}
+                  className={`flex items-start gap-3.5 rounded-2xl border p-4 text-left transition-all ${
+                    form.themeMode === "claro"
+                      ? "border-[var(--brand-accent)] bg-[var(--tpd-tile)] ring-1 ring-[var(--brand-accent)]"
+                      : "border-[var(--tpd-border)] bg-[var(--tpd-input)] hover:border-[var(--tpd-border-strong)]"
+                  }`}
+                >
+                  <span
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-black/15 bg-[#FFFFFF] text-[#111111]"
+                    style={{ forcedColorAdjust: "none" }}
+                  >
+                    <Sun className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-semibold text-[var(--tpd-text)]">
+                        Modo Claro (Fondo Blanco)
+                      </span>
+                      {form.themeMode === "claro" ? (
+                        <CheckCircle2
+                          className={`h-4 w-4 shrink-0 ${successIconClass}`}
+                          aria-hidden="true"
+                        />
+                      ) : null}
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--tpd-text-muted)]">
+                      Editorial limpio de galería comercial con lienzo claro y
+                      tipografía tinta oscura.
+                    </p>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            {/* 1B: 8 Curated Full-Theme Presets */}
+            <div className="mt-6 space-y-4">
+              <div>
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--tpd-text-muted)]">
+                    Paletas completas oscuras (4 presets)
+                  </p>
+                  <span className="text-[11px] text-[var(--tpd-text-muted)]">
+                    Fondo · Superficie · Primario · Secundario · Barra
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {darkPresets.map(renderPresetCard)}
+                </div>
+              </div>
+
+              <div>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--tpd-text-muted)]">
+                  Paletas completas claras (4 presets)
+                </p>
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {lightPresets.map(renderPresetCard)}
+                </div>
+              </div>
+            </div>
+
+            {/* 1C: 5 Granular Color Slots */}
+            <div className="mt-6 space-y-3">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--tpd-text-muted)]">
+                Personalización detallada de colores (5 roles)
+              </p>
+
+              {/* Slot 1: backgroundColor */}
+              <div className="rounded-xl border border-[var(--tpd-border)] bg-[var(--tpd-tile)] p-3.5">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-3">
+                    <label htmlFor="cfg-bg-picker" className="sr-only">
+                      Selector visual de color de fondo principal
+                    </label>
+                    <input
+                      id="cfg-bg-picker"
+                      type="color"
+                      value={isBgHexValid ? bgTrim : liveTokens.bg}
+                      onChange={(e) =>
+                        updateField(
+                          "backgroundColor",
+                          e.target.value.toUpperCase()
+                        )
+                      }
+                      className="h-10 w-11 shrink-0 cursor-pointer rounded-lg border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] p-1"
+                    />
+                    <div>
+                      <label
+                        htmlFor="cfg-bg-hex"
+                        className="block text-xs font-semibold text-[var(--tpd-text)]"
+                      >
+                        1. Color de fondo principal
+                      </label>
+                      <p className="text-[11px] text-[var(--tpd-text-muted)]">
+                        Lienzo general de todas las páginas (
+                        <code className="font-mono">--tpd-bg</code>)
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <input
+                      id="cfg-bg-hex"
+                      name="backgroundColor"
+                      type="text"
+                      maxLength={7}
+                      value={form.backgroundColor}
+                      onChange={(e) =>
+                        updateField("backgroundColor", e.target.value)
+                      }
+                      autoCorrect="off"
+                      autoCapitalize="characters"
+                      spellCheck={false}
+                      aria-invalid={
+                        Boolean(fieldErrors.backgroundColor) ||
+                        !isBgLuminanceValid
+                      }
+                      placeholder={
+                        form.themeMode === "claro" ? "#FFFFFF" : "#080808"
+                      }
+                      className="min-h-[38px] w-28 rounded-lg border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-2.5 py-1 font-mono text-xs uppercase text-[var(--tpd-text)]"
+                    />
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium ${
+                        isBgLuminanceValid
+                          ? `border-emerald-500/40 bg-emerald-500/12 ${successTextClass}`
+                          : `border-rose-500/40 bg-rose-500/12 ${errorTextClass}`
+                      }`}
+                    >
+                      {isBgLuminanceValid ? (
+                        <>
+                          <CheckCircle2
+                            className={`h-3.5 w-3.5 ${successIconClass}`}
+                            aria-hidden="true"
+                          />
+                          <span>Luminancia OK</span>
+                        </>
+                      ) : (
+                        <>
+                          <AlertCircle
+                            className={`h-3.5 w-3.5 ${errorInlineClass}`}
+                            aria-hidden="true"
+                          />
+                          <span>
+                            {form.themeMode === "oscuro"
+                              ? "Usa tono oscuro"
+                              : "Usa tono claro"}
+                          </span>
+                        </>
+                      )}
+                    </span>
+                  </div>
+                </div>
+                {fieldErrors.backgroundColor?.[0] ? (
+                  <p className={`mt-2 text-xs ${errorInlineClass}`}>
+                    {fieldErrors.backgroundColor[0]}
+                  </p>
+                ) : null}
+              </div>
+
+              {/* Slot 2: surfaceColor */}
+              <div className="rounded-xl border border-[var(--tpd-border)] bg-[var(--tpd-tile)] p-3.5">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-3">
+                    <label htmlFor="cfg-surface-picker" className="sr-only">
+                      Selector visual de color de superficies y tarjetas
+                    </label>
+                    <input
+                      id="cfg-surface-picker"
+                      type="color"
+                      value={
+                        isSurfaceHexValid ? surfaceTrim : liveTokens.surface
+                      }
+                      onChange={(e) =>
+                        updateField(
+                          "surfaceColor",
+                          e.target.value.toUpperCase()
+                        )
+                      }
+                      className="h-10 w-11 shrink-0 cursor-pointer rounded-lg border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] p-1"
+                    />
+                    <div>
+                      <label
+                        htmlFor="cfg-surface-hex"
+                        className="block text-xs font-semibold text-[var(--tpd-text)]"
+                      >
+                        2. Color de superficies y tarjetas
+                      </label>
+                      <p className="text-[11px] text-[var(--tpd-text-muted)]">
+                        Tarjetas, paneles, carrito lateral y pie (
+                        <code className="font-mono">--tpd-surface</code>)
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <input
+                      id="cfg-surface-hex"
+                      name="surfaceColor"
+                      type="text"
+                      maxLength={7}
+                      value={form.surfaceColor}
+                      onChange={(e) =>
+                        updateField("surfaceColor", e.target.value)
+                      }
+                      autoCorrect="off"
+                      autoCapitalize="characters"
+                      spellCheck={false}
+                      aria-invalid={
+                        Boolean(fieldErrors.surfaceColor) ||
+                        !isSurfaceLuminanceValid
+                      }
+                      placeholder={
+                        form.themeMode === "claro" ? "#F5F5F5" : "#121212"
+                      }
+                      className="min-h-[38px] w-28 rounded-lg border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-2.5 py-1 font-mono text-xs uppercase text-[var(--tpd-text)]"
+                    />
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium ${
+                        isSurfaceLuminanceValid
+                          ? `border-emerald-500/40 bg-emerald-500/12 ${successTextClass}`
+                          : `border-rose-500/40 bg-rose-500/12 ${errorTextClass}`
+                      }`}
+                    >
+                      {isSurfaceLuminanceValid ? (
+                        <>
+                          <CheckCircle2
+                            className={`h-3.5 w-3.5 ${successIconClass}`}
+                            aria-hidden="true"
+                          />
+                          <span>Luminancia OK</span>
+                        </>
+                      ) : (
+                        <>
+                          <AlertCircle
+                            className={`h-3.5 w-3.5 ${errorInlineClass}`}
+                            aria-hidden="true"
+                          />
+                          <span>
+                            {form.themeMode === "oscuro"
+                              ? "Usa tono oscuro"
+                              : "Usa tono claro"}
+                          </span>
+                        </>
+                      )}
+                    </span>
+                  </div>
+                </div>
+                {fieldErrors.surfaceColor?.[0] ? (
+                  <p className={`mt-2 text-xs ${errorInlineClass}`}>
+                    {fieldErrors.surfaceColor[0]}
+                  </p>
+                ) : null}
+              </div>
+
+              {/* Slot 3: accentColor + WCAG Badge vs backgroundColor */}
+              <div className="rounded-xl border border-[var(--tpd-border)] bg-[var(--tpd-tile)] p-3.5">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-3">
+                    <label htmlFor="cfg-accent-picker" className="sr-only">
+                      Selector visual de color primario
+                    </label>
+                    <input
+                      id="cfg-accent-picker"
+                      type="color"
+                      value={isAccentHexValid ? accentTrim : liveTokens.accent}
+                      onChange={(e) =>
+                        updateField("accentColor", e.target.value.toUpperCase())
+                      }
+                      className="h-10 w-11 shrink-0 cursor-pointer rounded-lg border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] p-1"
+                    />
+                    <div>
+                      <label
+                        htmlFor="cfg-accent-hex"
+                        className="block text-xs font-semibold text-[var(--tpd-text)]"
+                      >
+                        3. Color primario (botones y acciones)
+                      </label>
+                      <p className="text-[11px] text-[var(--tpd-text-muted)]">
+                        CTAs principales, tallas activas y contador de bolsa (
+                        <code className="font-mono">--brand-accent</code>)
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <input
+                      ref={accentHexInputRef}
+                      id="cfg-accent-hex"
+                      name="accentColor"
+                      type="text"
+                      maxLength={7}
+                      value={form.accentColor}
+                      onChange={(e) =>
+                        updateField("accentColor", e.target.value)
+                      }
+                      autoCorrect="off"
+                      autoCapitalize="characters"
+                      spellCheck={false}
+                      aria-invalid={
+                        Boolean(fieldErrors.accentColor) ||
+                        !isPrimaryContrastValid
+                      }
+                      aria-describedby="accent-contrast-readout"
+                      placeholder={
+                        form.themeMode === "claro" ? "#111111" : "#FFFFFF"
+                      }
+                      className="min-h-[38px] w-28 rounded-lg border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-2.5 py-1 font-mono text-xs uppercase text-[var(--tpd-text)]"
+                    />
+
+                    <span
+                      id="accent-contrast-readout"
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium ${
+                        isPrimaryContrastValid
+                          ? `border-emerald-500/40 bg-emerald-500/12 ${successTextClass}`
+                          : `border-rose-500/40 bg-rose-500/12 ${errorTextClass}`
+                      }`}
+                    >
+                      {isPrimaryContrastValid ? (
+                        <>
+                          <CheckCircle2
+                            className={`h-3.5 w-3.5 ${successIconClass}`}
+                            aria-hidden="true"
+                          />
+                          <span>
+                            WCAG {primaryContrast.toFixed(2)}:1 · Aprobado
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <AlertCircle
+                            className={`h-3.5 w-3.5 ${errorInlineClass}`}
+                            aria-hidden="true"
+                          />
+                          <span>
+                            {isAccentHexValid && isBgHexValid
+                              ? `${primaryContrast.toFixed(2)}:1 (< 3.2:1)`
+                              : "Mín. 3.2:1"}
+                          </span>
+                        </>
+                      )}
+                    </span>
+                  </div>
+                </div>
+                {fieldErrors.accentColor?.[0] ? (
+                  <p className={`mt-2 text-xs ${errorInlineClass}`}>
+                    {fieldErrors.accentColor[0]}
+                  </p>
+                ) : null}
+              </div>
+
+              {/* Slot 4: secondaryColor */}
+              <div className="rounded-xl border border-[var(--tpd-border)] bg-[var(--tpd-tile)] p-3.5">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-3">
+                    <label htmlFor="cfg-secondary-picker" className="sr-only">
+                      Selector visual de color secundario
+                    </label>
+                    <input
+                      id="cfg-secondary-picker"
+                      type="color"
+                      value={
+                        isSecondaryHexValid
+                          ? secondaryTrim
+                          : liveTokens.secondary
+                      }
+                      onChange={(e) =>
+                        updateField(
+                          "secondaryColor",
+                          e.target.value.toUpperCase()
+                        )
+                      }
+                      className="h-10 w-11 shrink-0 cursor-pointer rounded-lg border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] p-1"
+                    />
+                    <div>
+                      <label
+                        htmlFor="cfg-secondary-hex"
+                        className="block text-xs font-semibold text-[var(--tpd-text)]"
+                      >
+                        4. Color secundario (etiquetas, detalles y barras)
+                      </label>
+                      <p className="text-[11px] text-[var(--tpd-text-muted)]">
+                        Eyebrows de marca, barra de envío gratis y badges (
+                        <code className="font-mono">--brand-secondary</code>)
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <input
+                      id="cfg-secondary-hex"
+                      name="secondaryColor"
+                      type="text"
+                      maxLength={7}
+                      value={form.secondaryColor}
+                      onChange={(e) =>
+                        updateField("secondaryColor", e.target.value)
+                      }
+                      autoCorrect="off"
+                      autoCapitalize="characters"
+                      spellCheck={false}
+                      aria-invalid={
+                        Boolean(fieldErrors.secondaryColor) ||
+                        !isSecondaryHexValid
+                      }
+                      placeholder="#E5E5E5"
+                      className="min-h-[38px] w-28 rounded-lg border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-2.5 py-1 font-mono text-xs uppercase text-[var(--tpd-text)]"
+                    />
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--tpd-border)] bg-[var(--tpd-input)] px-2.5 py-1 text-[11px] text-[var(--tpd-text-muted)]">
+                      {secondaryContrastOnBg >= MIN_PRIMARY_CONTRAST
+                        ? `Texto directo (${secondaryContrastOnBg.toFixed(1)}:1)`
+                        : "Texto auto-protegido"}
+                    </span>
+                  </div>
+                </div>
+                {fieldErrors.secondaryColor?.[0] ? (
+                  <p className={`mt-2 text-xs ${errorInlineClass}`}>
+                    {fieldErrors.secondaryColor[0]}
+                  </p>
+                ) : null}
+              </div>
+
+              {/* Slot 5: topBarColor */}
+              <div className="rounded-xl border border-[var(--tpd-border)] bg-[var(--tpd-tile)] p-3.5">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-3">
+                    <label htmlFor="cfg-topbar-picker" className="sr-only">
+                      Selector visual de color de barra superior y anuncios
+                    </label>
+                    <input
+                      id="cfg-topbar-picker"
+                      type="color"
+                      value={
+                        isTopBarHexValid ? topBarTrim : liveTokens.topBarBg
+                      }
+                      onChange={(e) =>
+                        updateField("topBarColor", e.target.value.toUpperCase())
+                      }
+                      className="h-10 w-11 shrink-0 cursor-pointer rounded-lg border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] p-1"
+                    />
+                    <div>
+                      <label
+                        htmlFor="cfg-topbar-hex"
+                        className="block text-xs font-semibold text-[var(--tpd-text)]"
+                      >
+                        5. Color de barra superior y anuncios
+                      </label>
+                      <p className="text-[11px] text-[var(--tpd-text-muted)]">
+                        Franja superior de utilidad y promociones (
+                        <code className="font-mono">--tpd-topbar-bg</code>)
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <input
+                      id="cfg-topbar-hex"
+                      name="topBarColor"
+                      type="text"
+                      maxLength={7}
+                      value={form.topBarColor}
+                      onChange={(e) =>
+                        updateField("topBarColor", e.target.value)
+                      }
+                      autoCorrect="off"
+                      autoCapitalize="characters"
+                      spellCheck={false}
+                      aria-invalid={
+                        Boolean(fieldErrors.topBarColor) || !isTopBarHexValid
+                      }
+                      placeholder="#111111"
+                      className="min-h-[38px] w-28 rounded-lg border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-2.5 py-1 font-mono text-xs uppercase text-[var(--tpd-text)]"
+                    />
+                    <span
+                      className="inline-flex items-center rounded-lg border border-neutral-500/30 px-2.5 py-1 font-mono text-[11px] font-medium"
+                      style={{
+                        backgroundColor: liveTokens.topBarBg,
+                        color: liveTokens.topBarFg,
+                        forcedColorAdjust: "none",
+                      }}
+                    >
+                      Texto {liveTokens.topBarFg}
+                    </span>
+                  </div>
+                </div>
+                {fieldErrors.topBarColor?.[0] ? (
+                  <p className={`mt-2 text-xs ${errorInlineClass}`}>
+                    {fieldErrors.topBarColor[0]}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          </fieldset>
+
+          {/* Section 2: Identidad de marca */}
+          <fieldset className="rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-6">
+            <legend className="px-1 text-base font-semibold tracking-tight text-[var(--tpd-text)]">
+              2. Identidad de marca
+            </legend>
+            <p className="mt-1 text-xs text-[var(--tpd-text-muted)]">
               Define cómo aparece el nombre de la tienda en cabecera, metadatos
               SEO, panel administrativo y pie de página.
             </p>
@@ -380,7 +1211,7 @@ export function StoreAppearanceManager({
               <div>
                 <label
                   htmlFor="cfg-store-name"
-                  className="mb-1.5 block text-xs font-medium text-neutral-300"
+                  className="mb-1.5 block text-xs font-medium text-[var(--tpd-text)]"
                 >
                   Nombre de la tienda <span aria-hidden="true">*</span>
                 </label>
@@ -393,11 +1224,11 @@ export function StoreAppearanceManager({
                   value={form.storeName}
                   onChange={(e) => updateField("storeName", e.target.value)}
                   aria-invalid={Boolean(fieldErrors.storeName)}
-                  className="min-h-[44px] w-full rounded-xl border border-white/[0.12] bg-[#161616] px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-500 focus:border-white"
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-3.5 py-2.5 text-sm text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)]"
                   placeholder="Ej. Zona Sport Pro"
                 />
                 {fieldErrors.storeName?.[0] ? (
-                  <p className="mt-1 text-xs text-rose-400">
+                  <p className={`mt-1 text-xs ${errorInlineClass}`}>
                     {fieldErrors.storeName[0]}
                   </p>
                 ) : null}
@@ -406,7 +1237,7 @@ export function StoreAppearanceManager({
               <div>
                 <label
                   htmlFor="cfg-short-name"
-                  className="mb-1.5 block text-xs font-medium text-neutral-300"
+                  className="mb-1.5 block text-xs font-medium text-[var(--tpd-text)]"
                 >
                   Nombre corto en cabecera <span aria-hidden="true">*</span>
                 </label>
@@ -419,11 +1250,11 @@ export function StoreAppearanceManager({
                   value={form.shortName}
                   onChange={(e) => updateField("shortName", e.target.value)}
                   aria-invalid={Boolean(fieldErrors.shortName)}
-                  className="min-h-[44px] w-full rounded-xl border border-white/[0.12] bg-[#161616] px-3.5 py-2.5 font-display text-base font-bold uppercase tracking-[0.08em] text-white placeholder:text-neutral-500 focus:border-white"
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-3.5 py-2.5 font-display text-base font-bold uppercase tracking-[0.08em] text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)]"
                   placeholder="Ej. ZONA SPORT"
                 />
                 {fieldErrors.shortName?.[0] ? (
-                  <p className="mt-1 text-xs text-rose-400">
+                  <p className={`mt-1 text-xs ${errorInlineClass}`}>
                     {fieldErrors.shortName[0]}
                   </p>
                 ) : null}
@@ -433,7 +1264,7 @@ export function StoreAppearanceManager({
             <div className="mt-4">
               <label
                 htmlFor="cfg-tagline"
-                className="mb-1.5 block text-xs font-medium text-neutral-300"
+                className="mb-1.5 block text-xs font-medium text-[var(--tpd-text)]"
               >
                 Eslogan comercial <span aria-hidden="true">*</span>
               </label>
@@ -446,11 +1277,11 @@ export function StoreAppearanceManager({
                 value={form.tagline}
                 onChange={(e) => updateField("tagline", e.target.value)}
                 aria-invalid={Boolean(fieldErrors.tagline)}
-                className="min-h-[44px] w-full rounded-xl border border-white/[0.12] bg-[#161616] px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-500 focus:border-white"
+                className="min-h-[44px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-3.5 py-2.5 text-sm text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)]"
                 placeholder="Ej. Multimarca Oficial"
               />
               {fieldErrors.tagline?.[0] ? (
-                <p className="mt-1 text-xs text-rose-400">
+                <p className={`mt-1 text-xs ${errorInlineClass}`}>
                   {fieldErrors.tagline[0]}
                 </p>
               ) : null}
@@ -459,7 +1290,7 @@ export function StoreAppearanceManager({
             <div className="mt-4">
               <label
                 htmlFor="cfg-footer-description"
-                className="mb-1.5 block text-xs font-medium text-neutral-300"
+                className="mb-1.5 block text-xs font-medium text-[var(--tpd-text)]"
               >
                 Descripción en pie de página <span aria-hidden="true">*</span>
               </label>
@@ -474,33 +1305,41 @@ export function StoreAppearanceManager({
                   updateField("footerDescription", e.target.value)
                 }
                 aria-invalid={Boolean(fieldErrors.footerDescription)}
-                className="w-full rounded-xl border border-white/[0.12] bg-[#161616] px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-500 focus:border-white"
+                className="w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-3.5 py-2.5 text-sm text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)]"
                 placeholder="Resumen editorial de la propuesta comercial de la tienda..."
               />
               {fieldErrors.footerDescription?.[0] ? (
-                <p className="mt-1 text-xs text-rose-400">
+                <p className={`mt-1 text-xs ${errorInlineClass}`}>
                   {fieldErrors.footerDescription[0]}
                 </p>
               ) : null}
             </div>
 
             {/* Logo upload + URL + Geometric Emblem Fallback */}
-            <div className="mt-5 rounded-xl border border-white/[0.08] bg-[#141414] p-4">
+            <div className="mt-5 rounded-xl border border-[var(--tpd-border)] bg-[var(--tpd-tile)] p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <label
                     htmlFor="cfg-logo-url"
-                    className="block text-xs font-medium text-white"
+                    className="block text-xs font-medium text-[var(--tpd-text)]"
                   >
                     Logotipo de cabecera (opcional)
                   </label>
-                  <p className="mt-0.5 text-xs text-neutral-400">
+                  <p className="mt-0.5 text-xs text-[var(--tpd-text-muted)]">
                     PNG, JPG, WEBP o SVG seguro (máx. 2 MB). Si está vacío se
                     usa el isotipo geométrico original.
                   </p>
                 </div>
 
-                <div className="flex h-11 items-center gap-2.5 rounded-xl border border-white/[0.08] bg-[#080808] px-3.5">
+                <div
+                  className="flex h-11 items-center gap-2.5 rounded-xl border px-3.5"
+                  style={{
+                    backgroundColor: liveTokens.bg,
+                    borderColor: liveTokens.border,
+                    color: liveTokens.text,
+                    forcedColorAdjust: "none",
+                  }}
+                >
                   {form.logoUrl.trim() ? (
                     <img
                       src={form.logoUrl}
@@ -508,7 +1347,7 @@ export function StoreAppearanceManager({
                       className="h-6 w-auto max-w-[110px] object-contain"
                     />
                   ) : (
-                    <BrandEmblem className="h-5 w-8 text-white" />
+                    <BrandEmblem className="h-5 w-8" />
                   )}
                 </div>
               </div>
@@ -525,7 +1364,7 @@ export function StoreAppearanceManager({
                   spellCheck={false}
                   aria-invalid={Boolean(fieldErrors.logoUrl)}
                   placeholder="/uploads/brand-logo.svg o https://..."
-                  className="min-h-[42px] flex-1 rounded-xl border border-white/[0.12] bg-[#181818] px-3.5 py-2 text-xs text-white placeholder:text-neutral-500 focus:border-white"
+                  className="min-h-[42px] flex-1 rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-3.5 py-2 text-xs text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)]"
                 />
 
                 <input
@@ -541,7 +1380,7 @@ export function StoreAppearanceManager({
                   type="button"
                   disabled={uploadingTarget !== null}
                   onClick={() => logoFileInputRef.current?.click()}
-                  className="btn-nike-outline inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 px-4 py-2 text-xs"
+                  className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-4 py-2 text-xs font-medium text-[var(--tpd-text)] transition-colors hover:bg-[var(--tpd-surface)] disabled:opacity-45"
                 >
                   <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>
@@ -551,7 +1390,7 @@ export function StoreAppearanceManager({
               </div>
 
               {fieldErrors.logoUrl?.[0] ? (
-                <p className="mt-1.5 text-xs text-rose-400">
+                <p className={`mt-1.5 text-xs ${errorInlineClass}`}>
                   {fieldErrors.logoUrl[0]}
                 </p>
               ) : null}
@@ -561,7 +1400,7 @@ export function StoreAppearanceManager({
                   <button
                     type="button"
                     onClick={() => updateField("logoUrl", "")}
-                    className="text-xs font-medium text-neutral-300 underline underline-offset-4 transition-colors hover:text-white"
+                    className="text-xs font-medium text-[var(--tpd-text-muted)] underline underline-offset-4 transition-colors hover:text-[var(--tpd-text)]"
                   >
                     Usar isotipo geométrico original
                   </button>
@@ -570,151 +1409,12 @@ export function StoreAppearanceManager({
             </div>
           </fieldset>
 
-          {/* Section 2: Color de acento */}
-          <fieldset className="rounded-2xl border border-white/[0.08] bg-[#111111] p-6">
-            <legend className="px-1 text-base font-semibold tracking-tight text-white">
-              2. Color de acento (botones CTA, badges y barra de envío)
-            </legend>
-            <p className="mt-1 text-xs text-neutral-400">
-              Se inyecta vía SSR como{" "}
-              <code className="font-mono text-neutral-300">--brand-accent</code>{" "}
-              y calcula automáticamente el texto de mayor contraste. Exigimos
-              contraste WCAG AA ≥ 4.5:1 contra{" "}
-              <code className="font-mono text-neutral-300">#080808</code>.
-            </p>
-
-            {/* 6 Curated Presets */}
-            <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-              {ACCENT_PRESETS.map((preset) => {
-                const isSelected =
-                  trimmedHex.toUpperCase() === preset.hex.toUpperCase();
-                const ratio = getContrastWithDarkBase(preset.hex);
-
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => updateField("accentColor", preset.hex)}
-                    className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-colors ${
-                      isSelected
-                        ? "border-white bg-[#1C1C1C]"
-                        : "border-white/[0.08] bg-[#161616] hover:border-white/30"
-                    }`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="h-7 w-7 shrink-0 rounded-full border border-white/20 shadow-inner"
-                      style={{
-                        backgroundColor: preset.hex,
-                        forcedColorAdjust: "none",
-                      }}
-                    />
-                    <span className="min-w-0">
-                      <span className="block truncate text-xs font-medium text-white">
-                        {preset.name}
-                      </span>
-                      <span className="block font-mono text-[11px] text-neutral-400">
-                        {preset.hex} · {ratio.toFixed(1)}:1
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Custom Hex + Native Color Picker + Real-Time WCAG Readout */}
-            <div className="mt-5 flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-[#141414] p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-3">
-                <label htmlFor="cfg-accent-picker" className="sr-only">
-                  Selector visual de color de acento
-                </label>
-                <input
-                  id="cfg-accent-picker"
-                  type="color"
-                  value={isHexFormatValid ? trimmedHex : "#FFFFFF"}
-                  onChange={(e) =>
-                    updateField("accentColor", e.target.value.toUpperCase())
-                  }
-                  className="h-11 w-12 cursor-pointer rounded-lg border border-white/20 bg-[#080808] p-1"
-                />
-
-                <div>
-                  <label
-                    htmlFor="cfg-accent-hex"
-                    className="mb-1 block text-xs font-medium text-neutral-300"
-                  >
-                    Código hexadecimal personalizado
-                  </label>
-                  <input
-                    ref={accentHexInputRef}
-                    id="cfg-accent-hex"
-                    name="accentColor"
-                    type="text"
-                    maxLength={7}
-                    value={form.accentColor}
-                    onChange={(e) => updateField("accentColor", e.target.value)}
-                    autoCorrect="off"
-                    autoCapitalize="characters"
-                    spellCheck={false}
-                    aria-invalid={!isContrastPassing}
-                    aria-describedby="accent-contrast-readout"
-                    placeholder="#FFFFFF"
-                    className="min-h-[40px] w-36 rounded-lg border border-white/[0.14] bg-[#181818] px-3 py-1.5 font-mono text-sm uppercase text-white focus:border-white"
-                  />
-                </div>
-              </div>
-
-              <div
-                id="accent-contrast-readout"
-                className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
-                  isContrastPassing
-                    ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-300"
-                    : "border-rose-500/35 bg-rose-500/10 text-rose-300"
-                }`}
-              >
-                {isContrastPassing ? (
-                  <>
-                    <CheckCircle2
-                      className="h-4 w-4 shrink-0 text-emerald-400"
-                      aria-hidden="true"
-                    />
-                    <span>
-                      Contraste {currentContrast.toFixed(2)}:1 sobre{" "}
-                      {DARK_BASE_HEX} · Aprobado
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <AlertCircle
-                      className="h-4 w-4 shrink-0 text-rose-400"
-                      aria-hidden="true"
-                    />
-                    <span>
-                      {isHexFormatValid
-                        ? `Contraste ${currentContrast.toFixed(
-                            2
-                          )}:1 · Contraste insuficiente (< 4.5:1)`
-                        : "Contraste insuficiente (< 4.5:1) · Usa #RRGGBB"}
-                    </span>
-                  </>
-                )}
-              </div>
-            </div>
-
-            {fieldErrors.accentColor?.[0] ? (
-              <p className="mt-2 text-xs text-rose-400">
-                {fieldErrors.accentColor[0]}
-              </p>
-            ) : null}
-          </fieldset>
-
           {/* Section 3: Portada principal (Hero) */}
-          <fieldset className="rounded-2xl border border-white/[0.08] bg-[#111111] p-6">
-            <legend className="px-1 text-base font-semibold tracking-tight text-white">
+          <fieldset className="rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-6">
+            <legend className="px-1 text-base font-semibold tracking-tight text-[var(--tpd-text)]">
               3. Portada principal (Hero)
             </legend>
-            <p className="mt-1 text-xs text-neutral-400">
+            <p className="mt-1 text-xs text-[var(--tpd-text-muted)]">
               Titulares y fotografía a pantalla completa en la página de inicio.
             </p>
 
@@ -722,7 +1422,7 @@ export function StoreAppearanceManager({
               <div>
                 <label
                   htmlFor="cfg-hero-eyebrow"
-                  className="mb-1.5 block text-xs font-medium text-neutral-300"
+                  className="mb-1.5 block text-xs font-medium text-[var(--tpd-text)]"
                 >
                   Etiqueta superior (Eyebrow) <span aria-hidden="true">*</span>
                 </label>
@@ -735,10 +1435,10 @@ export function StoreAppearanceManager({
                   value={form.heroEyebrow}
                   onChange={(e) => updateField("heroEyebrow", e.target.value)}
                   aria-invalid={Boolean(fieldErrors.heroEyebrow)}
-                  className="min-h-[44px] w-full rounded-xl border border-white/[0.12] bg-[#161616] px-3.5 py-2.5 text-xs uppercase tracking-[0.14em] text-white placeholder:text-neutral-500 focus:border-white"
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-3.5 py-2.5 text-xs uppercase tracking-[0.14em] text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)]"
                 />
                 {fieldErrors.heroEyebrow?.[0] ? (
-                  <p className="mt-1 text-xs text-rose-400">
+                  <p className={`mt-1 text-xs ${errorInlineClass}`}>
                     {fieldErrors.heroEyebrow[0]}
                   </p>
                 ) : null}
@@ -747,7 +1447,7 @@ export function StoreAppearanceManager({
               <div>
                 <label
                   htmlFor="cfg-hero-title"
-                  className="mb-1.5 block text-xs font-medium text-neutral-300"
+                  className="mb-1.5 block text-xs font-medium text-[var(--tpd-text)]"
                 >
                   Título principal <span aria-hidden="true">*</span>
                 </label>
@@ -760,10 +1460,10 @@ export function StoreAppearanceManager({
                   value={form.heroTitle}
                   onChange={(e) => updateField("heroTitle", e.target.value)}
                   aria-invalid={Boolean(fieldErrors.heroTitle)}
-                  className="min-h-[44px] w-full rounded-xl border border-white/[0.12] bg-[#161616] px-3.5 py-2.5 font-display text-lg font-bold uppercase tracking-wide text-white placeholder:text-neutral-500 focus:border-white"
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-3.5 py-2.5 font-display text-lg font-bold uppercase tracking-wide text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)]"
                 />
                 {fieldErrors.heroTitle?.[0] ? (
-                  <p className="mt-1 text-xs text-rose-400">
+                  <p className={`mt-1 text-xs ${errorInlineClass}`}>
                     {fieldErrors.heroTitle[0]}
                   </p>
                 ) : null}
@@ -772,7 +1472,7 @@ export function StoreAppearanceManager({
               <div>
                 <label
                   htmlFor="cfg-hero-subtitle"
-                  className="mb-1.5 block text-xs font-medium text-neutral-300"
+                  className="mb-1.5 block text-xs font-medium text-[var(--tpd-text)]"
                 >
                   Subtítulo editorial <span aria-hidden="true">*</span>
                 </label>
@@ -785,23 +1485,23 @@ export function StoreAppearanceManager({
                   value={form.heroSubtitle}
                   onChange={(e) => updateField("heroSubtitle", e.target.value)}
                   aria-invalid={Boolean(fieldErrors.heroSubtitle)}
-                  className="w-full rounded-xl border border-white/[0.12] bg-[#161616] px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-500 focus:border-white"
+                  className="w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-3.5 py-2.5 text-sm text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)]"
                 />
                 {fieldErrors.heroSubtitle?.[0] ? (
-                  <p className="mt-1 text-xs text-rose-400">
+                  <p className={`mt-1 text-xs ${errorInlineClass}`}>
                     {fieldErrors.heroSubtitle[0]}
                   </p>
                 ) : null}
               </div>
 
-              <div className="rounded-xl border border-white/[0.08] bg-[#141414] p-4">
+              <div className="rounded-xl border border-[var(--tpd-border)] bg-[var(--tpd-tile)] p-4">
                 <label
                   htmlFor="cfg-hero-image-url"
-                  className="mb-1 block text-xs font-medium text-white"
+                  className="mb-1 block text-xs font-medium text-[var(--tpd-text)]"
                 >
                   Imagen de portada <span aria-hidden="true">*</span>
                 </label>
-                <p className="mb-3 text-xs text-neutral-400">
+                <p className="mb-3 text-xs text-[var(--tpd-text-muted)]">
                   Elige una fotografía editorial incluida o sube la campaña
                   propia del cliente (máx. 2 MB).
                 </p>
@@ -820,7 +1520,7 @@ export function StoreAppearanceManager({
                     autoCapitalize="none"
                     spellCheck={false}
                     aria-invalid={Boolean(fieldErrors.heroImageUrl)}
-                    className="min-h-[42px] flex-1 rounded-xl border border-white/[0.12] bg-[#181818] px-3.5 py-2 text-xs text-white placeholder:text-neutral-500 focus:border-white"
+                    className="min-h-[42px] flex-1 rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-3.5 py-2 text-xs text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)]"
                   />
 
                   <input
@@ -836,7 +1536,7 @@ export function StoreAppearanceManager({
                     type="button"
                     disabled={uploadingTarget !== null}
                     onClick={() => heroFileInputRef.current?.click()}
-                    className="btn-nike-outline inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 px-4 py-2 text-xs"
+                    className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-4 py-2 text-xs font-medium text-[var(--tpd-text)] transition-colors hover:bg-[var(--tpd-surface)] disabled:opacity-45"
                   >
                     <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>
@@ -848,7 +1548,7 @@ export function StoreAppearanceManager({
                 </div>
 
                 {fieldErrors.heroImageUrl?.[0] ? (
-                  <p className="mt-1.5 text-xs text-rose-400">
+                  <p className={`mt-1.5 text-xs ${errorInlineClass}`}>
                     {fieldErrors.heroImageUrl[0]}
                   </p>
                 ) : null}
@@ -861,10 +1561,10 @@ export function StoreAppearanceManager({
                         key={preset.url}
                         type="button"
                         onClick={() => updateField("heroImageUrl", preset.url)}
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors ${
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                           active
-                            ? "border-white bg-white text-[#080808]"
-                            : "border-white/[0.12] bg-[#181818] text-neutral-300 hover:border-white/35 hover:text-white"
+                            ? "border-[var(--brand-accent)] bg-[var(--brand-accent)] text-[var(--brand-accent-fg)]"
+                            : "border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] text-[var(--tpd-text-muted)] hover:text-[var(--tpd-text)]"
                         }`}
                       >
                         <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -878,11 +1578,11 @@ export function StoreAppearanceManager({
           </fieldset>
 
           {/* Section 4: Contacto y redes */}
-          <fieldset className="rounded-2xl border border-white/[0.08] bg-[#111111] p-6">
-            <legend className="px-1 text-base font-semibold tracking-tight text-white">
+          <fieldset className="rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-6">
+            <legend className="px-1 text-base font-semibold tracking-tight text-[var(--tpd-text)]">
               4. Contacto y redes (pie de página)
             </legend>
-            <p className="mt-1 text-xs text-neutral-400">
+            <p className="mt-1 text-xs text-[var(--tpd-text-muted)]">
               Canales opcionales que se muestran automáticamente en el pie de
               página cuando tienen valor.
             </p>
@@ -891,7 +1591,7 @@ export function StoreAppearanceManager({
               <div>
                 <label
                   htmlFor="cfg-whatsapp"
-                  className="mb-1.5 block text-xs font-medium text-neutral-300"
+                  className="mb-1.5 block text-xs font-medium text-[var(--tpd-text)]"
                 >
                   WhatsApp comercial
                 </label>
@@ -906,10 +1606,10 @@ export function StoreAppearanceManager({
                   spellCheck={false}
                   aria-invalid={Boolean(fieldErrors.whatsapp)}
                   placeholder="+54 9 11 5555-0199 o https://wa.me/..."
-                  className="min-h-[44px] w-full rounded-xl border border-white/[0.12] bg-[#161616] px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-500 focus:border-white"
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-3.5 py-2.5 text-sm text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)]"
                 />
                 {fieldErrors.whatsapp?.[0] ? (
-                  <p className="mt-1 text-xs text-rose-400">
+                  <p className={`mt-1 text-xs ${errorInlineClass}`}>
                     {fieldErrors.whatsapp[0]}
                   </p>
                 ) : null}
@@ -918,7 +1618,7 @@ export function StoreAppearanceManager({
               <div>
                 <label
                   htmlFor="cfg-instagram"
-                  className="mb-1.5 block text-xs font-medium text-neutral-300"
+                  className="mb-1.5 block text-xs font-medium text-[var(--tpd-text)]"
                 >
                   Instagram
                 </label>
@@ -934,10 +1634,10 @@ export function StoreAppearanceManager({
                   spellCheck={false}
                   aria-invalid={Boolean(fieldErrors.instagram)}
                   placeholder="@zonasportpro o https://instagram.com/..."
-                  className="min-h-[44px] w-full rounded-xl border border-white/[0.12] bg-[#161616] px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-500 focus:border-white"
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-3.5 py-2.5 text-sm text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)]"
                 />
                 {fieldErrors.instagram?.[0] ? (
-                  <p className="mt-1 text-xs text-rose-400">
+                  <p className={`mt-1 text-xs ${errorInlineClass}`}>
                     {fieldErrors.instagram[0]}
                   </p>
                 ) : null}
@@ -947,7 +1647,7 @@ export function StoreAppearanceManager({
             <div className="mt-4">
               <label
                 htmlFor="cfg-support-email"
-                className="mb-1.5 block text-xs font-medium text-neutral-300"
+                className="mb-1.5 block text-xs font-medium text-[var(--tpd-text)]"
               >
                 Correo de soporte
               </label>
@@ -963,10 +1663,10 @@ export function StoreAppearanceManager({
                 spellCheck={false}
                 aria-invalid={Boolean(fieldErrors.supportEmail)}
                 placeholder="soporte@mitienda.com"
-                className="min-h-[44px] w-full rounded-xl border border-white/[0.12] bg-[#161616] px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-500 focus:border-white"
+                className="min-h-[44px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-3.5 py-2.5 text-sm text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)]"
               />
               {fieldErrors.supportEmail?.[0] ? (
-                <p className="mt-1 text-xs text-rose-400">
+                <p className={`mt-1 text-xs ${errorInlineClass}`}>
                   {fieldErrors.supportEmail[0]}
                 </p>
               ) : null}
@@ -974,12 +1674,12 @@ export function StoreAppearanceManager({
           </fieldset>
 
           {/* Form Footer Actions */}
-          <div className="flex flex-col gap-3 rounded-2xl border border-white/[0.08] bg-[#111111] p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-5 sm:flex-row sm:items-center sm:justify-between">
             <button
               type="button"
               disabled={isSaving || isResetting}
               onClick={handleResetTemplate}
-              className="btn-nike-outline inline-flex min-h-[46px] items-center justify-center gap-2 px-5 py-2.5 text-sm"
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-[var(--tpd-border-strong)] bg-transparent px-5 py-2.5 text-sm font-medium text-[var(--tpd-text)] transition-colors hover:bg-[var(--tpd-tile)] disabled:opacity-45"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               <span>
@@ -1001,37 +1701,76 @@ export function StoreAppearanceManager({
           </div>
         </form>
 
-        {/* Right Column: Sticky Live Storefront Preview */}
+        {/* Right Column: Interactive Sticky Live Storefront Preview */}
         <aside
           aria-label="Vista previa en vivo"
           className="space-y-4 lg:sticky lg:top-24 lg:col-span-5"
         >
-          <div className="overflow-hidden rounded-2xl border border-white/[0.12] bg-[#111111] shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3.5">
-              <div className="flex items-center gap-2 text-xs font-medium text-white">
+          <div className="overflow-hidden rounded-2xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[var(--tpd-border)] px-5 py-3.5">
+              <div className="flex items-center gap-2 text-xs font-medium text-[var(--tpd-text)]">
                 <Eye
-                  className="h-3.5 w-3.5 text-neutral-400"
+                  className="h-3.5 w-3.5 text-[var(--tpd-text-muted)]"
                   aria-hidden="true"
                 />
-                <span>Vista previa en vivo</span>
+                <span>Vista previa interactiva</span>
               </div>
-              <span className="rounded-full border border-white/[0.1] bg-[#080808] px-2.5 py-0.5 font-mono text-[11px] text-neutral-300">
-                Base #080808 · USD
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--tpd-border)] bg-[var(--tpd-bg)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--tpd-text-muted)]">
+                {liveTokens.isLight ? (
+                  <Sun className="h-3 w-3" aria-hidden="true" />
+                ) : (
+                  <Moon className="h-3 w-3" aria-hidden="true" />
+                )}
+                <span>
+                  {liveTokens.isLight ? "Claro" : "Oscuro"} · {liveTokens.bg}
+                </span>
               </span>
             </div>
 
             {/* Simulated Storefront Frame */}
-            <div className="bg-[#080808]">
-              {/* Miniature Top Utility Bar */}
-              <div className="flex items-center justify-between border-b border-white/[0.06] bg-[#111111] px-4 py-1.5 text-[10px] text-neutral-400">
-                <span className="truncate">
-                  {previewStoreName} · {previewTagline}
+            <div
+              style={{
+                backgroundColor: liveTokens.bg,
+                color: liveTokens.text,
+                forcedColorAdjust: "none",
+              }}
+            >
+              {/* Miniature Top Utility & Announcement Bar */}
+              <div
+                className="flex items-center justify-between px-4 py-1.5 text-[10px]"
+                style={{
+                  backgroundColor: liveTokens.topBarBg,
+                  color: liveTokens.topBarFg,
+                  borderBottom: `1px solid ${liveTokens.border}`,
+                }}
+              >
+                <span className="flex min-w-0 items-center gap-1.5 truncate font-medium">
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 w-1.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: liveTokens.secondary }}
+                  />
+                  <span className="truncate">
+                    {previewStoreName} · Envío gratis +$100 USD
+                  </span>
                 </span>
-                <span className="shrink-0 text-neutral-300">Tienda | Cuenta</span>
+                <span
+                  className="shrink-0"
+                  style={{ color: liveTokens.topBarMuted }}
+                >
+                  Tienda | Cuenta
+                </span>
               </div>
 
               {/* Miniature Main Header */}
-              <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#080808] px-4 py-3">
+              <div
+                className="flex items-center justify-between px-4 py-3"
+                style={{
+                  backgroundColor: liveTokens.headerBg,
+                  borderBottom: `1px solid ${liveTokens.border}`,
+                  color: liveTokens.text,
+                }}
+              >
                 <div className="flex min-w-0 items-center gap-2">
                   {form.logoUrl.trim() ? (
                     <img
@@ -1040,30 +1779,44 @@ export function StoreAppearanceManager({
                       className="h-5 w-auto max-w-[96px] object-contain"
                     />
                   ) : (
-                    <BrandEmblem className="h-4 w-6 shrink-0 text-white" />
+                    <BrandEmblem className="h-4 w-6 shrink-0" />
                   )}
-                  <span className="truncate font-display text-base font-extrabold uppercase tracking-[0.12em] text-white">
+                  <span className="truncate font-display text-base font-extrabold uppercase tracking-[0.12em]">
                     {previewShortName}
                   </span>
                 </div>
 
-                <div className="relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-white">
-                  <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                <div className="flex items-center gap-3">
                   <span
-                    className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-[1rem] items-center justify-center rounded-full px-1 text-[9px] font-bold leading-none"
+                    className="hidden text-[11px] font-medium sm:inline"
+                    style={{ color: liveTokens.textMuted }}
+                  >
+                    {previewTagline}
+                  </span>
+                  <div
+                    className="relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
                     style={{
-                      backgroundColor: liveSwatchTokens.accent,
-                      color: liveSwatchTokens.accentFg,
-                      forcedColorAdjust: "none",
+                      backgroundColor: liveTokens.surface,
+                      border: `1px solid ${liveTokens.border}`,
+                      color: liveTokens.text,
                     }}
                   >
-                    2
-                  </span>
+                    <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                    <span
+                      className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-[1rem] items-center justify-center rounded-full px-1 text-[9px] font-bold leading-none"
+                      style={{
+                        backgroundColor: liveTokens.accent,
+                        color: liveTokens.accentFg,
+                      }}
+                    >
+                      2
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              {/* Miniature Hero Section */}
-              <div className="relative flex min-h-[270px] items-end overflow-hidden bg-[#080808] p-5">
+              {/* Miniature Hero CTA Preview */}
+              <div className="relative flex min-h-[235px] items-end overflow-hidden bg-[#080808] p-4">
                 <img
                   src={previewHeroImage}
                   alt="Vista previa de portada"
@@ -1071,67 +1824,196 @@ export function StoreAppearanceManager({
                 />
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#080808] via-[#080808]/60 to-[#080808]/20"
+                  className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/50 to-black/15"
                 />
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-r from-[#080808]/90 via-[#080808]/45 to-transparent"
+                  className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/40 to-transparent"
                 />
 
                 <div className="relative z-10 max-w-sm">
-                  <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-neutral-300">
-                    {previewHeroEyebrow}
-                  </p>
-                  <p className="mt-1.5 font-display text-3xl font-extrabold uppercase leading-[0.92] tracking-[-0.01em] text-white">
+                  <div className="inline-flex items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className="h-2 w-2 rounded-full"
+                      style={{ backgroundColor: liveTokens.secondary }}
+                    />
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-200">
+                      {previewHeroEyebrow}
+                    </p>
+                  </div>
+                  <p className="mt-1 font-display text-2xl font-extrabold uppercase leading-[0.94] tracking-[-0.01em] text-white">
                     {previewHeroTitle}
                   </p>
-                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-neutral-200">
+                  <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-neutral-200">
                     {previewHeroSubtitle}
                   </p>
 
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <div className="mt-3.5 flex flex-wrap items-center gap-2">
                     <span
-                      className="inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-medium transition-colors"
+                      className="inline-flex items-center justify-center rounded-full px-3.5 py-1.5 text-[11px] font-semibold shadow-sm"
                       style={{
-                        backgroundColor: liveSwatchTokens.accent,
-                        color: liveSwatchTokens.accentFg,
-                        forcedColorAdjust: "none",
+                        backgroundColor: liveTokens.accent,
+                        color: liveTokens.accentFg,
                       }}
                     >
                       Explorar catálogo
                     </span>
-                    <span className="inline-flex items-center justify-center rounded-full border border-white/30 bg-[#080808]/60 px-3.5 py-2 text-xs font-medium text-white">
+                    <span className="inline-flex items-center justify-center rounded-full border border-white/35 bg-black/45 px-3 py-1.5 text-[11px] font-medium text-white">
                       Ver marcas
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Miniature Free Shipping Progress Bar Preview */}
-              <div className="border-t border-white/[0.08] bg-[#111111] px-5 py-3">
-                <div className="flex items-center justify-between text-[11px] text-neutral-300">
-                  <span>Barra de progreso envío gratis (Bolsa)</span>
-                  <span className="font-mono text-neutral-400">75%</span>
+              {/* Miniature Product Card & Surface Canvas Preview */}
+              <div
+                className="p-4"
+                style={{
+                  backgroundColor: liveTokens.bg,
+                  borderTop: `1px solid ${liveTokens.border}`,
+                }}
+              >
+                <div className="mb-2.5 flex items-center justify-between">
+                  <span
+                    className="text-[10px] font-semibold uppercase tracking-[0.16em]"
+                    style={{ color: liveTokens.secondaryText }}
+                  >
+                    Vista previa de tarjeta y tallas
+                  </span>
+                  <span
+                    className="rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider"
+                    style={{
+                      backgroundColor: liveTokens.secondary,
+                      color: liveTokens.secondaryFg,
+                    }}
+                  >
+                    Nuevo Drop
+                  </span>
                 </div>
-                <div className="mt-1.5 h-[3px] w-full overflow-hidden rounded-full bg-white/10">
+
+                <div
+                  className="flex items-center gap-3.5 rounded-xl p-3"
+                  style={{
+                    backgroundColor: liveTokens.surface,
+                    border: `1px solid ${liveTokens.border}`,
+                  }}
+                >
+                  <div
+                    className="h-16 w-16 shrink-0 overflow-hidden rounded-lg"
+                    style={{ backgroundColor: liveTokens.tile }}
+                  >
+                    <img
+                      src="/images/products/carbon-running-sneakers.jpg"
+                      alt="Producto de muestra"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <p
+                      className="text-[10px] font-bold uppercase tracking-[0.14em]"
+                      style={{ color: liveTokens.secondaryText }}
+                    >
+                      ON CLOUD
+                    </p>
+                    <p
+                      className="truncate text-xs font-semibold"
+                      style={{ color: liveTokens.text }}
+                    >
+                      Cloudboom Carbon Stride
+                    </p>
+
+                    <div className="mt-2 flex items-center justify-between gap-2">
+                      <span
+                        className="text-xs font-bold tabular-nums"
+                        style={{ color: liveTokens.text }}
+                      >
+                        $215.00
+                      </span>
+
+                      <div className="flex items-center gap-1">
+                        <span
+                          className="inline-flex h-5 items-center rounded px-1.5 text-[10px] font-medium"
+                          style={{
+                            backgroundColor: liveTokens.input,
+                            border: `1px solid ${liveTokens.border}`,
+                            color: liveTokens.textMuted,
+                          }}
+                        >
+                          S
+                        </span>
+                        <span
+                          className="inline-flex h-5 items-center rounded px-1.5 text-[10px] font-bold"
+                          style={{
+                            backgroundColor: liveTokens.accent,
+                            color: liveTokens.accentFg,
+                          }}
+                        >
+                          M
+                        </span>
+                        <span
+                          className="inline-flex h-5 items-center rounded px-1.5 text-[10px] font-medium"
+                          style={{
+                            backgroundColor: liveTokens.input,
+                            border: `1px solid ${liveTokens.border}`,
+                            color: liveTokens.textMuted,
+                          }}
+                        >
+                          L
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Miniature Free Shipping Progress Bar Preview */}
+              <div
+                className="px-4 py-3"
+                style={{
+                  backgroundColor: liveTokens.surface,
+                  borderTop: `1px solid ${liveTokens.border}`,
+                }}
+              >
+                <div
+                  className="flex items-center justify-between text-[11px]"
+                  style={{ color: liveTokens.textMuted }}
+                >
+                  <span>Progreso envío gratis (Color secundario)</span>
+                  <span className="font-mono">75%</span>
+                </div>
+                <div
+                  className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full"
+                  style={{ backgroundColor: liveTokens.tile }}
+                >
                   <div
                     className="h-full w-3/4 rounded-full transition-colors"
-                    style={{
-                      backgroundColor: liveSwatchTokens.accent,
-                      forcedColorAdjust: "none",
-                    }}
+                    style={{ backgroundColor: liveTokens.secondary }}
                   />
                 </div>
               </div>
 
               {/* Miniature Footer Preview */}
-              <div className="border-t border-white/[0.08] bg-[#111111] px-5 py-4 text-xs text-neutral-400">
-                <p className="font-medium text-white">{previewStoreName}</p>
+              <div
+                className="px-4 py-3.5 text-xs"
+                style={{
+                  backgroundColor: liveTokens.surface,
+                  borderTop: `1px solid ${liveTokens.border}`,
+                  color: liveTokens.textMuted,
+                }}
+              >
+                <p
+                  className="font-semibold"
+                  style={{ color: liveTokens.text }}
+                >
+                  {previewStoreName}
+                </p>
                 <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed">
                   {previewFooterDesc}
                 </p>
 
-                <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-neutral-300">
+                <div className="mt-2.5 flex flex-wrap items-center gap-3 text-[11px]">
                   {form.whatsapp.trim() ? (
                     <span className="inline-flex items-center gap-1">
                       <MessageCircle className="h-3 w-3" aria-hidden="true" />
@@ -1145,50 +2027,67 @@ export function StoreAppearanceManager({
                     </span>
                   ) : null}
                 </div>
-
-                <p className="mt-3 border-t border-white/[0.06] pt-2.5 text-[10px] text-neutral-500">
-                  © {new Date().getFullYear()} {previewStoreName}. Todos los
-                  derechos reservados.
-                </p>
               </div>
             </div>
 
-            {/* Computed Token Summary */}
-            <div className="grid grid-cols-3 divide-x divide-white/[0.08] border-t border-white/[0.08] bg-[#141414] text-center text-[11px]">
+            {/* Computed Token & Palette Readout */}
+            <div className="grid grid-cols-3 divide-x divide-[var(--tpd-border)] border-t border-[var(--tpd-border)] bg-[var(--tpd-tile)] text-center text-[11px]">
               <div className="px-3 py-2.5">
-                <p className="text-neutral-500">--brand-accent</p>
-                <p className="mt-0.5 font-mono font-semibold text-white">
-                  {liveSwatchTokens.accent}
+                <p className="text-[var(--tpd-text-muted)]">Paleta activa</p>
+                <div className="mt-1 flex items-center justify-center gap-1">
+                  {[
+                    liveTokens.bg,
+                    liveTokens.surface,
+                    liveTokens.accent,
+                    liveTokens.secondary,
+                    liveTokens.topBarBg,
+                  ].map((hex, idx) => (
+                    <span
+                      key={`summary-dot-${idx}`}
+                      className="h-3.5 w-3.5 rounded-full border border-neutral-500/40"
+                      style={{
+                        backgroundColor: hex,
+                        forcedColorAdjust: "none",
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+              <div className="px-3 py-2.5">
+                <p className="text-[var(--tpd-text-muted)]">Primario / Texto</p>
+                <p className="mt-0.5 font-mono font-semibold text-[var(--tpd-text)]">
+                  {liveTokens.accent}
                 </p>
               </div>
               <div className="px-3 py-2.5">
-                <p className="text-neutral-500">--brand-accent-fg</p>
-                <p className="mt-0.5 font-mono font-semibold text-white">
-                  {liveSwatchTokens.accentFg}
-                </p>
-              </div>
-              <div className="px-3 py-2.5">
-                <p className="text-neutral-500">Contraste #080808</p>
+                <p className="text-[var(--tpd-text-muted)]">Contraste CTA</p>
                 <p
                   className={`mt-0.5 font-mono font-semibold ${
-                    isContrastPassing ? "text-emerald-400" : "text-rose-400"
+                    isPrimaryContrastValid
+                      ? successIconClass
+                      : errorInlineClass
                   }`}
                 >
-                  {isHexFormatValid
-                    ? `${currentContrast.toFixed(2)}:1`
+                  {isAccentHexValid && isBgHexValid
+                    ? `${primaryContrast.toFixed(2)}:1`
                     : "Inválido"}
                 </p>
               </div>
             </div>
           </div>
 
-          {!isContrastPassing ? (
-            <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
-              El acento actual no alcanza 4.5:1 sobre #080808. Al guardar se
-              mantendrá activo{" "}
-              <strong className="font-mono">{previewTokens.accent}</strong>{" "}
-              hasta elegir un color aprobado.
-            </p>
+          {!isPrimaryContrastValid ||
+          !isBgLuminanceValid ||
+          !isSurfaceLuminanceValid ? (
+            <div
+              className={`rounded-xl border border-rose-500/40 bg-rose-500/12 px-4 py-3 text-xs ${errorTextClass}`}
+            >
+              {!isBgLuminanceValid || !isSurfaceLuminanceValid
+                ? form.themeMode === "oscuro"
+                  ? DARK_MODE_LUMINANCE_ERROR
+                  : LIGHT_MODE_LUMINANCE_ERROR
+                : PRIMARY_CONTRAST_ERROR}
+            </div>
           ) : null}
         </aside>
       </div>

@@ -40,20 +40,40 @@ export default async function RootLayout({
   children: ReactNode;
 }) {
   const storeConfig = await getStoreConfig();
+  const htmlTheme = storeConfig.themeMode === "claro" ? "light" : "dark";
+  const { tokens } = storeConfig;
 
   return (
     <html
       lang="es"
-      className={`dark ${inter.variable} ${barlowCondensed.variable}`}
+      data-theme={htmlTheme}
+      className={`${htmlTheme} ${inter.variable} ${barlowCondensed.variable}`}
       style={
         {
-          "--brand-accent": storeConfig.tokens.accent,
-          "--brand-accent-fg": storeConfig.tokens.accentFg,
-          "--brand-accent-hover": storeConfig.tokens.accentHover,
+          colorScheme: htmlTheme,
+          "--tpd-bg": tokens.bg,
+          "--tpd-surface": tokens.surface,
+          "--tpd-tile": tokens.tile,
+          "--tpd-input": tokens.input,
+          "--tpd-header-bg": tokens.headerBg,
+          "--tpd-text": tokens.text,
+          "--tpd-text-muted": tokens.textMuted,
+          "--tpd-text-subtle": tokens.textSubtle,
+          "--tpd-border": tokens.border,
+          "--tpd-border-strong": tokens.borderStrong,
+          "--brand-accent": tokens.accent,
+          "--brand-accent-fg": tokens.accentFg,
+          "--brand-accent-hover": tokens.accentHover,
+          "--brand-secondary": tokens.secondary,
+          "--brand-secondary-fg": tokens.secondaryFg,
+          "--brand-secondary-text": tokens.secondaryText,
+          "--tpd-topbar-bg": tokens.topBarBg,
+          "--tpd-topbar-fg": tokens.topBarFg,
+          "--tpd-topbar-muted": tokens.topBarMuted,
         } as CSSProperties
       }
     >
-      <body className="min-h-screen bg-[#080808] font-sans text-white antialiased selection:bg-white selection:text-[#080808]">
+      <body className="min-h-screen bg-[var(--tpd-bg)] font-sans text-[var(--tpd-text)] antialiased selection:bg-[var(--brand-accent)] selection:text-[var(--brand-accent-fg)]">
         <Providers>
           <Navbar storeConfig={storeConfig} />
           <main className="min-h-[calc(100svh-4rem)]">{children}</main>

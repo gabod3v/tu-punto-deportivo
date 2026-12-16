@@ -4,9 +4,11 @@ import {
   ArrowRight,
   Boxes,
   DollarSign,
+  Moon,
   Package,
   Palette,
   ShoppingBag,
+  Sun,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { mapOrder, mapProduct } from "@/modules/db/mappers";
@@ -183,16 +185,46 @@ export default async function AdminOverviewPage() {
                 <h2 className="text-base font-medium text-white">
                   Apariencia y marca blanca
                 </h2>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-[#181818] px-2.5 py-0.5 text-xs text-neutral-300">
-                  <span
-                    aria-hidden="true"
-                    className="h-2.5 w-2.5 rounded-full border border-white/25"
-                    style={{
-                      backgroundColor: storeConfig.tokens.accent,
-                      forcedColorAdjust: "none",
-                    }}
-                  />
-                  <span className="font-mono">{storeConfig.tokens.accent}</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-[#181818] px-2.5 py-0.5 text-xs font-medium text-neutral-200">
+                  {storeConfig.themeMode === "claro" ? (
+                    <Sun className="h-3 w-3 text-amber-300" aria-hidden="true" />
+                  ) : (
+                    <Moon className="h-3 w-3 text-sky-300" aria-hidden="true" />
+                  )}
+                  <span>
+                    {storeConfig.themeMode === "claro"
+                      ? "Tema Claro"
+                      : "Tema Oscuro"}
+                  </span>
+                </span>
+                <span
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-[#181818] px-2.5 py-1 text-xs text-neutral-300"
+                  aria-label="Paleta activa de 5 colores"
+                >
+                  {[
+                    { label: "Fondo", hex: storeConfig.tokens.bg },
+                    { label: "Superficie", hex: storeConfig.tokens.surface },
+                    { label: "Primario", hex: storeConfig.tokens.accent },
+                    { label: "Secundario", hex: storeConfig.tokens.secondary },
+                    {
+                      label: "Barra superior",
+                      hex: storeConfig.tokens.topBarBg,
+                    },
+                  ].map((swatch) => (
+                    <span
+                      key={swatch.label}
+                      title={`${swatch.label}: ${swatch.hex}`}
+                      aria-label={`${swatch.label}: ${swatch.hex}`}
+                      className="h-3 w-3 rounded-full border border-white/30"
+                      style={{
+                        backgroundColor: swatch.hex,
+                        forcedColorAdjust: "none",
+                      }}
+                    />
+                  ))}
+                  <span className="ml-0.5 font-mono text-[11px]">
+                    {storeConfig.tokens.accent}
+                  </span>
                 </span>
               </div>
               <p className="mt-1 text-sm text-neutral-400">
@@ -200,8 +232,9 @@ export default async function AdminOverviewPage() {
                 <strong className="font-medium text-white">
                   {storeConfig.storeName}
                 </strong>{" "}
-                ({storeConfig.shortName}) · Configura identidad, logo, color de
-                acento con validación WCAG y portada principal.
+                ({storeConfig.shortName}) · Configura tema claro u oscuro,
+                paleta de 5 colores con validación WCAG, identidad, logo y
+                portada principal.
               </p>
             </div>
           </div>

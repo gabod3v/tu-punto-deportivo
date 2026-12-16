@@ -1,15 +1,18 @@
 import {
-  type AccentTokens,
-  resolveAccentTokens,
+  resolveThemeTokens,
+  type ThemeMode,
+  type ThemePaletteValues,
+  type ThemeTokens,
 } from "@/modules/settings/accents";
 
-export interface StoreConfigValues {
+export type { ThemeMode, ThemePaletteValues, ThemeTokens };
+
+export interface StoreConfigValues extends ThemePaletteValues {
   storeName: string;
   shortName: string;
   tagline: string;
   footerDescription: string;
   logoUrl: string;
-  accentColor: string;
   heroEyebrow: string;
   heroTitle: string;
   heroSubtitle: string;
@@ -20,7 +23,7 @@ export interface StoreConfigValues {
 }
 
 export interface MappedStoreConfig extends StoreConfigValues {
-  tokens: AccentTokens;
+  tokens: ThemeTokens;
   updatedAt?: string;
 }
 
@@ -31,7 +34,12 @@ export const DEFAULT_STORE_CONFIG_VALUES: StoreConfigValues = {
   footerDescription:
     "Curaduría multimarca de indumentaria, calzado y equipamiento técnico para entrenamiento y competición.",
   logoUrl: "",
+  themeMode: "oscuro",
+  backgroundColor: "#080808",
+  surfaceColor: "#121212",
   accentColor: "#FFFFFF",
+  secondaryColor: "#E5E5E5",
+  topBarColor: "#111111",
   heroEyebrow: "DISTRIBUIDORA MULTIMARCA · COLECCIÓN OFICIAL",
   heroTitle: "LAS MEJORES MARCAS. UN SOLO PUNTO.",
   heroSubtitle:
@@ -44,5 +52,5 @@ export const DEFAULT_STORE_CONFIG_VALUES: StoreConfigValues = {
 
 export const DEFAULT_STORE_CONFIG: MappedStoreConfig = {
   ...DEFAULT_STORE_CONFIG_VALUES,
-  tokens: resolveAccentTokens(DEFAULT_STORE_CONFIG_VALUES.accentColor),
+  tokens: resolveThemeTokens(DEFAULT_STORE_CONFIG_VALUES),
 };

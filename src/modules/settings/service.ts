@@ -1,6 +1,9 @@
 import type { ConfiguracionTienda } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { resolveAccentTokens } from "@/modules/settings/accents";
+import {
+  resolveThemeTokens,
+  type ThemeMode,
+} from "@/modules/settings/accents";
 import type { UpdateStoreConfigInput } from "@/modules/settings/schemas";
 import {
   DEFAULT_STORE_CONFIG,
@@ -23,7 +26,12 @@ function toPrismaData(values: StoreConfigValues) {
     eslogan: values.tagline,
     descripcionPie: values.footerDescription,
     logoUrl: values.logoUrl,
+    modoTema: values.themeMode,
+    colorFondo: values.backgroundColor.toUpperCase(),
+    colorSuperficie: values.surfaceColor.toUpperCase(),
     colorAcento: values.accentColor.toUpperCase(),
+    colorSecundario: values.secondaryColor.toUpperCase(),
+    colorBarraSuperior: values.topBarColor.toUpperCase(),
     heroEtiqueta: values.heroEyebrow,
     heroTitulo: values.heroTitle,
     heroSubtitulo: values.heroSubtitle,
@@ -35,14 +43,28 @@ function toPrismaData(values: StoreConfigValues) {
 }
 
 export function mapStoreConfig(row: ConfiguracionTienda): MappedStoreConfig {
-  const tokens = resolveAccentTokens(row.colorAcento);
+  const themeMode: ThemeMode = row.modoTema === "claro" ? "claro" : "oscuro";
+  const tokens = resolveThemeTokens({
+    themeMode,
+    backgroundColor: row.colorFondo,
+    surfaceColor: row.colorSuperficie,
+    accentColor: row.colorAcento,
+    secondaryColor: row.colorSecundario,
+    topBarColor: row.colorBarraSuperior,
+  });
+
   return {
     storeName: row.nombreTienda,
     shortName: row.nombreCorto,
     tagline: row.eslogan,
     footerDescription: row.descripcionPie,
     logoUrl: row.logoUrl,
+    themeMode,
+    backgroundColor: tokens.bg,
+    surfaceColor: tokens.surface,
     accentColor: tokens.accent,
+    secondaryColor: tokens.secondary,
+    topBarColor: tokens.topBarBg,
     heroEyebrow: row.heroEtiqueta,
     heroTitle: row.heroTitulo,
     heroSubtitle: row.heroSubtitulo,
