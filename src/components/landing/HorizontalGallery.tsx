@@ -21,6 +21,8 @@ export interface GalleryProduct {
   accentHex: string;
   imageUrl: string;
   imageAlt: string;
+  secondaryImageUrl?: string;
+  featured?: boolean;
   totalStock: number;
 }
 
@@ -142,30 +144,38 @@ export function HorizontalGallery({ products }: HorizontalGalleryProps) {
       aria-labelledby="trending-gallery-heading"
       className="relative flex min-h-[92svh] flex-col justify-center overflow-hidden bg-[var(--tpd-bg)] py-16 lg:py-20"
     >
-      {/* Clean section header */}
+      {/* PUMA-style bold uppercase section header */}
       <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10">
-        <div className="flex items-center justify-between gap-4">
-          <h2
-            id="trending-gallery-heading"
-            className="text-xl font-medium tracking-tight text-[var(--tpd-text)] sm:text-2xl"
-          >
-            Lo último en tendencia
-          </h2>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p
+              className="text-[11px] font-bold uppercase tracking-[0.2em]"
+              style={{ color: "var(--brand-secondary-text)" }}
+            >
+              SELECCIÓN DESTACADA
+            </p>
+            <h2
+              id="trending-gallery-heading"
+              className="mt-1 font-display text-2xl font-extrabold uppercase tracking-[0.04em] text-[var(--tpd-text)] sm:text-3xl"
+            >
+              Tendencias
+            </h2>
+          </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
             <Link
               href="/tienda"
-              className="text-sm font-medium text-[var(--tpd-text-muted)] transition-colors hover:text-[var(--tpd-text)]"
+              className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--tpd-text-muted)] underline underline-offset-4 transition-colors hover:text-[var(--tpd-text)]"
             >
               Ver todo
             </Link>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => handleNavigate(-1)}
                 aria-label="Desplazar productos hacia la izquierda"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] text-[var(--tpd-text)] transition-colors hover:border-[var(--tpd-text)] hover:bg-[var(--tpd-tile)]"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] text-[var(--tpd-text)] transition-colors hover:border-[var(--tpd-text)] hover:bg-[var(--tpd-text)] hover:text-[var(--tpd-bg)]"
               >
                 <ChevronLeft className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -173,7 +183,7 @@ export function HorizontalGallery({ products }: HorizontalGalleryProps) {
                 type="button"
                 onClick={() => handleNavigate(1)}
                 aria-label="Desplazar productos hacia la derecha"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] text-[var(--tpd-text)] transition-colors hover:border-[var(--tpd-text)] hover:bg-[var(--tpd-tile)]"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] text-[var(--tpd-text)] transition-colors hover:border-[var(--tpd-text)] hover:bg-[var(--tpd-text)] hover:text-[var(--tpd-bg)]"
               >
                 <ChevronRight className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -196,6 +206,18 @@ export function HorizontalGallery({ products }: HorizontalGalleryProps) {
               const isOutOfStock = product.totalStock === 0;
               const isLowStock =
                 product.totalStock > 0 && product.totalStock <= 8;
+              const hasSecondaryImage = Boolean(
+                product.secondaryImageUrl &&
+                  product.secondaryImageUrl !== product.imageUrl
+              );
+
+              const badgeLabel = isOutOfStock
+                ? "AGOTADO"
+                : isLowStock
+                  ? "POCAS UNIDADES"
+                  : product.featured !== false
+                    ? "DESTACADO"
+                    : null;
 
               return (
                 <Link
@@ -203,45 +225,72 @@ export function HorizontalGallery({ products }: HorizontalGalleryProps) {
                   href={`/producto/${product.slug}`}
                   className="card-nike group flex w-[76vw] shrink-0 snap-start flex-col sm:w-[320px] lg:w-[360px]"
                 >
-                  {/* Crisp dark studio photo frame in both light and dark themes */}
-                  <div className="relative aspect-square overflow-hidden rounded-xl bg-[#111318] ring-1 ring-[var(--tpd-border)]">
+                  {/* Sharp studio product frame with hover secondary-image crossfade */}
+                  <div className="relative aspect-square overflow-hidden rounded-[2px] border border-[var(--tpd-border)] bg-[#111318]">
                     <img
                       src={product.imageUrl}
                       alt={product.imageAlt}
                       loading="lazy"
-                      className="h-full w-full object-cover object-center"
+                      className={`h-full w-full object-cover object-center ${
+                        hasSecondaryImage
+                          ? "motion-safe:transition-opacity motion-safe:duration-300 group-hover:opacity-0"
+                          : ""
+                      }`}
                     />
+                    {hasSecondaryImage && product.secondaryImageUrl ? (
+                      <img
+                        src={product.secondaryImageUrl}
+                        alt={`${product.name} — vista alternativa`}
+                        loading="lazy"
+                        aria-hidden="true"
+                        className="absolute inset-0 h-full w-full object-cover object-center opacity-0 motion-safe:transition-opacity motion-safe:duration-300 group-hover:opacity-100"
+                      />
+                    ) : null}
+
+                    {/* Top-left sharp athletic badge */}
+                    {badgeLabel ? (
+                      <span
+                        className="absolute left-3 top-3 z-10 inline-flex items-center rounded-[2px] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em]"
+                        style={
+                          isLowStock
+                            ? {
+                                backgroundColor: "var(--brand-secondary)",
+                                color: "var(--brand-secondary-fg)",
+                              }
+                            : isOutOfStock
+                              ? {
+                                  backgroundColor: "rgba(10, 10, 10, 0.85)",
+                                  color: "#A3A3A3",
+                                }
+                              : {
+                                  backgroundColor: "rgba(10, 10, 10, 0.85)",
+                                  color: "#FFFFFF",
+                                }
+                        }
+                      >
+                        {badgeLabel}
+                      </span>
+                    ) : null}
                   </div>
 
-                  {/* Calm left-aligned editorial product metadata */}
+                  {/* Crisp left-aligned PUMA typography */}
                   <div className="pt-3.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <p
-                        className="truncate text-[11px] font-semibold uppercase tracking-[0.14em]"
-                        style={{ color: "var(--brand-secondary-text)" }}
-                      >
-                        {product.brandName}
-                      </p>
-                      {isOutOfStock ? (
-                        <span className="shrink-0 text-[11px] font-medium text-[var(--tpd-text-subtle)]">
-                          Agotado
-                        </span>
-                      ) : isLowStock ? (
-                        <span className="shrink-0 text-[11px] font-medium text-amber-400">
-                          Pocas unidades
-                        </span>
-                      ) : null}
-                    </div>
+                    <p
+                      className="truncate text-[11px] font-extrabold uppercase tracking-[0.14em]"
+                      style={{ color: "var(--brand-secondary-text)" }}
+                    >
+                      {product.brandName}
+                    </p>
 
-                    <h3 className="mt-1 truncate text-[15px] font-medium text-[var(--tpd-text)] underline-offset-4 group-hover:underline">
+                    <h3 className="mt-1 truncate text-[15px] font-semibold text-[var(--tpd-text)] underline-offset-4 group-hover:underline">
                       {product.name}
                     </h3>
 
-                    <p className="mt-0.5 truncate text-sm text-[var(--tpd-text-muted)]">
+                    <p className="mt-0.5 truncate text-xs uppercase tracking-[0.06em] text-[var(--tpd-text-muted)]">
                       {product.subcategory} · {product.colorway}
                     </p>
 
-                    <p className="mt-1.5 text-[15px] font-medium tabular-nums text-[var(--tpd-text)]">
+                    <p className="mt-2 text-[15px] font-bold tabular-nums text-[var(--tpd-text)]">
                       {formatUSD(product.priceCents)}
                     </p>
                   </div>
@@ -251,9 +300,9 @@ export function HorizontalGallery({ products }: HorizontalGalleryProps) {
           </div>
         </div>
 
-        {/* Subtle desktop GSAP scroll progress hairline */}
+        {/* Sharp desktop GSAP scroll progress bar */}
         <div className="mt-8 hidden items-center justify-between gap-4 lg:flex motion-reduce:hidden">
-          <div className="h-[2px] flex-1 overflow-hidden rounded-full bg-[var(--tpd-border)]">
+          <div className="h-[2px] flex-1 overflow-hidden bg-[var(--tpd-border)]">
             <div
               ref={progressRef}
               className="h-full origin-left"
@@ -263,7 +312,7 @@ export function HorizontalGallery({ products }: HorizontalGalleryProps) {
               }}
             />
           </div>
-          <span className="text-xs text-[var(--tpd-text-subtle)]">
+          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--tpd-text-subtle)]">
             {products.length} piezas
           </span>
         </div>

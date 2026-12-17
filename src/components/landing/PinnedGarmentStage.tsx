@@ -201,21 +201,21 @@ export function PinnedGarmentStage() {
       {/* Subtle rim spotlight matching active garment colorway */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.12] blur-[150px] motion-safe:transition-colors motion-safe:duration-700"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 opacity-[0.12] blur-[150px] motion-safe:transition-colors motion-safe:duration-700"
         style={{ backgroundColor: activeStage.rimGlowHex }}
       />
 
       <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10">
-        {/* Minimal editorial top bar */}
+        {/* Sharp architectural top bar */}
         <div className="flex items-center justify-between gap-4 border-b border-[var(--tpd-border)] pb-5">
           <p
-            className="text-xs font-semibold uppercase tracking-[0.22em]"
+            className="text-xs font-bold uppercase tracking-[0.22em]"
             style={{ color: "var(--brand-secondary-text)" }}
           >
             DESTACADO NIKE · ESTUDIO 360°
           </p>
           <p className="font-mono text-xs tabular-nums tracking-[0.16em] text-[var(--tpd-text-muted)]">
-            <span className="font-semibold text-[var(--tpd-text)]">
+            <span className="font-bold text-[var(--tpd-text)]">
               {activeStage.step}
             </span>{" "}
             — 03
@@ -224,14 +224,14 @@ export function PinnedGarmentStage() {
 
         {/* Main stage grid */}
         <div className="mt-10 grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-          {/* Centerpiece rotating garment stage inside dark studio capsule */}
+          {/* Centerpiece rotating garment stage inside sharp architectural studio frame */}
           <div className="lg:col-span-6" style={{ perspective: "1200px" }}>
             <div
               ref={stageCardRef}
               className="relative mx-auto max-w-md will-change-transform"
               style={{ transformStyle: "preserve-3d" }}
             >
-              <div className="tpd-media-overlay relative aspect-[4/5] overflow-hidden rounded-3xl bg-[#07080B] shadow-2xl ring-1 ring-[var(--tpd-border)]">
+              <div className="tpd-media-overlay relative aspect-[4/5] overflow-hidden rounded-[2px] border border-[var(--tpd-border-strong)] bg-[#07080B] shadow-2xl">
                 {COLORWAY_STAGES.map((stage, idx) => (
                   <img
                     key={stage.id}
@@ -248,22 +248,22 @@ export function PinnedGarmentStage() {
                   className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/15"
                 />
 
-                {/* Minimal angle indicator */}
-                <div className="absolute bottom-4 left-4 rounded-full border border-white/15 bg-black/75 px-3.5 py-1.5 text-xs font-medium text-neutral-200 backdrop-blur-md">
+                {/* Sharp angle indicator */}
+                <div className="absolute bottom-4 left-4 rounded-[2px] border border-white/25 bg-black/80 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-md">
                   {activeStage.angleLabel}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Right editorial story, swatches & CTA */}
+          {/* Right editorial story, sharp square swatches & CTA */}
           <div className="flex flex-col justify-between gap-8 lg:col-span-6">
             <div>
-              <p className="text-xs font-medium uppercase tracking-[0.2em] text-[var(--tpd-text-muted)]">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--tpd-text-muted)]">
                 Acabado {activeStage.name} · {activeStage.angleLabel}
               </p>
 
-              <h2 className="mt-3 font-display text-4xl font-extrabold uppercase leading-[0.9] tracking-[-0.02em] text-[var(--tpd-text)] sm:text-5xl lg:text-6xl">
+              <h2 className="mt-3 font-display text-4xl font-extrabold uppercase leading-[0.88] tracking-[-0.02em] text-[var(--tpd-text)] sm:text-5xl lg:text-6xl">
                 {activeStage.headline}
               </h2>
 
@@ -275,7 +275,7 @@ export function PinnedGarmentStage() {
               <dl className="mt-8 grid grid-cols-3 gap-4 border-y border-[var(--tpd-border)] py-5">
                 {activeStage.specs.map((spec) => (
                   <div key={spec.label}>
-                    <dt className="text-[11px] uppercase tracking-[0.14em] text-[var(--tpd-text-subtle)]">
+                    <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--tpd-text-subtle)]">
                       {spec.label}
                     </dt>
                     <dd className="mt-1.5 font-display text-2xl font-bold uppercase tracking-tight text-[var(--tpd-text)]">
@@ -286,12 +286,12 @@ export function PinnedGarmentStage() {
               </dl>
             </div>
 
-            {/* Circular Colorway Swatches + Progress + Primary CTA */}
+            {/* Sharp Square Colorway Controls + Progress + Primary CTA */}
             <div className="space-y-6">
               <div>
-                <p className="mb-3 text-xs font-medium text-[var(--tpd-text-muted)]">
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-[var(--tpd-text-muted)]">
                   Colorway:{" "}
-                  <span className="font-semibold text-[var(--tpd-text)]">
+                  <span className="text-[var(--tpd-text)]">
                     {activeStage.name}
                   </span>
                 </p>
@@ -299,7 +299,7 @@ export function PinnedGarmentStage() {
                 <div
                   role="tablist"
                   aria-label="Seleccionar acabado de AeroPulse Pro Shell"
-                  className="flex flex-wrap items-center gap-4"
+                  className="flex flex-wrap items-center gap-3"
                 >
                   {COLORWAY_STAGES.map((stage, idx) => {
                     const isSelected = idx === activeIndex;
@@ -310,24 +310,18 @@ export function PinnedGarmentStage() {
                         role="tab"
                         aria-selected={isSelected}
                         onClick={() => handleSelectStage(idx)}
-                        className="group inline-flex items-center gap-2.5 rounded-full py-1 pr-2 text-left transition-colors"
+                        className={`group inline-flex items-center gap-2.5 rounded-[2px] border px-3 py-2 text-left transition-colors ${
+                          isSelected
+                            ? "border-[var(--tpd-text)] bg-[var(--tpd-tile)] text-[var(--tpd-text)]"
+                            : "border-[var(--tpd-border)] bg-[var(--tpd-surface)] text-[var(--tpd-text-subtle)] hover:border-[var(--tpd-border-strong)] hover:text-[var(--tpd-text)]"
+                        }`}
                       >
                         <span
-                          className={`h-7 w-7 rounded-full border border-[var(--tpd-border-strong)] transition-all ${
-                            isSelected
-                              ? "ring-2 ring-[var(--tpd-text)] ring-offset-2 ring-offset-[var(--tpd-bg)]"
-                              : "opacity-70 group-hover:opacity-100"
-                          }`}
+                          className="h-5 w-5 shrink-0 rounded-[2px] border border-white/20"
                           style={{ backgroundColor: stage.swatchHex }}
                           aria-hidden="true"
                         />
-                        <span
-                          className={`text-sm font-medium transition-colors ${
-                            isSelected
-                              ? "text-[var(--tpd-text)]"
-                              : "text-[var(--tpd-text-subtle)] group-hover:text-[var(--tpd-text)]"
-                          }`}
-                        >
+                        <span className="text-xs font-bold uppercase tracking-[0.1em]">
                           {stage.name}
                         </span>
                       </button>
@@ -336,8 +330,8 @@ export function PinnedGarmentStage() {
                 </div>
               </div>
 
-              {/* Minimal scroll progress hairline */}
-              <div className="h-[2px] w-full overflow-hidden rounded-full bg-[var(--tpd-border)]">
+              {/* Sharp scroll progress hairline */}
+              <div className="h-[2px] w-full overflow-hidden bg-[var(--tpd-border)]">
                 <div
                   ref={progressBarRef}
                   className="h-full origin-left"
@@ -351,11 +345,11 @@ export function PinnedGarmentStage() {
               <div className="flex flex-wrap items-center gap-5 pt-1">
                 <Link
                   href="/producto/chaqueta-aeropulse-pro-shell"
-                  className="btn-nike inline-flex items-center justify-center px-7 py-3.5 text-sm"
+                  className="btn-nike inline-flex min-h-[48px] items-center justify-center px-8 py-3.5 text-xs"
                 >
                   Descubrir AeroPulse Pro Shell
                 </Link>
-                <span className="text-sm font-medium tabular-nums text-[var(--tpd-text-muted)]">
+                <span className="text-sm font-bold tabular-nums text-[var(--tpd-text-muted)]">
                   $189.00 USD
                 </span>
               </div>

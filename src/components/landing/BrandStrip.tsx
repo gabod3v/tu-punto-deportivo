@@ -54,14 +54,14 @@ export function BrandStrip({ brands }: BrandStripProps) {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p
-              className="text-[11px] font-semibold uppercase tracking-[0.2em]"
+              className="text-[11px] font-bold uppercase tracking-[0.2em]"
               style={{ color: "var(--brand-secondary-text)" }}
             >
               DISTRIBUIDORA MULTIMARCA
             </p>
             <h2
               id="brands-strip-heading"
-              className="mt-1.5 text-xl font-medium tracking-tight text-[var(--tpd-text)] sm:text-2xl"
+              className="mt-1 font-display text-2xl font-extrabold uppercase tracking-[0.04em] text-[var(--tpd-text)] sm:text-3xl"
             >
               Compra por marca
             </h2>
@@ -69,7 +69,7 @@ export function BrandStrip({ brands }: BrandStripProps) {
 
           <Link
             href="/tienda"
-            className="text-sm font-medium text-[var(--tpd-text-muted)] transition-colors hover:text-[var(--tpd-text)]"
+            className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--tpd-text-muted)] underline underline-offset-4 transition-colors hover:text-[var(--tpd-text)]"
           >
             Ver todo el catálogo
           </Link>
@@ -82,30 +82,27 @@ export function BrandStrip({ brands }: BrandStripProps) {
               <Link
                 key={brand.id}
                 href={`/tienda?brand=${encodeURIComponent(brand.slug)}`}
-                className="brand-strip-tile group flex min-h-[144px] flex-col justify-between rounded-xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-5 transition-colors duration-200 hover:border-[var(--brand-accent)] hover:bg-[var(--tpd-tile)]"
+                className="brand-strip-tile group flex min-h-[144px] flex-col justify-between rounded-[2px] border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-5 text-[var(--tpd-text)] transition-colors duration-200 hover:border-[var(--brand-accent)] hover:bg-[var(--brand-accent)] hover:text-[var(--brand-accent-fg)]"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <span className="font-display text-2xl font-extrabold uppercase leading-[0.95] tracking-[0.04em] text-[var(--tpd-text)] sm:text-[1.6rem]">
+                    <span className="font-display text-2xl font-extrabold uppercase leading-[0.92] tracking-[0.04em] sm:text-[1.65rem]">
                       {brand.name}
                     </span>
                     <ArrowUpRight
-                      className="h-4 w-4 shrink-0 text-[var(--tpd-text-subtle)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--tpd-text)]"
+                      className="h-4 w-4 shrink-0 opacity-60 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100"
                       aria-hidden="true"
                     />
                   </div>
-                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[var(--tpd-text-muted)]">
+                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed opacity-70 group-hover:opacity-90">
                     {brand.tagline}
                   </p>
                 </div>
 
-                <p
-                  className="mt-4 flex items-center gap-1.5 pt-3 text-[11px] font-semibold uppercase tracking-[0.14em]"
-                  style={{ color: "var(--brand-secondary-text)" }}
-                >
+                <p className="mt-4 flex items-center gap-2 border-t border-current/15 pt-3 text-[11px] font-bold uppercase tracking-[0.14em]">
                   <span
                     aria-hidden="true"
-                    className="h-1.5 w-1.5 shrink-0 rounded-full"
+                    className="h-1.5 w-1.5 shrink-0"
                     style={{ backgroundColor: "var(--brand-secondary)" }}
                   />
                   <span>

@@ -26,6 +26,16 @@ export interface ThemePreset extends ThemePaletteValues {
 export const THEME_PRESETS: readonly ThemePreset[] = [
   // Oscuros (themeMode: "oscuro")
   {
+    id: "puma-speed-oscuro",
+    name: "PUMA Speed Oscuro",
+    themeMode: "oscuro",
+    backgroundColor: "#0A0A0A",
+    surfaceColor: "#141414",
+    accentColor: "#FFFFFF",
+    secondaryColor: "#E11D48",
+    topBarColor: "#141414",
+  },
+  {
     id: "nike-oscuro",
     name: "Nike Editorial Oscuro",
     themeMode: "oscuro",
@@ -66,6 +76,16 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     topBarColor: "#0C1322",
   },
   // Claros (themeMode: "claro")
+  {
+    id: "puma-clasico-blanco",
+    name: "PUMA Clásico Blanco",
+    themeMode: "claro",
+    backgroundColor: "#FFFFFF",
+    surfaceColor: "#F4F4F4",
+    accentColor: "#111111",
+    secondaryColor: "#E11D48",
+    topBarColor: "#111111",
+  },
   {
     id: "nike-clasico-blanco",
     name: "Nike Clásico Blanco",
@@ -108,8 +128,12 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
   },
 ] as const;
 
-export const DEFAULT_DARK_THEME_PRESET: ThemePreset = THEME_PRESETS[0];
-export const DEFAULT_LIGHT_THEME_PRESET: ThemePreset = THEME_PRESETS[4];
+export const DEFAULT_DARK_THEME_PRESET: ThemePreset =
+  THEME_PRESETS.find((preset) => preset.id === "puma-speed-oscuro") ??
+  THEME_PRESETS[0];
+export const DEFAULT_LIGHT_THEME_PRESET: ThemePreset =
+  THEME_PRESETS.find((preset) => preset.id === "puma-clasico-blanco") ??
+  THEME_PRESETS[5];
 
 export interface AccentPreset {
   id: string;

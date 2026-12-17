@@ -75,7 +75,7 @@
 
 ::-webkit-scrollbar-thumb {
   background: var(--tpd-border-strong);
-  border-radius: 9999px;
+  border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -143,13 +143,15 @@ dialog::backdrop {
   }
 }
 
-/* Primary solid accent pill */
+/* Primary solid athletic rectangular CTA (PUMA Speed geometry) */
 .btn-nike,
 .btn-volt {
-  border-radius: 9999px;
+  border-radius: 2px;
   background-color: var(--brand-accent);
   color: var(--brand-accent-fg);
-  font-weight: 500;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 180ms ease,
     color 180ms ease;
@@ -171,13 +173,15 @@ dialog::backdrop {
   cursor: not-allowed;
 }
 
-/* Adaptive outline pill for themed surfaces */
+/* Adaptive outline athletic CTA for themed surfaces */
 .btn-nike-outline {
-  border-radius: 9999px;
+  border-radius: 2px;
   border: 1px solid var(--tpd-border-strong);
   background-color: transparent;
   color: var(--tpd-text);
-  font-weight: 500;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 180ms ease,
     background-color 180ms ease,
@@ -186,7 +190,8 @@ dialog::backdrop {
 
 .btn-nike-outline:hover:not(:disabled) {
   border-color: var(--tpd-text);
-  background-color: var(--tpd-tile);
+  background-color: var(--tpd-text);
+  color: var(--tpd-bg);
 }
 
 .btn-nike-outline:active:not(:disabled) {
@@ -198,22 +203,26 @@ dialog::backdrop {
   cursor: not-allowed;
 }
 
-/* Always-crisp white outline pill for dark photographic campaign overlays */
+/* Always-crisp white outline athletic CTA for dark photographic campaign overlays */
 .btn-media-outline {
-  border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.38);
-  background-color: rgba(8, 8, 8, 0.48);
+  border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  background-color: rgba(8, 8, 8, 0.52);
   color: #ffffff;
-  font-weight: 500;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
   backdrop-filter: blur(12px);
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 180ms ease,
-    background-color 180ms ease;
+    background-color 180ms ease,
+    color 180ms ease;
 }
 
 .btn-media-outline:hover:not(:disabled) {
   border-color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.16);
+  background-color: #ffffff;
+  color: #080808;
 }
 
 .btn-media-outline:active:not(:disabled) {
