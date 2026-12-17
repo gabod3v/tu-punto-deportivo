@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Apariencia y Marca",
   description:
-    "Configuración white-label de identidad comercial, logotipo, color de acento validado por contraste WCAG y portada principal.",
+    "Configuración white-label de modo claro u oscuro, paleta de 5 colores con validación WCAG, identidad comercial, logotipo y portada principal.",
 };
 
 export default async function AdminAppearancePage() {

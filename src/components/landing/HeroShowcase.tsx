@@ -73,7 +73,7 @@ export function HeroShowcase({
     <section
       ref={sectionRef}
       aria-label={`Campaña principal ${storeName}`}
-      className="relative flex min-h-[86svh] w-full items-end overflow-hidden bg-[#080808]"
+      className="tpd-media-overlay relative flex min-h-[88svh] w-full items-end overflow-hidden bg-[#0A0A0A]"
     >
       {/* Full-bleed campaign photography */}
       <img
@@ -83,24 +83,29 @@ export function HeroShowcase({
         className="hero-bg-img absolute inset-0 h-full w-full object-cover object-center will-change-transform"
       />
 
-      {/* Cinematic dark editorial vignette for WCAG AAA copy legibility */}
+      {/* High-contrast athletic vignette for WCAG AAA copy legibility across themes */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080808] via-[#080808]/45 to-transparent"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/42 to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#080808]/88 via-[#080808]/35 to-transparent"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/85 via-black/40 to-transparent"
       />
 
-      {/* Bottom-left editorial typography block */}
+      {/* Bottom-left PUMA-inspired speed typography block */}
       <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 pb-14 pt-32 sm:px-6 sm:pb-16 lg:px-10 lg:pb-20">
         <div className="max-w-3xl">
-          <p className="hero-stagger text-xs font-medium uppercase tracking-[0.22em] text-neutral-300">
-            {heroEyebrow}
+          <p className="hero-stagger inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.22em] text-neutral-200">
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 shrink-0"
+              style={{ backgroundColor: "var(--brand-secondary)" }}
+            />
+            <span>{heroEyebrow}</span>
           </p>
 
-          <h1 className="hero-stagger mt-3 font-display text-6xl font-extrabold uppercase leading-[0.88] tracking-[-0.02em] text-white sm:text-8xl lg:text-[7rem]">
+          <h1 className="hero-stagger mt-3 font-display text-6xl font-extrabold uppercase leading-[0.86] tracking-[-0.02em] text-white sm:text-8xl lg:text-[7.5rem]">
             {heroTitle}
           </h1>
 
@@ -108,17 +113,17 @@ export function HeroShowcase({
             {heroSubtitle}
           </p>
 
-          <div className="hero-stagger mt-7 flex flex-wrap items-center gap-3">
+          <div className="hero-stagger mt-8 flex flex-wrap items-center gap-3">
             <Link
               href="/tienda"
-              className="btn-nike inline-flex items-center justify-center px-7 py-3 text-[15px]"
+              className="btn-nike inline-flex min-h-[48px] items-center justify-center px-8 py-3 text-[13px]"
             >
-              Explorar catálogo
+              Comprar ahora
             </Link>
 
             <a
               href="#marcas"
-              className="inline-flex items-center justify-center rounded-full border border-white/30 bg-[#080808]/55 px-7 py-3 text-[15px] font-medium text-white backdrop-blur-md transition-all hover:border-white hover:bg-white/15 active:scale-[0.98]"
+              className="btn-media-outline inline-flex min-h-[48px] items-center justify-center px-8 py-3 text-[13px]"
             >
               Ver marcas
             </a>

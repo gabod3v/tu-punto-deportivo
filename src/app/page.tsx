@@ -42,6 +42,8 @@ export default async function HomePage() {
     accentHex: product.accentHex,
     imageUrl: product.images[0]?.url ?? "/images/hero/aeropulse-volt.jpg",
     imageAlt: product.images[0]?.alt ?? product.name,
+    secondaryImageUrl: product.images[1]?.url,
+    featured: product.featured,
     totalStock: product.variants.reduce((sum, v) => sum + v.stock, 0),
   }));
 

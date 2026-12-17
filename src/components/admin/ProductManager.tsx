@@ -666,13 +666,13 @@ export function ProductManager({
   return (
     <div className="space-y-6">
       {/* Header & Controls */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-white/[0.08] bg-[#111111] p-5 sm:p-6">
+      <div className="flex flex-col gap-4 rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight text-white">
+            <h2 className="text-2xl font-semibold tracking-tight text-[var(--tpd-text)]">
               Catálogo y stock
             </h2>
-            <p className="mt-1 text-sm text-neutral-400">
+            <p className="mt-1 text-sm text-[var(--tpd-text-muted)]">
               {filteredProducts.length} de {products.length}{" "}
               {products.length === 1 ? "producto" : "productos"} en inventario
             </p>
@@ -694,7 +694,7 @@ export function ProductManager({
               Buscar productos por nombre, marca, categoría, subcategoría, color o SKU
             </label>
             <Search
-              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500"
+              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--tpd-text-subtle)]"
               aria-hidden="true"
             />
             <input
@@ -703,7 +703,7 @@ export function ProductManager({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar por nombre, marca, categoría, color o SKU..."
-              className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#161616] pl-11 pr-4 text-base text-white placeholder:text-neutral-500 focus:border-white focus:outline-none"
+              className="min-h-[48px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] pl-11 pr-4 text-base text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)] focus:border-[var(--brand-accent)] focus:outline-none"
             />
           </div>
 
@@ -715,16 +715,16 @@ export function ProductManager({
               id="product-brand-filter"
               value={brandFilter}
               onChange={(e) => setBrandFilter(e.target.value)}
-              className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#161616] px-4 text-base text-white focus:border-white focus:outline-none"
+              className="min-h-[48px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-4 text-base text-[var(--tpd-text)] focus:border-[var(--brand-accent)] focus:outline-none"
             >
-              <option value="Todas" className="bg-[#161616]">
+              <option value="Todas" className="bg-[var(--tpd-input)]">
                 Todas las marcas
               </option>
               {initialBrands.map((brand) => (
                 <option
                   key={brand.id}
                   value={brand.slug}
-                  className="bg-[#161616]"
+                  className="bg-[var(--tpd-input)]"
                 >
                   {brand.name}
                 </option>
@@ -740,13 +740,13 @@ export function ProductManager({
               id="product-category-filter"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#161616] px-4 text-base text-white focus:border-white focus:outline-none"
+              className="min-h-[48px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-4 text-base text-[var(--tpd-text)] focus:border-[var(--brand-accent)] focus:outline-none"
             >
-              <option value="Todas" className="bg-[#161616]">
+              <option value="Todas" className="bg-[var(--tpd-input)]">
                 Todas las categorías
               </option>
               {CATEGORIES.map((category) => (
-                <option key={category} value={category} className="bg-[#161616]">
+                <option key={category} value={category} className="bg-[var(--tpd-input)]">
                   {category}
                 </option>
               ))}
@@ -780,11 +780,11 @@ export function ProductManager({
 
       {/* Product Cards */}
       {filteredProducts.length === 0 ? (
-        <div className="rounded-2xl border border-white/[0.08] bg-[#111111] px-6 py-14 text-center">
-          <p className="text-base font-medium text-white">
+        <div className="rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] px-6 py-14 text-center">
+          <p className="text-base font-medium text-[var(--tpd-text)]">
             No se encontraron productos con los filtros actuales.
           </p>
-          <p className="mt-1 text-sm text-neutral-400">
+          <p className="mt-1 text-sm text-[var(--tpd-text-muted)]">
             Ajusta tu búsqueda o crea un nuevo producto en el catálogo.
           </p>
         </div>
@@ -801,12 +801,12 @@ export function ProductManager({
             return (
               <article
                 key={product.id}
-                className="rounded-2xl border border-white/[0.08] bg-[#111111] p-5 transition-colors hover:border-white/[0.16] sm:p-6"
+                className="rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-5 transition-colors hover:border-[var(--tpd-border-strong)] sm:p-6"
               >
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
                   {/* Product overview */}
                   <div className="flex gap-4">
-                    <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-[#161616]">
+                    <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-[var(--tpd-input)]">
                       {product.images[0]?.url ? (
                         <img
                           src={product.images[0].url}
@@ -814,7 +814,7 @@ export function ProductManager({
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-neutral-600">
+                        <div className="flex h-full w-full items-center justify-center text-[var(--tpd-text-subtle)]">
                           <ImageIcon className="h-6 w-6" aria-hidden="true" />
                         </div>
                       )}
@@ -822,10 +822,10 @@ export function ProductManager({
 
                     <div className="min-w-0 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-white">
+                        <span className="rounded-full border border-[var(--tpd-border-strong)] bg-[var(--tpd-tile)] px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-[var(--tpd-text)]">
                           {product.brand.name}
                         </span>
-                        <span className="rounded-full border border-white/[0.12] bg-[#161616] px-2.5 py-0.5 text-xs font-medium text-neutral-300">
+                        <span className="rounded-full border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-2.5 py-0.5 text-xs font-medium text-[var(--tpd-text-muted)]">
                           {product.category}
                           {product.subcategory
                             ? ` · ${product.subcategory}`
@@ -835,13 +835,13 @@ export function ProductManager({
                           className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
                             product.active
                               ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
-                              : "border-white/[0.12] bg-white/5 text-neutral-400"
+                              : "border-[var(--tpd-border-strong)] bg-[var(--tpd-tile)] text-[var(--tpd-text-muted)]"
                           }`}
                         >
                           {product.active ? "Activo" : "Oculto"}
                         </span>
                         {product.featured ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 text-xs font-medium text-white">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-[var(--tpd-border-strong)] bg-[var(--tpd-tile)] px-2.5 py-0.5 text-xs font-medium text-[var(--tpd-text)]">
                             <Star
                               className="h-3 w-3 fill-current"
                               aria-hidden="true"
@@ -851,31 +851,31 @@ export function ProductManager({
                         ) : null}
                       </div>
 
-                      <h3 className="text-xl font-medium tracking-tight text-white">
+                      <h3 className="text-xl font-medium tracking-tight text-[var(--tpd-text)]">
                         {product.name}
                       </h3>
 
                       {product.subtitle ? (
-                        <p className="text-sm text-neutral-400">
+                        <p className="text-sm text-[var(--tpd-text-muted)]">
                           {product.subtitle}
                         </p>
                       ) : null}
 
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-sm">
-                        <span className="font-medium tabular-nums text-white">
+                        <span className="font-medium tabular-nums text-[var(--tpd-text)]">
                           {formatUSD(product.priceCents)}
                         </span>
-                        <span className="inline-flex items-center gap-1.5 text-neutral-400">
+                        <span className="inline-flex items-center gap-1.5 text-[var(--tpd-text-muted)]">
                           <span
-                            className="inline-block h-2.5 w-2.5 rounded-full border border-white/25"
+                            className="inline-block h-2.5 w-2.5 rounded-full border border-[var(--tpd-border-strong)]"
                             style={{ backgroundColor: product.accentHex }}
                             aria-hidden="true"
                           />
                           {product.colorway}
                         </span>
-                        <span className="text-neutral-500">
+                        <span className="text-[var(--tpd-text-subtle)]">
                           Total stock:{" "}
-                          <strong className="font-medium text-white">
+                          <strong className="font-medium text-[var(--tpd-text)]">
                             {totalUnits}
                           </strong>{" "}
                           {totalUnits === 1 ? "unidad" : "unidades"}
@@ -909,7 +909,7 @@ export function ProductManager({
                 {/* Quick stock editor per size */}
                 <form
                   onSubmit={(e) => handleQuickStockSubmit(e, product)}
-                  className="mt-5 border-t border-white/[0.08] pt-4"
+                  className="mt-5 border-t border-[var(--tpd-border)] pt-4"
                 >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div className="flex flex-wrap items-end gap-3">
@@ -925,7 +925,7 @@ export function ProductManager({
                           <div key={variant.id} className="w-24">
                             <label
                               htmlFor={inputId}
-                              className="mb-1 flex items-center justify-between text-xs font-medium text-neutral-400"
+                              className="mb-1 flex items-center justify-between text-xs font-medium text-[var(--tpd-text-muted)]"
                             >
                               <span>Talla {variant.size}</span>
                               {isLow ? (
@@ -948,10 +948,10 @@ export function ProductManager({
                                   e.target.value
                                 )
                               }
-                              className={`min-h-[48px] w-full rounded-xl border bg-[#161616] px-3 text-base font-medium tabular-nums text-white focus:outline-none ${
+                              className={`min-h-[48px] w-full rounded-xl border bg-[var(--tpd-input)] px-3 text-base font-medium tabular-nums text-[var(--tpd-text)] focus:outline-none ${
                                 isLow
                                   ? "border-amber-500/45 focus:border-amber-400"
-                                  : "border-white/[0.12] focus:border-white"
+                                  : "border-[var(--tpd-border-strong)] focus:border-[var(--brand-accent)]"
                               }`}
                             />
                           </div>
@@ -991,12 +991,12 @@ export function ProductManager({
             closeProductModal();
           }
         }}
-        className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-white/[0.12] bg-[#111111] p-0 text-white shadow-2xl"
+        className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] p-0 text-[var(--tpd-text)] shadow-2xl"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/[0.08] bg-[#111111] px-6 py-4">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[var(--tpd-border)] bg-[var(--tpd-surface)] px-6 py-4">
           <h2
             id="product-modal-title"
-            className="text-xl font-semibold tracking-tight text-white"
+            className="text-xl font-semibold tracking-tight text-[var(--tpd-text)]"
           >
             {editingProduct ? "Editar producto" : "Nuevo producto"}
           </h2>
@@ -1004,7 +1004,7 @@ export function ProductManager({
             type="button"
             onClick={closeProductModal}
             aria-label="Cerrar ventana"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.1] bg-[#181818] text-neutral-300 transition-colors hover:bg-white/15 hover:text-white"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--tpd-border)] bg-[var(--tpd-input)] text-[var(--tpd-text-muted)] transition-colors hover:bg-[var(--tpd-tile)] hover:text-[var(--tpd-text)]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -1024,7 +1024,7 @@ export function ProductManager({
             <div className="sm:col-span-2">
               <label
                 htmlFor="prod-name"
-                className="mb-1.5 block text-sm font-medium text-neutral-300"
+                className="mb-1.5 block text-sm font-medium text-[var(--tpd-text-muted)]"
               >
                 Nombre del producto
               </label>
@@ -1039,14 +1039,14 @@ export function ProductManager({
                   setFormState((prev) => ({ ...prev, name: e.target.value }))
                 }
                 placeholder="Ej. Zapatillas AeroPulse Carbon Pro"
-                className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-4 text-base text-white placeholder:text-neutral-500 focus:border-white focus:outline-none"
+                className="min-h-[48px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-4 text-base text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)] focus:border-[var(--brand-accent)] focus:outline-none"
               />
             </div>
 
             <div className="sm:col-span-2">
               <label
                 htmlFor="prod-subtitle"
-                className="mb-1.5 block text-sm font-medium text-neutral-300"
+                className="mb-1.5 block text-sm font-medium text-[var(--tpd-text-muted)]"
               >
                 Subtítulo técnico
               </label>
@@ -1062,14 +1062,14 @@ export function ProductManager({
                   }))
                 }
                 placeholder="Ej. Placa de carbono reactiva y malla ultraligera"
-                className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-4 text-base text-white placeholder:text-neutral-500 focus:border-white focus:outline-none"
+                className="min-h-[48px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-4 text-base text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)] focus:border-[var(--brand-accent)] focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="prod-brand"
-                className="mb-1.5 block text-sm font-medium text-neutral-300"
+                className="mb-1.5 block text-sm font-medium text-[var(--tpd-text-muted)]"
               >
                 Marca
               </label>
@@ -1083,13 +1083,13 @@ export function ProductManager({
                     brandId: e.target.value,
                   }))
                 }
-                className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-4 text-base text-white focus:border-white focus:outline-none"
+                className="min-h-[48px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-4 text-base text-[var(--tpd-text)] focus:border-[var(--brand-accent)] focus:outline-none"
               >
                 {initialBrands.map((brand) => (
                   <option
                     key={brand.id}
                     value={brand.id}
-                    className="bg-[#181818]"
+                    className="bg-[var(--tpd-input)]"
                   >
                     {brand.name}
                   </option>
@@ -1100,7 +1100,7 @@ export function ProductManager({
             <div>
               <label
                 htmlFor="prod-price"
-                className="mb-1.5 block text-sm font-medium text-neutral-300"
+                className="mb-1.5 block text-sm font-medium text-[var(--tpd-text-muted)]"
               >
                 Precio (USD)
               </label>
@@ -1119,14 +1119,14 @@ export function ProductManager({
                   }))
                 }
                 placeholder="129.99"
-                className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-4 text-base text-white placeholder:text-neutral-500 focus:border-white focus:outline-none"
+                className="min-h-[48px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-4 text-base text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)] focus:border-[var(--brand-accent)] focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="prod-category"
-                className="mb-1.5 block text-sm font-medium text-neutral-300"
+                className="mb-1.5 block text-sm font-medium text-[var(--tpd-text-muted)]"
               >
                 Categoría
               </label>
@@ -1141,13 +1141,13 @@ export function ProductManager({
                     subcategory: CATEGORY_TREE[nextCategory][0],
                   }));
                 }}
-                className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-4 text-base text-white focus:border-white focus:outline-none"
+                className="min-h-[48px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-4 text-base text-[var(--tpd-text)] focus:border-[var(--brand-accent)] focus:outline-none"
               >
                 {CATEGORIES.map((category) => (
                   <option
                     key={category}
                     value={category}
-                    className="bg-[#181818]"
+                    className="bg-[var(--tpd-input)]"
                   >
                     {category}
                   </option>
@@ -1158,7 +1158,7 @@ export function ProductManager({
             <div>
               <label
                 htmlFor="prod-subcategory"
-                className="mb-1.5 block text-sm font-medium text-neutral-300"
+                className="mb-1.5 block text-sm font-medium text-[var(--tpd-text-muted)]"
               >
                 Subcategoría
               </label>
@@ -1172,13 +1172,13 @@ export function ProductManager({
                     subcategory: e.target.value,
                   }))
                 }
-                className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-4 text-base text-white focus:border-white focus:outline-none"
+                className="min-h-[48px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-4 text-base text-[var(--tpd-text)] focus:border-[var(--brand-accent)] focus:outline-none"
               >
                 {CATEGORY_TREE[formState.category].map((subcategory) => (
                   <option
                     key={subcategory}
                     value={subcategory}
-                    className="bg-[#181818]"
+                    className="bg-[var(--tpd-input)]"
                   >
                     {subcategory}
                   </option>
@@ -1189,7 +1189,7 @@ export function ProductManager({
             <div>
               <label
                 htmlFor="prod-colorway"
-                className="mb-1.5 block text-sm font-medium text-neutral-300"
+                className="mb-1.5 block text-sm font-medium text-[var(--tpd-text-muted)]"
               >
                 Colorway
               </label>
@@ -1207,14 +1207,14 @@ export function ProductManager({
                   }))
                 }
                 placeholder="Obsidiana / Blanco"
-                className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-4 text-base text-white placeholder:text-neutral-500 focus:border-white focus:outline-none"
+                className="min-h-[48px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-4 text-base text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)] focus:border-[var(--brand-accent)] focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="prod-accent"
-                className="mb-1.5 block text-sm font-medium text-neutral-300"
+                className="mb-1.5 block text-sm font-medium text-[var(--tpd-text-muted)]"
               >
                 Color de acento (Hex)
               </label>
@@ -1232,10 +1232,10 @@ export function ProductManager({
                     }))
                   }
                   placeholder="#FFFFFF"
-                  className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-4 font-mono text-base text-white focus:border-white focus:outline-none"
+                  className="min-h-[48px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-4 font-mono text-base text-[var(--tpd-text)] focus:border-[var(--brand-accent)] focus:outline-none"
                 />
                 <span
-                  className="h-12 w-12 shrink-0 rounded-xl border border-white/20"
+                  className="h-12 w-12 shrink-0 rounded-xl border border-[var(--tpd-border-strong)]"
                   style={{ backgroundColor: formState.accentHex }}
                   aria-hidden="true"
                 />
@@ -1251,8 +1251,8 @@ export function ProductManager({
                     aria-label={`Seleccionar acento ${hex}`}
                     className={`h-6 w-6 rounded-full border transition-transform hover:scale-110 ${
                       formState.accentHex.toUpperCase() === hex
-                        ? "border-white ring-2 ring-white/50"
-                        : "border-white/25"
+                        ? "border-[var(--brand-accent)] ring-2 ring-[var(--brand-accent)]/50"
+                        : "border-[var(--tpd-border-strong)]"
                     }`}
                     style={{ backgroundColor: hex }}
                   />
@@ -1263,7 +1263,7 @@ export function ProductManager({
             <div className="sm:col-span-2">
               <label
                 htmlFor="prod-description"
-                className="mb-1.5 block text-sm font-medium text-neutral-300"
+                className="mb-1.5 block text-sm font-medium text-[var(--tpd-text-muted)]"
               >
                 Descripción
               </label>
@@ -1281,7 +1281,7 @@ export function ProductManager({
                   }))
                 }
                 placeholder="Describe materiales, ajuste, tecnología textil y uso recomendado..."
-                className="min-h-[96px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-4 py-3 text-base text-white placeholder:text-neutral-500 focus:border-white focus:outline-none"
+                className="min-h-[96px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-4 py-3 text-base text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)] focus:border-[var(--brand-accent)] focus:outline-none"
               />
             </div>
 
@@ -1289,7 +1289,7 @@ export function ProductManager({
             <div className="flex flex-wrap gap-6 sm:col-span-2">
               <label
                 htmlFor="prod-active"
-                className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-neutral-200"
+                className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[var(--tpd-text)]"
               >
                 <input
                   id="prod-active"
@@ -1301,14 +1301,14 @@ export function ProductManager({
                       active: e.target.checked,
                     }))
                   }
-                  className="h-5 w-5 rounded border-white/25 bg-[#181818] accent-white"
+                  className="h-5 w-5 rounded border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] accent-white"
                 />
                 <span>Activo en tienda</span>
               </label>
 
               <label
                 htmlFor="prod-featured"
-                className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-neutral-200"
+                className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[var(--tpd-text)]"
               >
                 <input
                   id="prod-featured"
@@ -1320,7 +1320,7 @@ export function ProductManager({
                       featured: e.target.checked,
                     }))
                   }
-                  className="h-5 w-5 rounded border-white/25 bg-[#181818] accent-white"
+                  className="h-5 w-5 rounded border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] accent-white"
                 />
                 <span>Producto destacado</span>
               </label>
@@ -1328,9 +1328,9 @@ export function ProductManager({
           </div>
 
           {/* Image section */}
-          <div className="space-y-3 rounded-xl border border-white/[0.08] bg-[#141414] p-4">
+          <div className="space-y-3 rounded-xl border border-[var(--tpd-border)] bg-[var(--tpd-tile)] p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-white/[0.1] bg-[#080808]">
+              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-[var(--tpd-border)] bg-[var(--tpd-bg)]">
                 {formState.imageUrl ? (
                   <img
                     src={formState.imageUrl}
@@ -1344,7 +1344,7 @@ export function ProductManager({
                 <div>
                   <label
                     htmlFor="prod-image-url"
-                    className="mb-1 block text-xs font-medium uppercase tracking-wider text-neutral-400"
+                    className="mb-1 block text-xs font-medium uppercase tracking-wider text-[var(--tpd-text-muted)]"
                   >
                     URL de imagen principal
                   </label>
@@ -1360,14 +1360,14 @@ export function ProductManager({
                       }))
                     }
                     placeholder="/images/products/carbon-running-sneakers.jpg"
-                    className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-3.5 text-base text-white focus:border-white focus:outline-none"
+                    className="min-h-[48px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-3.5 text-base text-[var(--tpd-text)] focus:border-[var(--brand-accent)] focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="prod-image-alt"
-                    className="mb-1 block text-xs font-medium uppercase tracking-wider text-neutral-400"
+                    className="mb-1 block text-xs font-medium uppercase tracking-wider text-[var(--tpd-text-muted)]"
                   >
                     Texto alternativo (accesibilidad)
                   </label>
@@ -1382,14 +1382,14 @@ export function ProductManager({
                       }))
                     }
                     placeholder="Se completa con el nombre si queda vacío"
-                    className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-3.5 text-base text-white placeholder:text-neutral-500 focus:border-white focus:outline-none"
+                    className="min-h-[48px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-3.5 text-base text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)] focus:border-[var(--brand-accent)] focus:outline-none"
                   />
                 </div>
               </div>
             </div>
 
             <div>
-              <p className="mb-2 text-xs font-medium uppercase tracking-wider text-neutral-500">
+              <p className="mb-2 text-xs font-medium uppercase tracking-wider text-[var(--tpd-text-subtle)]">
                 Selección rápida de estudio local
               </p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -1408,8 +1408,8 @@ export function ProductManager({
                       }
                       className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs font-medium transition-colors ${
                         selected
-                          ? "border-white bg-white/15 text-white"
-                          : "border-white/[0.08] bg-[#181818] text-neutral-400 hover:border-white/25 hover:text-white"
+                          ? "border-[var(--brand-accent)] bg-[var(--tpd-tile)] text-[var(--tpd-text)]"
+                          : "border-[var(--tpd-border)] bg-[var(--tpd-input)] text-[var(--tpd-text-muted)] hover:border-[var(--tpd-border-strong)] hover:text-[var(--tpd-text)]"
                       }`}
                     >
                       <img
@@ -1421,7 +1421,7 @@ export function ProductManager({
                       <span className="truncate">{preset.label}</span>
                       {selected ? (
                         <Check
-                          className="ml-auto h-3.5 w-3.5 shrink-0 text-white"
+                          className="ml-auto h-3.5 w-3.5 shrink-0 text-[var(--tpd-text)]"
                           aria-hidden="true"
                         />
                       ) : null}
@@ -1433,13 +1433,13 @@ export function ProductManager({
           </div>
 
           {/* Dynamic variants (sizes & stock) */}
-          <div className="space-y-3 rounded-xl border border-white/[0.08] bg-[#141414] p-4">
+          <div className="space-y-3 rounded-xl border border-[var(--tpd-border)] bg-[var(--tpd-tile)] p-4">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-medium text-white">
+                <h3 className="text-sm font-medium text-[var(--tpd-text)]">
                   Tallas y stock
                 </h3>
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-[var(--tpd-text-subtle)]">
                   Configura las tallas disponibles y sus unidades en inventario
                 </p>
               </div>
@@ -1463,7 +1463,7 @@ export function ProductManager({
                   <div>
                     <label
                       htmlFor={`variant-size-${row.key}`}
-                      className="mb-1 block text-xs font-medium text-neutral-400"
+                      className="mb-1 block text-xs font-medium text-[var(--tpd-text-muted)]"
                     >
                       Talla #{index + 1}
                     </label>
@@ -1473,10 +1473,10 @@ export function ProductManager({
                       onChange={(e) =>
                         handleVariantRowChange(row.key, "size", e.target.value)
                       }
-                      className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-3 text-base text-white focus:border-white focus:outline-none"
+                      className="min-h-[48px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-3 text-base text-[var(--tpd-text)] focus:border-[var(--brand-accent)] focus:outline-none"
                     >
                       {SIZES.map((size) => (
-                        <option key={size} value={size} className="bg-[#181818]">
+                        <option key={size} value={size} className="bg-[var(--tpd-input)]">
                           {size}
                         </option>
                       ))}
@@ -1486,7 +1486,7 @@ export function ProductManager({
                   <div>
                     <label
                       htmlFor={`variant-stock-${row.key}`}
-                      className="mb-1 block text-xs font-medium text-neutral-400"
+                      className="mb-1 block text-xs font-medium text-[var(--tpd-text-muted)]"
                     >
                       Stock
                     </label>
@@ -1501,7 +1501,7 @@ export function ProductManager({
                       onChange={(e) =>
                         handleVariantRowChange(row.key, "stock", e.target.value)
                       }
-                      className="min-h-[48px] w-full rounded-xl border border-white/[0.12] bg-[#181818] px-3 text-base text-white focus:border-white focus:outline-none"
+                      className="min-h-[48px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-3 text-base text-[var(--tpd-text)] focus:border-[var(--brand-accent)] focus:outline-none"
                     />
                   </div>
 
@@ -1519,7 +1519,7 @@ export function ProductManager({
             </div>
           </div>
 
-          <div className="flex flex-col-reverse gap-3 border-t border-white/[0.08] pt-4 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse gap-3 border-t border-[var(--tpd-border)] pt-4 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={closeProductModal}
@@ -1554,7 +1554,7 @@ export function ProductManager({
             closeDeleteModal();
           }
         }}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-rose-500/30 bg-[#111111] p-6 text-white shadow-2xl"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-rose-500/30 bg-[var(--tpd-surface)] p-6 text-[var(--tpd-text)] shadow-2xl"
       >
         <div className="flex items-start gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-rose-500/30 bg-rose-500/15 text-rose-400">
@@ -1563,13 +1563,13 @@ export function ProductManager({
           <div>
             <h2
               id="delete-modal-title"
-              className="text-xl font-semibold tracking-tight text-white"
+              className="text-xl font-semibold tracking-tight text-[var(--tpd-text)]"
             >
               Eliminar producto
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-neutral-300">
+            <p className="mt-2 text-sm leading-relaxed text-[var(--tpd-text-muted)]">
               ¿Deseas eliminar{" "}
-              <strong className="text-white">{deleteTarget?.name}</strong> del
+              <strong className="text-[var(--tpd-text)]">{deleteTarget?.name}</strong> del
               catálogo? Esta acción eliminará sus variantes e imágenes de forma
               permanente. Los pedidos históricos conservarán su registro.
             </p>
@@ -1589,7 +1589,7 @@ export function ProductManager({
             type="button"
             disabled={deleting}
             onClick={handleConfirmDelete}
-            className="inline-flex min-h-[46px] items-center justify-center rounded-full border border-rose-500 bg-rose-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-[46px] items-center justify-center rounded-full border border-rose-500 bg-rose-600 px-5 py-2.5 text-sm font-medium text-[var(--tpd-text)] transition-colors hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {deleting ? "Eliminando..." : "Eliminar producto"}
           </button>

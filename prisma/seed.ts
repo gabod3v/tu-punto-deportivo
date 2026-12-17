@@ -15,7 +15,12 @@ async function main() {
       descripcionPie:
         "Curaduría multimarca de indumentaria, calzado y equipamiento técnico para entrenamiento y competición.",
       logoUrl: "",
+      modoTema: "oscuro",
+      colorFondo: "#080808",
+      colorSuperficie: "#121212",
       colorAcento: "#FFFFFF",
+      colorSecundario: "#E5E5E5",
+      colorBarraSuperior: "#111111",
       heroEtiqueta: "DISTRIBUIDORA MULTIMARCA · COLECCIÓN OFICIAL",
       heroTitulo: "LAS MEJORES MARCAS. UN SOLO PUNTO.",
       heroSubtitulo:
@@ -33,7 +38,12 @@ async function main() {
       descripcionPie:
         "Curaduría multimarca de indumentaria, calzado y equipamiento técnico para entrenamiento y competición.",
       logoUrl: "",
+      modoTema: "oscuro",
+      colorFondo: "#080808",
+      colorSuperficie: "#121212",
       colorAcento: "#FFFFFF",
+      colorSecundario: "#E5E5E5",
+      colorBarraSuperior: "#111111",
       heroEtiqueta: "DISTRIBUIDORA MULTIMARCA · COLECCIÓN OFICIAL",
       heroTitulo: "LAS MEJORES MARCAS. UN SOLO PUNTO.",
       heroSubtitulo:

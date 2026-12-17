@@ -147,7 +147,7 @@ export function RegisterForm() {
       {serverError ? (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-100"
+          className="flex items-start gap-3 rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-200"
         >
           <AlertTriangle
             className="mt-0.5 h-4.5 w-4.5 shrink-0 text-rose-400"
@@ -164,7 +164,7 @@ export function RegisterForm() {
           <div>
             <label
               htmlFor="register-name"
-              className="mb-1.5 block text-sm font-medium text-neutral-300"
+              className="mb-1.5 block text-sm font-medium text-[var(--tpd-text-muted)]"
             >
               Nombre completo
             </label>
@@ -189,10 +189,10 @@ export function RegisterForm() {
               aria-invalid={Boolean(touched.name && errors.name)}
               aria-describedby={errors.name ? "register-name-error" : undefined}
               placeholder="Ej. Andrés Salazar"
-              className={`min-h-[48px] w-full rounded-xl border bg-[#181818] px-4 text-base text-white placeholder:text-neutral-500 transition-colors focus:outline-none ${
+              className={`min-h-[48px] w-full rounded-xl border bg-[var(--tpd-input)] px-4 text-base text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)] transition-colors focus:outline-none ${
                 errors.name
                   ? "border-rose-500/70 focus:border-rose-400"
-                  : "border-white/[0.12] focus:border-white"
+                  : "border-[var(--tpd-border-strong)] focus:border-[var(--brand-accent)]"
               }`}
             />
             {errors.name ? (
@@ -209,7 +209,7 @@ export function RegisterForm() {
           <div>
             <label
               htmlFor="register-email"
-              className="mb-1.5 block text-sm font-medium text-neutral-300"
+              className="mb-1.5 block text-sm font-medium text-[var(--tpd-text-muted)]"
             >
               Correo electrónico
             </label>
@@ -239,10 +239,10 @@ export function RegisterForm() {
                 errors.email ? "register-email-error" : undefined
               }
               placeholder="tu@correo.com"
-              className={`min-h-[48px] w-full rounded-xl border bg-[#181818] px-4 text-base text-white placeholder:text-neutral-500 transition-colors focus:outline-none ${
+              className={`min-h-[48px] w-full rounded-xl border bg-[var(--tpd-input)] px-4 text-base text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)] transition-colors focus:outline-none ${
                 errors.email
                   ? "border-rose-500/70 focus:border-rose-400"
-                  : "border-white/[0.12] focus:border-white"
+                  : "border-[var(--tpd-border-strong)] focus:border-[var(--brand-accent)]"
               }`}
             />
             {errors.email ? (
@@ -259,7 +259,7 @@ export function RegisterForm() {
           <div>
             <label
               htmlFor="register-password"
-              className="mb-1.5 block text-sm font-medium text-neutral-300"
+              className="mb-1.5 block text-sm font-medium text-[var(--tpd-text-muted)]"
             >
               Contraseña
             </label>
@@ -293,10 +293,10 @@ export function RegisterForm() {
                     : "register-password-hint"
                 }
                 placeholder="Mínimo 8 caracteres"
-                className={`min-h-[48px] w-full rounded-xl border bg-[#181818] pl-4 pr-12 text-base text-white placeholder:text-neutral-500 transition-colors focus:outline-none ${
+                className={`min-h-[48px] w-full rounded-xl border bg-[var(--tpd-input)] pl-4 pr-12 text-base text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)] transition-colors focus:outline-none ${
                   errors.password
                     ? "border-rose-500/70 focus:border-rose-400"
-                    : "border-white/[0.12] focus:border-white"
+                    : "border-[var(--tpd-border-strong)] focus:border-[var(--brand-accent)]"
                 }`}
               />
               <button
@@ -306,7 +306,7 @@ export function RegisterForm() {
                   showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
                 }
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-2 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-white/10 hover:text-white"
+                className="absolute right-2 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-[var(--tpd-text-muted)] transition-colors hover:bg-[var(--tpd-tile)] hover:text-[var(--tpd-text)]"
               >
                 {showPassword ? (
                   <EyeOff className="h-4.5 w-4.5" aria-hidden="true" />
@@ -326,7 +326,7 @@ export function RegisterForm() {
             ) : (
               <p
                 id="register-password-hint"
-                className="mt-1.5 text-xs text-neutral-500"
+                className="mt-1.5 text-xs text-[var(--tpd-text-subtle)]"
               >
                 Usa al menos 8 caracteres para proteger tu cuenta.
               </p>
@@ -353,11 +353,11 @@ export function RegisterForm() {
         </button>
       </form>
 
-      <p className="text-center text-sm text-neutral-400">
+      <p className="text-center text-sm text-[var(--tpd-text-muted)]">
         ¿Ya tienes una cuenta?{" "}
         <Link
           href="/login"
-          className="font-medium text-white underline underline-offset-4 transition-colors hover:text-neutral-300"
+          className="font-medium text-[var(--tpd-text)] underline underline-offset-4 transition-opacity hover:opacity-80"
         >
           Inicia sesión
         </Link>

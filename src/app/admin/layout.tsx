@@ -29,8 +29,8 @@ export default async function AdminLayout({
 
   if (session.role !== "ADMIN") {
     return (
-      <section className="mx-auto flex min-h-[calc(100svh-8rem)] max-w-2xl items-center justify-center bg-[#080808] px-4 py-16 sm:px-6">
-        <div className="w-full rounded-3xl border border-rose-500/30 bg-[#111111] p-8 text-center sm:p-10">
+      <section className="mx-auto flex min-h-[calc(100svh-8rem)] max-w-2xl items-center justify-center bg-[var(--tpd-bg)] px-4 py-16 sm:px-6">
+        <div className="w-full rounded-3xl border border-rose-500/30 bg-[var(--tpd-surface)] p-8 text-center sm:p-10">
           <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-rose-500/30 bg-rose-500/10 text-rose-400">
             <ShieldAlert className="h-6 w-6" aria-hidden="true" />
           </div>
@@ -38,10 +38,10 @@ export default async function AdminLayout({
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-rose-400">
             Error 403 · Acceso denegado
           </p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--tpd-text)] sm:text-3xl">
             Acceso restringido: esta sección es exclusiva para administradores
           </h1>
-          <p className="mt-4 text-sm leading-relaxed text-neutral-400 sm:text-base">
+          <p className="mt-4 text-sm leading-relaxed text-[var(--tpd-text-muted)] sm:text-base">
             Tu sesión actual ({session.email}) tiene permisos de cliente y no
             cuenta con autorización para gestionar el catálogo ni los pedidos de
             la tienda.
@@ -69,31 +69,31 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-[calc(100svh-4rem)] bg-[#080808]">
-      <div className="border-b border-white/[0.08] bg-[#111111]">
+    <div className="min-h-[calc(100svh-4rem)] bg-[var(--tpd-bg)]">
+      <div className="border-b border-[var(--tpd-border)] bg-[var(--tpd-surface)]">
         <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-10">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-xs font-medium uppercase tracking-[0.2em] text-neutral-500">
+              <p className="text-xs font-medium uppercase tracking-[0.2em] text-[var(--tpd-text-subtle)]">
                 Centro de control · {storeConfig.storeName}
               </p>
-              <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+              <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[var(--tpd-text)] sm:text-3xl">
                 Panel de administración
               </h1>
-              <p className="mt-1 text-xs text-neutral-400">
+              <p className="mt-1 text-xs text-[var(--tpd-text-muted)]">
                 {storeConfig.storeName} · {storeConfig.tagline}
               </p>
             </div>
 
-            <div className="inline-flex items-center gap-3 self-start rounded-full border border-white/[0.1] bg-[#161616] py-2 pl-2.5 pr-5 sm:self-auto">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white">
+            <div className="inline-flex items-center gap-3 self-start rounded-full border border-[var(--tpd-border)] bg-[var(--tpd-input)] py-2 pl-2.5 pr-5 sm:self-auto">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--tpd-tile)] text-[var(--tpd-text)]">
                 <ShieldCheck className="h-4.5 w-4.5" aria-hidden="true" />
               </span>
               <div className="text-left">
-                <p className="text-sm font-medium leading-tight text-white">
+                <p className="text-sm font-medium leading-tight text-[var(--tpd-text)]">
                   {session.name}
                 </p>
-                <p className="text-xs text-neutral-400">{session.email}</p>
+                <p className="text-xs text-[var(--tpd-text-muted)]">{session.email}</p>
               </div>
             </div>
           </div>

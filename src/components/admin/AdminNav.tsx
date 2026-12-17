@@ -59,8 +59,8 @@ export function AdminNav() {
               aria-current={isActive ? "page" : undefined}
               className={`inline-flex min-h-[42px] items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
                 isActive
-                  ? "border-white bg-white text-[#080808]"
-                  : "border-white/[0.1] bg-[#161616] text-neutral-300 hover:border-white/30 hover:text-white"
+                  ? "border-[var(--brand-accent)] bg-[var(--brand-accent)] text-[var(--brand-accent-fg)]"
+                  : "border-[var(--tpd-border)] bg-[var(--tpd-input)] text-[var(--tpd-text-muted)] hover:border-[var(--tpd-border-strong)] hover:text-[var(--tpd-text)]"
               }`}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
