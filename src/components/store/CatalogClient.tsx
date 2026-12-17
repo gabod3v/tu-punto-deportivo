@@ -305,13 +305,13 @@ export function CatalogClient({
             aria-expanded={mobileFiltersOpen}
             aria-controls="catalog-filter-sidebar"
             onClick={() => setMobileFiltersOpen((prev) => !prev)}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] px-4 py-2 text-sm font-medium text-[var(--tpd-text)] transition-colors hover:border-[var(--tpd-text)] lg:hidden"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-[2px] border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] px-4 py-2 text-xs font-bold uppercase tracking-[0.1em] text-[var(--tpd-text)] transition-colors hover:border-[var(--tpd-text)] lg:hidden"
           >
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
             <span>{mobileFiltersOpen ? "Ocultar filtros" : "Filtros"}</span>
             {activeFilterCount > 0 ? (
               <span
-                className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[11px] font-semibold"
+                className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-[2px] px-1.5 text-[11px] font-bold"
                 style={{
                   backgroundColor: "var(--brand-accent)",
                   color: "var(--brand-accent-fg)",
@@ -325,7 +325,7 @@ export function CatalogClient({
           <div className="flex items-center gap-2.5">
             <label
               htmlFor="catalog-sort"
-              className="whitespace-nowrap text-sm text-[var(--tpd-text-muted)]"
+              className="whitespace-nowrap text-xs font-bold uppercase tracking-[0.1em] text-[var(--tpd-text-muted)]"
             >
               Ordenar por
             </label>
@@ -335,7 +335,7 @@ export function CatalogClient({
                 name="sort"
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
-                className="min-h-[44px] appearance-none rounded-full border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] pl-4 pr-9 text-sm font-medium text-[var(--tpd-text)] transition-colors hover:border-[var(--tpd-text)] focus:border-[var(--brand-accent)] focus:outline-none"
+                className="min-h-[44px] appearance-none rounded-[2px] border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] pl-4 pr-9 text-sm font-medium text-[var(--tpd-text)] transition-colors hover:border-[var(--tpd-text)] focus:border-[var(--brand-accent)] focus:outline-none"
               >
                 {SORT_OPTIONS.map((option) => (
                   <option
@@ -371,13 +371,13 @@ export function CatalogClient({
                 e.preventDefault();
                 void fetchCatalog(activeFilters);
               }}
-              className="rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-5 lg:border-0 lg:bg-transparent lg:p-0"
+              className="rounded-[2px] border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-5 lg:border-0 lg:bg-transparent lg:p-0"
             >
               {/* Search input */}
               <div className="pb-6">
                 <label
                   htmlFor="catalog-search"
-                  className="mb-2 block text-xs font-medium uppercase tracking-[0.14em] text-[var(--tpd-text-muted)]"
+                  className="mb-2.5 block text-xs font-bold uppercase tracking-[0.12em] text-[var(--tpd-text)]"
                 >
                   Buscar
                 </label>
@@ -396,14 +396,14 @@ export function CatalogClient({
                     value={q}
                     onChange={(e) => setQ(e.target.value)}
                     placeholder="Marca, prenda, color..."
-                    className="min-h-[48px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] pl-10 pr-9 text-base text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)] transition-colors focus:border-[var(--brand-accent)] focus:outline-none"
+                    className="min-h-[46px] w-full rounded-[2px] border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] pl-10 pr-9 text-base text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)] transition-colors focus:border-[var(--brand-accent)] focus:outline-none"
                   />
                   {q ? (
                     <button
                       type="button"
                       onClick={() => setQ("")}
                       aria-label="Limpiar búsqueda"
-                      className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-[var(--tpd-text-muted)] transition-colors hover:bg-[var(--tpd-tile)] hover:text-[var(--tpd-text)]"
+                      className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-[2px] text-[var(--tpd-text-muted)] transition-colors hover:bg-[var(--tpd-tile)] hover:text-[var(--tpd-text)]"
                     >
                       <X className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -414,7 +414,7 @@ export function CatalogClient({
               {/* Brand section */}
               {initialBrands.length > 0 ? (
                 <fieldset className="border-t border-[var(--tpd-border)] py-6">
-                  <legend className="mb-3 text-sm font-medium text-[var(--tpd-text)]">
+                  <legend className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-[var(--tpd-text)]">
                     Marca
                   </legend>
                   <div className="flex flex-col gap-1">
@@ -422,16 +422,16 @@ export function CatalogClient({
                       type="button"
                       aria-pressed={brand === "Todas"}
                       onClick={() => setBrand("Todas")}
-                      className={`flex min-h-[38px] w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-sm transition-colors ${
+                      className={`flex min-h-[38px] w-full items-center justify-between rounded-[2px] px-2.5 py-1.5 text-left text-sm transition-colors ${
                         brand === "Todas"
-                          ? "bg-[var(--tpd-tile)] font-medium text-[var(--tpd-text)]"
+                          ? "bg-[var(--tpd-tile)] font-semibold text-[var(--tpd-text)]"
                           : "text-[var(--tpd-text-muted)] hover:bg-[var(--tpd-surface)] hover:text-[var(--tpd-text)]"
                       }`}
                     >
                       <span>Todas las marcas</span>
                       {brand === "Todas" ? (
                         <span
-                          className="h-1.5 w-1.5 rounded-full"
+                          className="h-1.5 w-1.5 rounded-[1px]"
                           style={{ backgroundColor: "var(--brand-secondary)" }}
                           aria-hidden="true"
                         />
@@ -446,9 +446,9 @@ export function CatalogClient({
                           type="button"
                           aria-pressed={active}
                           onClick={() => setBrand(item.slug)}
-                          className={`flex min-h-[38px] w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-sm transition-colors ${
+                          className={`flex min-h-[38px] w-full items-center justify-between rounded-[2px] px-2.5 py-1.5 text-left text-sm transition-colors ${
                             active
-                              ? "bg-[var(--tpd-tile)] font-medium text-[var(--tpd-text)]"
+                              ? "bg-[var(--tpd-tile)] font-semibold text-[var(--tpd-text)]"
                               : "text-[var(--tpd-text-muted)] hover:bg-[var(--tpd-surface)] hover:text-[var(--tpd-text)]"
                           }`}
                         >
@@ -471,7 +471,7 @@ export function CatalogClient({
 
               {/* Category section */}
               <fieldset className="border-t border-[var(--tpd-border)] py-6">
-                <legend className="mb-3 text-sm font-medium text-[var(--tpd-text)]">
+                <legend className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-[var(--tpd-text)]">
                   Categoría
                 </legend>
                 <div className="flex flex-col gap-1">
@@ -483,16 +483,16 @@ export function CatalogClient({
                         type="button"
                         aria-pressed={active}
                         onClick={() => handleCategoryChange(item)}
-                        className={`flex min-h-[38px] w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-sm transition-colors ${
+                        className={`flex min-h-[38px] w-full items-center justify-between rounded-[2px] px-2.5 py-1.5 text-left text-sm transition-colors ${
                           active
-                            ? "bg-[var(--tpd-tile)] font-medium text-[var(--tpd-text)]"
+                            ? "bg-[var(--tpd-tile)] font-semibold text-[var(--tpd-text)]"
                             : "text-[var(--tpd-text-muted)] hover:bg-[var(--tpd-surface)] hover:text-[var(--tpd-text)]"
                         }`}
                       >
                         <span>{item}</span>
                         {active ? (
                           <span
-                            className="h-1.5 w-1.5 rounded-full"
+                            className="h-1.5 w-1.5 rounded-[1px]"
                             style={{ backgroundColor: "var(--brand-secondary)" }}
                             aria-hidden="true"
                           />
@@ -505,7 +505,7 @@ export function CatalogClient({
 
               {/* Subcategory section */}
               <fieldset className="border-t border-[var(--tpd-border)] py-6">
-                <legend className="mb-3 text-sm font-medium text-[var(--tpd-text)]">
+                <legend className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-[var(--tpd-text)]">
                   Subcategoría
                 </legend>
                 <div className="flex flex-wrap gap-1.5">
@@ -513,7 +513,7 @@ export function CatalogClient({
                     type="button"
                     aria-pressed={subcategory === "Todas"}
                     onClick={() => setSubcategory("Todas")}
-                    className={`min-h-[34px] rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                    className={`min-h-[34px] rounded-[2px] border px-3 py-1 text-xs font-bold uppercase tracking-[0.06em] transition-colors ${
                       subcategory === "Todas"
                         ? ""
                         : "border-[var(--tpd-border)] bg-[var(--tpd-surface)] text-[var(--tpd-text-muted)] hover:border-[var(--tpd-border-strong)] hover:text-[var(--tpd-text)]"
@@ -539,7 +539,7 @@ export function CatalogClient({
                         type="button"
                         aria-pressed={active}
                         onClick={() => setSubcategory(sub)}
-                        className={`min-h-[34px] rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                        className={`min-h-[34px] rounded-[2px] border px-3 py-1 text-xs font-bold uppercase tracking-[0.06em] transition-colors ${
                           active
                             ? ""
                             : "border-[var(--tpd-border)] bg-[var(--tpd-surface)] text-[var(--tpd-text-muted)] hover:border-[var(--tpd-border-strong)] hover:text-[var(--tpd-text)]"
@@ -563,7 +563,7 @@ export function CatalogClient({
 
               {/* Size section */}
               <fieldset className="border-t border-[var(--tpd-border)] py-6">
-                <legend className="mb-3 text-sm font-medium text-[var(--tpd-text)]">
+                <legend className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-[var(--tpd-text)]">
                   Talla disponible
                 </legend>
                 <div className="grid grid-cols-3 gap-2">
@@ -575,7 +575,7 @@ export function CatalogClient({
                         type="button"
                         aria-pressed={active}
                         onClick={() => setSize(item)}
-                        className={`min-h-[40px] rounded-lg border px-2 py-1.5 text-center text-xs font-medium transition-colors ${
+                        className={`min-h-[40px] rounded-[2px] border px-2 py-1.5 text-center text-xs font-bold uppercase tracking-[0.06em] transition-colors ${
                           item === "Todas" ? "col-span-3" : ""
                         } ${
                           active
@@ -601,7 +601,7 @@ export function CatalogClient({
 
               {/* Price section */}
               <fieldset className="border-t border-[var(--tpd-border)] py-6">
-                <legend className="mb-3 text-sm font-medium text-[var(--tpd-text)]">
+                <legend className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-[var(--tpd-text)]">
                   Precio (USD)
                 </legend>
                 <div className="grid grid-cols-2 gap-2.5">
@@ -622,7 +622,7 @@ export function CatalogClient({
                       value={minPrice}
                       onChange={(e) => setMinPrice(e.target.value)}
                       placeholder="0"
-                      className="min-h-[48px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-3 text-base tabular-nums text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)] transition-colors focus:border-[var(--brand-accent)] focus:outline-none"
+                      className="min-h-[46px] w-full rounded-[2px] border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-3 text-base tabular-nums text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)] transition-colors focus:border-[var(--brand-accent)] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -642,7 +642,7 @@ export function CatalogClient({
                       value={maxPrice}
                       onChange={(e) => setMaxPrice(e.target.value)}
                       placeholder="250"
-                      className="min-h-[48px] w-full rounded-xl border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-3 text-base tabular-nums text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)] transition-colors focus:border-[var(--brand-accent)] focus:outline-none"
+                      className="min-h-[46px] w-full rounded-[2px] border border-[var(--tpd-border-strong)] bg-[var(--tpd-input)] px-3 text-base tabular-nums text-[var(--tpd-text)] placeholder:text-[var(--tpd-text-subtle)] transition-colors focus:border-[var(--brand-accent)] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -660,7 +660,7 @@ export function CatalogClient({
                           setMinPrice(preset.min);
                           setMaxPrice(preset.max);
                         }}
-                        className={`min-h-[34px] rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                        className={`min-h-[34px] rounded-[2px] border px-3 py-1 text-xs font-bold uppercase tracking-[0.06em] transition-colors ${
                           active
                             ? ""
                             : "border-[var(--tpd-border)] bg-[var(--tpd-surface)] text-[var(--tpd-text-muted)] hover:border-[var(--tpd-border-strong)] hover:text-[var(--tpd-text)]"
@@ -704,12 +704,14 @@ export function CatalogClient({
           {/* Active filters summary chips */}
           {activeFilterCount > 0 ? (
             <div className="mb-6 flex flex-wrap items-center gap-2 text-xs">
-              <span className="text-[var(--tpd-text-subtle)]">Activos:</span>
+              <span className="font-bold uppercase tracking-[0.1em] text-[var(--tpd-text-subtle)]">
+                Activos:
+              </span>
               {brand !== "Todas" ? (
                 <button
                   type="button"
                   onClick={() => setBrand("Todas")}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] px-3 py-1 text-[var(--tpd-text)] transition-colors hover:border-[var(--brand-accent)]"
+                  className="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] px-3 py-1 font-medium text-[var(--tpd-text)] transition-colors hover:border-[var(--brand-accent)]"
                 >
                   <span>Marca: {activeBrandRecord?.name ?? brand}</span>
                   <X className="h-3 w-3" aria-hidden="true" />
@@ -719,7 +721,7 @@ export function CatalogClient({
                 <button
                   type="button"
                   onClick={() => handleCategoryChange("Todas")}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] px-3 py-1 text-[var(--tpd-text)] transition-colors hover:border-[var(--brand-accent)]"
+                  className="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] px-3 py-1 font-medium text-[var(--tpd-text)] transition-colors hover:border-[var(--brand-accent)]"
                 >
                   <span>{category}</span>
                   <X className="h-3 w-3" aria-hidden="true" />
@@ -729,7 +731,7 @@ export function CatalogClient({
                 <button
                   type="button"
                   onClick={() => setSubcategory("Todas")}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] px-3 py-1 text-[var(--tpd-text)] transition-colors hover:border-[var(--brand-accent)]"
+                  className="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] px-3 py-1 font-medium text-[var(--tpd-text)] transition-colors hover:border-[var(--brand-accent)]"
                 >
                   <span>{subcategory}</span>
                   <X className="h-3 w-3" aria-hidden="true" />
@@ -739,7 +741,7 @@ export function CatalogClient({
                 <button
                   type="button"
                   onClick={() => setSize("Todas")}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] px-3 py-1 text-[var(--tpd-text)] transition-colors hover:border-[var(--brand-accent)]"
+                  className="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] px-3 py-1 font-medium text-[var(--tpd-text)] transition-colors hover:border-[var(--brand-accent)]"
                 >
                   <span>Talla {size}</span>
                   <X className="h-3 w-3" aria-hidden="true" />
@@ -752,7 +754,7 @@ export function CatalogClient({
                     setMinPrice("");
                     setMaxPrice("");
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] px-3 py-1 text-[var(--tpd-text)] transition-colors hover:border-[var(--brand-accent)]"
+                  className="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] px-3 py-1 font-medium text-[var(--tpd-text)] transition-colors hover:border-[var(--brand-accent)]"
                 >
                   <span>
                     Precio: ${minPrice || "0"} –{" "}
@@ -765,7 +767,7 @@ export function CatalogClient({
                 <button
                   type="button"
                   onClick={() => setQ("")}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] px-3 py-1 text-[var(--tpd-text)] transition-colors hover:border-[var(--brand-accent)]"
+                  className="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] px-3 py-1 font-medium text-[var(--tpd-text)] transition-colors hover:border-[var(--brand-accent)]"
                 >
                   <span>&ldquo;{q.trim()}&rdquo;</span>
                   <X className="h-3 w-3" aria-hidden="true" />
@@ -778,7 +780,7 @@ export function CatalogClient({
           {errorMessage ? (
             <div
               role="alert"
-              className="mb-6 rounded-2xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
+              className="mb-6 rounded-[2px] border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
             >
               {errorMessage}
             </div>
@@ -786,8 +788,8 @@ export function CatalogClient({
 
           {/* Product grid or empty state */}
           {products.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] px-6 py-20 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[var(--tpd-border)] bg-[var(--tpd-tile)]">
+            <div className="flex flex-col items-center justify-center rounded-[2px] border border-[var(--tpd-border)] bg-[var(--tpd-surface)] px-6 py-20 text-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-[2px] border border-[var(--tpd-border)] bg-[var(--tpd-tile)]">
                 <Search
                   className="h-5 w-5 text-[var(--tpd-text-muted)]"
                   aria-hidden="true"

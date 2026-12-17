@@ -98,7 +98,7 @@ export function CartDrawer() {
           <div className="flex items-baseline gap-2.5">
             <h1
               id="cart-drawer-title"
-              className="text-lg font-medium tracking-tight text-[var(--tpd-text)]"
+              className="text-base font-bold uppercase tracking-[0.12em] text-[var(--tpd-text)]"
             >
               Bolsa
             </h1>
@@ -111,7 +111,7 @@ export function CartDrawer() {
             type="button"
             onClick={() => dialogRef.current?.close()}
             aria-label="Cerrar bolsa"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--tpd-text-muted)] transition-colors hover:bg-[var(--tpd-tile)] hover:text-[var(--tpd-text)]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] text-[var(--tpd-text-muted)] transition-colors hover:bg-[var(--tpd-tile)] hover:text-[var(--tpd-text)]"
           >
             <X className="h-4.5 w-4.5" aria-hidden="true" />
           </button>
@@ -151,9 +151,9 @@ export function CartDrawer() {
               {freeShippingProgress}%
             </span>
           </div>
-          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--tpd-border)]">
+          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-[2px] bg-[var(--tpd-border)]">
             <div
-              className="h-full rounded-full transition-[width] duration-300"
+              className="h-full rounded-[2px] transition-[width] duration-300"
               style={{
                 width: `${freeShippingProgress}%`,
                 backgroundColor: "var(--brand-secondary, var(--brand-accent))",
@@ -166,7 +166,7 @@ export function CartDrawer() {
         <div className="flex-1 overflow-y-auto px-6">
           {items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center py-14 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[var(--tpd-border)] bg-[var(--tpd-tile)]">
+              <div className="flex h-14 w-14 items-center justify-center rounded-[2px] border border-[var(--tpd-border)] bg-[var(--tpd-tile)]">
                 <ShoppingBag
                   className="h-6 w-6 text-[var(--tpd-text-muted)]"
                   aria-hidden="true"
@@ -195,7 +195,7 @@ export function CartDrawer() {
                     <Link
                       href={`/producto/${item.productSlug}`}
                       onClick={closeCart}
-                      className="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-[#0F1115] ring-1 ring-[var(--tpd-border)]"
+                      className="relative h-24 w-24 shrink-0 overflow-hidden rounded-[2px] bg-[#0F1115] ring-1 ring-[var(--tpd-border)]"
                     >
                       <img
                         src={item.imageUrl}
@@ -210,7 +210,7 @@ export function CartDrawer() {
                           <Link
                             href={`/producto/${item.productSlug}`}
                             onClick={closeCart}
-                            className="block truncate text-sm font-medium text-[var(--tpd-text)] underline-offset-4 hover:underline"
+                            className="block truncate text-sm font-semibold text-[var(--tpd-text)] underline-offset-4 hover:underline"
                           >
                             {item.productName}
                           </Link>
@@ -223,7 +223,7 @@ export function CartDrawer() {
                           type="button"
                           onClick={() => removeItem(item.variantId)}
                           aria-label={`Eliminar ${item.productName} talla ${item.size}`}
-                          className="rounded-full p-1.5 text-[var(--tpd-text-subtle)] transition-colors hover:bg-[var(--tpd-tile)] hover:text-[var(--tpd-text)]"
+                          className="rounded-[2px] p-1.5 text-[var(--tpd-text-subtle)] transition-colors hover:bg-[var(--tpd-tile)] hover:text-[var(--tpd-text)]"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -231,7 +231,7 @@ export function CartDrawer() {
 
                       <div className="mt-3.5 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5">
-                          <div className="inline-flex items-center rounded-full border border-[var(--tpd-border-strong)] bg-[var(--tpd-tile)]">
+                          <div className="inline-flex items-center rounded-[2px] border border-[var(--tpd-border-strong)] bg-[var(--tpd-tile)]">
                             <button
                               type="button"
                               onClick={() =>
@@ -242,11 +242,11 @@ export function CartDrawer() {
                               }
                               disabled={item.quantity <= 1}
                               aria-label={`Disminuir cantidad de ${item.productName}`}
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[var(--tpd-text-muted)] transition-colors hover:text-[var(--tpd-text)] disabled:cursor-not-allowed disabled:opacity-35"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-[2px] text-[var(--tpd-text-muted)] transition-colors hover:text-[var(--tpd-text)] disabled:cursor-not-allowed disabled:opacity-35"
                             >
                               <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
-                            <span className="min-w-[1.75rem] text-center text-xs font-medium tabular-nums text-[var(--tpd-text)]">
+                            <span className="min-w-[1.75rem] text-center text-xs font-bold tabular-nums text-[var(--tpd-text)]">
                               {item.quantity}
                             </span>
                             <button
@@ -259,7 +259,7 @@ export function CartDrawer() {
                               }
                               disabled={atMaxStock}
                               aria-label={`Aumentar cantidad de ${item.productName}`}
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[var(--tpd-text-muted)] transition-colors hover:text-[var(--tpd-text)] disabled:cursor-not-allowed disabled:opacity-35"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-[2px] text-[var(--tpd-text-muted)] transition-colors hover:text-[var(--tpd-text)] disabled:cursor-not-allowed disabled:opacity-35"
                             >
                               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>

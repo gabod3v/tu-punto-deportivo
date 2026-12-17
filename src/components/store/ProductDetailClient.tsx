@@ -191,7 +191,7 @@ export function ProductDetailClient({
                         setActiveImageIndex(idx);
                         setIsZoomed(false);
                       }}
-                      className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-[#0F1115] transition-all lg:h-20 lg:w-20 ${
+                      className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-[2px] bg-[#0F1115] transition-all lg:h-20 lg:w-20 ${
                         selected
                           ? "opacity-100 ring-2 ring-[var(--brand-accent)]"
                           : "opacity-60 ring-1 ring-[var(--tpd-border)] hover:opacity-100 hover:ring-[var(--tpd-border-strong)]"
@@ -209,7 +209,7 @@ export function ProductDetailClient({
             ) : null}
 
             {/* Studio Image Stage */}
-            <div className="tpd-media-overlay group relative aspect-[4/5] flex-1 overflow-hidden rounded-xl bg-[#0F1115] ring-1 ring-[var(--tpd-border)]">
+            <div className="tpd-media-overlay group relative aspect-[4/5] flex-1 overflow-hidden rounded-[2px] bg-[#0F1115] ring-1 ring-[var(--tpd-border)]">
               {activeImage ? (
                 <img
                   src={activeImage.url}
@@ -238,7 +238,7 @@ export function ProductDetailClient({
                       ? "Alejar imagen del producto"
                       : "Acercar imagen del producto"
                   }
-                  className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white backdrop-blur-md transition-colors hover:bg-white hover:text-[#080808]"
+                  className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-white/20 bg-black/75 text-white backdrop-blur-md transition-colors hover:bg-white hover:text-[#080808]"
                 >
                   <ZoomIn className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -251,7 +251,7 @@ export function ProductDetailClient({
                     type="button"
                     onClick={handlePrevImage}
                     aria-label="Imagen anterior"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/80 text-white backdrop-blur-md transition-colors hover:bg-white hover:text-[#080808]"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-white/15 bg-black/80 text-white backdrop-blur-md transition-colors hover:bg-white hover:text-[#080808]"
                   >
                     <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                   </button>
@@ -259,7 +259,7 @@ export function ProductDetailClient({
                     type="button"
                     onClick={handleNextImage}
                     aria-label="Imagen siguiente"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/80 text-white backdrop-blur-md transition-colors hover:bg-white hover:text-[#080808]"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-white/15 bg-black/80 text-white backdrop-blur-md transition-colors hover:bg-white hover:text-[#080808]"
                   >
                     <ChevronRight className="h-5 w-5" aria-hidden="true" />
                   </button>
@@ -316,10 +316,10 @@ export function ProductDetailClient({
               </div>
             </div>
 
-            {/* Crisp Size Selector Grid */}
+            {/* Crisp PUMA Size Selector Grid */}
             <fieldset className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <legend className="text-sm font-medium text-[var(--tpd-text)]">
+                <legend className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--tpd-text)]">
                   Selecciona tu talla
                 </legend>
                 {selectedVariant ? (
@@ -342,24 +342,35 @@ export function ProductDetailClient({
                       disabled={soldOut}
                       aria-pressed={isSelected}
                       onClick={() => handleSelectVariant(variant.id)}
-                      className={`flex min-h-[54px] flex-col items-center justify-center rounded-lg border px-3 py-2 text-center transition-all ${
+                      className={`relative flex min-h-[54px] flex-col items-center justify-center overflow-hidden rounded-[2px] border px-3 py-2 text-center transition-all ${
                         soldOut
-                          ? "cursor-not-allowed border-[var(--tpd-border)] bg-[var(--tpd-surface)] text-[var(--tpd-text-subtle)] opacity-55 line-through"
+                          ? "cursor-not-allowed border-[var(--tpd-border)] bg-[var(--tpd-surface)] text-[var(--tpd-text-subtle)] opacity-45"
                           : isSelected
                             ? ""
                             : "border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)] text-[var(--tpd-text)] hover:border-[var(--brand-accent)]"
                       }`}
                       style={
-                        !soldOut && isSelected
+                        soldOut
                           ? {
-                              backgroundColor: "var(--brand-accent)",
-                              color: "var(--brand-accent-fg)",
-                              borderColor: "var(--brand-accent)",
+                              backgroundImage:
+                                "linear-gradient(to bottom right, transparent calc(50% - 0.5px), var(--tpd-border-strong) calc(50% - 0.5px), var(--tpd-border-strong) calc(50% + 0.5px), transparent calc(50% + 0.5px))",
                             }
-                          : undefined
+                          : isSelected
+                            ? {
+                                backgroundColor: "var(--brand-accent)",
+                                color: "var(--brand-accent-fg)",
+                                borderColor: "var(--brand-accent)",
+                              }
+                            : undefined
                       }
                     >
-                      <span className="text-sm font-medium">{variant.size}</span>
+                      <span
+                        className={`text-sm font-bold uppercase ${
+                          soldOut ? "line-through" : ""
+                        }`}
+                      >
+                        {variant.size}
+                      </span>
                       <span
                         className={`mt-0.5 text-[11px] ${
                           soldOut
@@ -382,7 +393,7 @@ export function ProductDetailClient({
               {selectedVariant ? (
                 <div
                   aria-live="polite"
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] px-4 py-3 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-[2px] border border-[var(--tpd-border)] bg-[var(--tpd-surface)] px-4 py-3 text-sm"
                 >
                   <span className="inline-flex items-center gap-2 font-medium">
                     <Package
@@ -418,13 +429,13 @@ export function ProductDetailClient({
               ) : null}
             </fieldset>
 
-            {/* Quantity & Full-width Primary Accent Pill CTA */}
+            {/* Quantity & Full-width Sharp PUMA Primary CTA */}
             <div className="space-y-3 pt-1">
               {selectedVariant && selectedVariant.stock > 0 ? (
                 remainingStock > 0 ? (
                   <>
-                    <div className="flex items-center justify-between rounded-xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] px-4 py-2">
-                      <span className="text-sm text-[var(--tpd-text-muted)]">
+                    <div className="flex items-center justify-between rounded-[2px] border border-[var(--tpd-border)] bg-[var(--tpd-surface)] px-4 py-2">
+                      <span className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--tpd-text-muted)]">
                         Cantidad
                       </span>
                       <div className="inline-flex items-center gap-1">
@@ -435,13 +446,13 @@ export function ProductDetailClient({
                           }
                           disabled={quantity <= 1}
                           aria-label="Disminuir cantidad"
-                          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--tpd-text-muted)] transition-colors hover:bg-[var(--tpd-tile)] hover:text-[var(--tpd-text)] disabled:cursor-not-allowed disabled:opacity-35"
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] text-[var(--tpd-text-muted)] transition-colors hover:bg-[var(--tpd-tile)] hover:text-[var(--tpd-text)] disabled:cursor-not-allowed disabled:opacity-35"
                         >
                           <Minus className="h-4 w-4" aria-hidden="true" />
                         </button>
                         <span
                           aria-live="polite"
-                          className="min-w-[2.25rem] text-center text-base font-medium tabular-nums text-[var(--tpd-text)]"
+                          className="min-w-[2.25rem] text-center text-base font-bold tabular-nums text-[var(--tpd-text)]"
                         >
                           {quantity}
                         </span>
@@ -454,7 +465,7 @@ export function ProductDetailClient({
                           }
                           disabled={quantity >= remainingStock}
                           aria-label="Aumentar cantidad"
-                          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--tpd-text-muted)] transition-colors hover:bg-[var(--tpd-tile)] hover:text-[var(--tpd-text)] disabled:cursor-not-allowed disabled:opacity-35"
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] text-[var(--tpd-text-muted)] transition-colors hover:bg-[var(--tpd-tile)] hover:text-[var(--tpd-text)] disabled:cursor-not-allowed disabled:opacity-35"
                         >
                           <Plus className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -464,17 +475,17 @@ export function ProductDetailClient({
                     <button
                       type="button"
                       onClick={handleAddToCart}
-                      className="btn-nike flex w-full items-center justify-center gap-2.5 rounded-full px-6 py-4 text-base font-medium"
+                      className="btn-nike flex w-full items-center justify-center gap-2.5 px-6 py-4 text-sm"
                     >
                       <ShoppingBag className="h-4.5 w-4.5" aria-hidden="true" />
                       <span>
-                        Agregar a la bolsa ·{" "}
+                        AGREGAR A LA BOLSA ·{" "}
                         {formatUSD(product.priceCents * quantity)}
                       </span>
                     </button>
                   </>
                 ) : (
-                  <div className="space-y-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4">
+                  <div className="space-y-3 rounded-[2px] border border-amber-500/35 bg-amber-500/10 p-4">
                     <p className="text-sm text-amber-200">
                       Ya tienes el stock máximo disponible (
                       {selectedVariant.stock}{" "}
@@ -484,10 +495,10 @@ export function ProductDetailClient({
                     <button
                       type="button"
                       onClick={openCart}
-                      className="btn-nike inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-medium"
+                      className="btn-nike inline-flex w-full items-center justify-center gap-2 px-6 py-3.5 text-sm"
                     >
                       <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                      Ver bolsa
+                      VER BOLSA
                     </button>
                   </div>
                 )
@@ -495,9 +506,9 @@ export function ProductDetailClient({
                 <button
                   type="button"
                   disabled
-                  className="btn-nike flex w-full items-center justify-center gap-2 rounded-full px-6 py-4 text-base font-medium"
+                  className="btn-nike flex w-full items-center justify-center gap-2 px-6 py-4 text-sm"
                 >
-                  Talla agotada
+                  TALLA AGOTADA
                 </button>
               )}
 

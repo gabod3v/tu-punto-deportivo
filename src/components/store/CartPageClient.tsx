@@ -44,13 +44,13 @@ export function CartPageClient() {
     return (
       <div className="min-h-screen bg-[var(--tpd-bg)]">
         <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 lg:px-10">
-          <div className="h-9 w-56 animate-pulse rounded-lg bg-[var(--tpd-tile)]" />
+          <div className="h-9 w-56 animate-pulse rounded-[2px] bg-[var(--tpd-tile)]" />
           <div className="mt-8 grid gap-8 lg:grid-cols-12">
             <div className="space-y-4 lg:col-span-8">
-              <div className="h-32 animate-pulse rounded-2xl bg-[var(--tpd-surface)]" />
-              <div className="h-32 animate-pulse rounded-2xl bg-[var(--tpd-surface)]" />
+              <div className="h-32 animate-pulse rounded-[2px] bg-[var(--tpd-surface)]" />
+              <div className="h-32 animate-pulse rounded-[2px] bg-[var(--tpd-surface)]" />
             </div>
-            <div className="h-72 animate-pulse rounded-2xl bg-[var(--tpd-surface)] lg:col-span-4" />
+            <div className="h-72 animate-pulse rounded-[2px] bg-[var(--tpd-surface)] lg:col-span-4" />
           </div>
         </div>
       </div>
@@ -80,7 +80,7 @@ export function CartPageClient() {
             <button
               type="button"
               onClick={clearCart}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[var(--tpd-border-strong)] px-4 py-2 text-xs font-medium text-[var(--tpd-text-muted)] transition-colors hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-[2px] border border-[var(--tpd-border-strong)] px-4 py-2 text-xs font-bold uppercase tracking-[0.08em] text-[var(--tpd-text-muted)] transition-colors hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               Vaciar bolsa
@@ -89,8 +89,8 @@ export function CartPageClient() {
         </div>
 
         {items.length === 0 ? (
-          <div className="mt-12 flex flex-col items-center justify-center rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] px-6 py-20 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[var(--tpd-border)] bg-[var(--tpd-tile)]">
+          <div className="mt-12 flex flex-col items-center justify-center rounded-[2px] border border-[var(--tpd-border)] bg-[var(--tpd-surface)] px-6 py-20 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-[2px] border border-[var(--tpd-border)] bg-[var(--tpd-tile)]">
               <ShoppingBag
                 className="h-7 w-7 text-[var(--tpd-text-muted)]"
                 aria-hidden="true"
@@ -127,7 +127,7 @@ export function CartPageClient() {
                     >
                       <Link
                         href={`/producto/${item.productSlug}`}
-                        className="relative h-32 w-28 shrink-0 overflow-hidden rounded-lg bg-[#0F1115] ring-1 ring-[var(--tpd-border)]"
+                        className="relative h-32 w-28 shrink-0 overflow-hidden rounded-[2px] bg-[#0F1115] ring-1 ring-[var(--tpd-border)]"
                       >
                         <img
                           src={item.imageUrl}
@@ -141,21 +141,21 @@ export function CartPageClient() {
                           <div className="min-w-0">
                             <Link
                               href={`/producto/${item.productSlug}`}
-                              className="text-base font-medium text-[var(--tpd-text)] underline-offset-4 hover:underline"
+                              className="text-base font-bold text-[var(--tpd-text)] underline-offset-4 hover:underline"
                             >
                               {item.productName}
                             </Link>
                             <div className="mt-1.5 flex flex-wrap items-center gap-2.5 text-xs text-[var(--tpd-text-muted)]">
                               <span>
                                 Talla{" "}
-                                <strong className="font-medium text-[var(--tpd-text)]">
+                                <strong className="font-bold text-[var(--tpd-text)]">
                                   {item.size}
                                 </strong>
                               </span>
                               <span aria-hidden="true">·</span>
                               <span>{formatUSD(item.priceCents)} c/u</span>
                               <span
-                                className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                                className={`rounded-[2px] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] ${
                                   atMaxStock || lowStock
                                     ? "bg-amber-500/15 text-amber-300"
                                     : "border border-[var(--tpd-border)] bg-[var(--tpd-surface)] text-[var(--tpd-text-muted)]"
@@ -168,13 +168,13 @@ export function CartPageClient() {
                             </div>
                           </div>
 
-                          <p className="shrink-0 text-base font-medium tabular-nums text-[var(--tpd-text)]">
+                          <p className="shrink-0 text-base font-bold tabular-nums text-[var(--tpd-text)]">
                             {formatUSD(item.priceCents * item.quantity)}
                           </p>
                         </div>
 
                         <div className="flex items-center justify-between gap-3">
-                          <div className="inline-flex items-center rounded-full border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)]">
+                          <div className="inline-flex items-center rounded-[2px] border border-[var(--tpd-border-strong)] bg-[var(--tpd-surface)]">
                             <button
                               type="button"
                               onClick={() =>
@@ -185,11 +185,11 @@ export function CartPageClient() {
                               }
                               disabled={item.quantity <= 1}
                               aria-label={`Disminuir cantidad de ${item.productName}`}
-                              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--tpd-text-muted)] transition-colors hover:bg-[var(--tpd-tile)] hover:text-[var(--tpd-text)] disabled:cursor-not-allowed disabled:opacity-35"
+                              className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] text-[var(--tpd-text-muted)] transition-colors hover:bg-[var(--tpd-tile)] hover:text-[var(--tpd-text)] disabled:cursor-not-allowed disabled:opacity-35"
                             >
                               <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
-                            <span className="min-w-[2.25rem] text-center text-sm font-medium tabular-nums text-[var(--tpd-text)]">
+                            <span className="min-w-[2.25rem] text-center text-sm font-bold tabular-nums text-[var(--tpd-text)]">
                               {item.quantity}
                             </span>
                             <button
@@ -202,7 +202,7 @@ export function CartPageClient() {
                               }
                               disabled={atMaxStock}
                               aria-label={`Aumentar cantidad de ${item.productName}`}
-                              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--tpd-text-muted)] transition-colors hover:bg-[var(--tpd-tile)] hover:text-[var(--tpd-text)] disabled:cursor-not-allowed disabled:opacity-35"
+                              className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] text-[var(--tpd-text-muted)] transition-colors hover:bg-[var(--tpd-tile)] hover:text-[var(--tpd-text)] disabled:cursor-not-allowed disabled:opacity-35"
                             >
                               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
@@ -212,7 +212,7 @@ export function CartPageClient() {
                             type="button"
                             onClick={() => removeItem(item.variantId)}
                             aria-label={`Eliminar ${item.productName} talla ${item.size}`}
-                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--tpd-text-subtle)] transition-colors hover:bg-rose-500/15 hover:text-rose-300"
+                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] text-[var(--tpd-text-subtle)] transition-colors hover:bg-rose-500/15 hover:text-rose-300"
                           >
                             <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </button>
@@ -235,13 +235,13 @@ export function CartPageClient() {
             </div>
 
             {/* Summary panel */}
-            <aside className="sticky top-24 space-y-5 rounded-2xl border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-6 lg:col-span-4">
-              <h2 className="text-xl font-medium tracking-tight text-[var(--tpd-text)]">
+            <aside className="sticky top-24 space-y-5 rounded-[2px] border border-[var(--tpd-border)] bg-[var(--tpd-surface)] p-6 lg:col-span-4">
+              <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-[var(--tpd-text)]">
                 Resumen del pedido
               </h2>
 
               {/* Free shipping coupon hint */}
-              <div className="rounded-xl border border-[var(--tpd-border)] bg-[var(--tpd-tile)] p-4">
+              <div className="rounded-[2px] border border-[var(--tpd-border)] bg-[var(--tpd-tile)] p-4">
                 <div className="flex items-start gap-2.5 text-xs text-[var(--tpd-text-muted)]">
                   {qualifiesForFreeShippingCoupon ? (
                     <CheckCircle2
@@ -257,7 +257,7 @@ export function CartPageClient() {
                   {qualifiesForFreeShippingCoupon ? (
                     <p>
                       Tu pedido supera los $100.00 USD. Aplica{" "}
-                      <code className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono font-semibold text-emerald-300">
+                      <code className="rounded-[2px] bg-emerald-500/15 px-1.5 py-0.5 font-mono font-semibold text-emerald-300">
                         ENVIOGRATIS
                       </code>{" "}
                       en el checkout.
@@ -270,7 +270,7 @@ export function CartPageClient() {
                       </strong>{" "}
                       más para desbloquear el cupón{" "}
                       <code
-                        className="rounded border border-[var(--tpd-border)] bg-[var(--tpd-surface)] px-1.5 py-0.5 font-mono font-semibold"
+                        className="rounded-[2px] border border-[var(--tpd-border)] bg-[var(--tpd-surface)] px-1.5 py-0.5 font-mono font-semibold"
                         style={{ color: "var(--brand-secondary-text)" }}
                       >
                         ENVIOGRATIS
@@ -279,9 +279,9 @@ export function CartPageClient() {
                     </p>
                   )}
                 </div>
-                <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--tpd-border)]">
+                <div className="mt-3 h-1.5 w-full overflow-hidden rounded-[2px] bg-[var(--tpd-border)]">
                   <div
-                    className="h-full rounded-full transition-[width] duration-300"
+                    className="h-full rounded-[2px] transition-[width] duration-300"
                     style={{
                       width: `${progressPercent}%`,
                       backgroundColor:
